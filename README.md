@@ -70,7 +70,7 @@
 
 **Food Chain & Fleeing Prey.** Large predators hunt not only humans, but natural prey as well (fleshes, boars, blind dogs, tushkanos). Weaker packs flee in panic to adjacent safe sectors when alpha predators approach, and rare territorial clashes occur offline between rival species.
 
-**Psy-Sickness, Controller Entourages & Pripyat Lairs.** Encounters with a Controller or Psy-sucker can drop a stalker with acute psy-trauma—they can be saved with medication, or risk dying or turning zombified. Controllers have a configurable chance to spawn with an entourage of armed zombified stalkers, while silent ambush bloodsuckers lurk inside Pripyat buildings, awakening when prey draws near.
+**Psy-Sickness, Controller Entourages & Pripyat Lairs.** Encounters with a Controller or Psy-sucker can drop a stalker with acute psy-trauma—they can be saved with medication, or risk dying . Controllers have a configurable chance to spawn with an entourage of armed zombified stalkers, while silent ambush bloodsuckers lurk inside Pripyat buildings, awakening when prey draws near.
 
 ---
 
