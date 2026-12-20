@@ -5884,20 +5884,26 @@ local function restore_sos_victim_health_safe(victim_npc, restore_psy)
 end
 
 local function find_accessible_vertex_near_pos(npc, pos, fallback_lvid)
-    if not npc then return nil end
+    if not npc then return nil, nil end
     if type(fallback_lvid) == "number" and fallback_lvid >= 0 and fallback_lvid < 4294967295 then
         local ok_a, acc = pcall(npc.accessible, npc, fallback_lvid)
         if ok_a and acc == true then
-            return fallback_lvid
+            local vp_fb = nil
+            if level and type(level.vertex_position) == "function" then
+                local ok_vp, vp = pcall(level.vertex_position, fallback_lvid)
+                if ok_vp and vp then vp_fb = vector():set(vp.x, vp.y, vp.z) end
+            end
+            return fallback_lvid, vp_fb or (pos and vector():set(pos.x, pos.y, pos.z) or nil)
         end
     end
     if not (pos and level and type(level.vertex_id) == "function" and type(level.vertex_position) == "function") then
-        return nil
+        return nil, nil
     end
-    local best_lv, best_d2 = nil, math.huge
-    local rings = { 1.2, 2.0, 2.8 }
+    local best_lv, best_vp, best_d2 = nil, nil, math.huge
+    local rings = { 1.2, 2.2, 3.4, 5.0, 7.0, 9.5 }
     for ri = 1, #rings do
         local rad = rings[ri]
+        local max_ring_d2 = (rad + 1.5) * (rad + 1.5)
         for step = 0, 7 do
             local ang = step * 0.7854
             local pt = vector():set((pos.x or 0) + math.cos(ang) * rad, pos.y or 0, (pos.z or 0) + math.sin(ang) * rad)
@@ -5906,19 +5912,20 @@ local function find_accessible_vertex_near_pos(npc, pos, fallback_lvid)
                 local ok_a, acc = pcall(npc.accessible, npc, lv)
                 if ok_a and acc == true then
                     local ok_vp, vp = pcall(level.vertex_position, lv)
-                    if ok_vp and vp and math.abs((vp.y or 0) - (pos.y or 0)) <= 1.8 then
+                    if ok_vp and vp and math.abs((vp.y or 0) - (pos.y or 0)) <= 2.4 then
                         local d2 = vp:distance_to_sqr(pos)
-                        if d2 <= (3.6 * 3.6) and d2 < best_d2 then
+                        if d2 <= max_ring_d2 and d2 < best_d2 then
                             best_d2 = d2
                             best_lv = lv
+                            best_vp = vector():set(vp.x, vp.y, vp.z)
                         end
                     end
                 end
             end
         end
-        if best_lv then return best_lv end
+        if best_lv then return best_lv, best_vp end
     end
-    return best_lv
+    return best_lv, best_vp
 end
 
 function is_npc_in_active_sos_medic(npc)
@@ -6035,16 +6042,26 @@ function dispatch_nearby_sos_medic_rescuer(victim_npc, victim_fac, kind, radius_
     if v_fac == "zombied" or is_monster_faction(v_fac) then return false end
     local ac_id = AC_ID or 0
 
-    local best_npc, best_id, best_fac, best_lvid, best_d2, best_pos = nil, nil, nil, nil, math.huge, nil
+    local best_npc, best_id, best_fac, best_lvid, best_lvpos, best_d2, best_pos = nil, nil, nil, nil, nil, math.huge, nil
     local used_own_squad = false
+    local own_skip_reason = nil
 
-    local function try_candidate(cid, cand, lim_d2)
+    local function try_candidate(cid, cand, lim_d2, is_own_sq, own_sq_obj)
         if not (cand and cid and cid ~= ac_id and cid ~= vid) then return end
-        if rmap[cid] then return end
-        if (tonumber(fail_cd[cid]) or 0) > now_ms then return end
-        if not is_alive_stalker(cand)
-            or cand:best_enemy()
-            or cand:is_talking()
+        if rmap[cid] then
+            if is_own_sq and not own_skip_reason then own_skip_reason = "already_rescuing" end
+            return
+        end
+        if (tonumber(fail_cd[cid]) or 0) > now_ms then
+            if is_own_sq and not own_skip_reason then own_skip_reason = "fail_cd" end
+            return
+        end
+        if not is_alive_stalker(cand) then return end
+        if cand:best_enemy() then
+            if is_own_sq and not own_skip_reason then own_skip_reason = "in_combat" end
+            return
+        end
+        if cand:is_talking()
             or (IsWounded and IsWounded(cand))
             or is_npc_actively_sleeping(cid)
             or is_npc_disguised(cid)
@@ -6059,16 +6076,21 @@ function dispatch_nearby_sos_medic_rescuer(victim_npc, victim_fac, kind, radius_
             or (state and state.npc_sickness and state.npc_sickness[cid])
             or (runtime.rad_sickness_data and type(runtime.rad_sickness_data[cid]) == "table" and runtime.rad_sickness_data[cid].collapsed == true)
         then
+            if is_own_sq and not own_skip_reason then own_skip_reason = "busy_or_down" end
             return
         end
         local ok_cp, cpos = pcall(cand.position, cand)
         if not (ok_cp and cpos) then return end
         local d2 = cpos:distance_to_sqr(vpos)
-        if d2 > lim_d2 or d2 >= best_d2 then return end
-        if is_actor_companion_npc(cand, nil)
+        if d2 > lim_d2 or d2 >= best_d2 then
+            if is_own_sq and d2 > lim_d2 and not own_skip_reason then own_skip_reason = "too_far" end
+            return
+        end
+        if is_actor_companion_npc(cand, own_sq_obj)
             or is_immortal_or_service_npc(cand)
-            or is_npc_story_or_invulnerable_anywhere(cand, nil, nil)
+            or is_npc_story_or_invulnerable_anywhere(cand, nil, own_sq_obj, true)
         then
+            if is_own_sq and not own_skip_reason then own_skip_reason = "protected_npc" end
             return
         end
         local ok_cc, raw_c = pcall(cand.character_community, cand)
@@ -6082,14 +6104,17 @@ function dispatch_nearby_sos_medic_rescuer(victim_npc, victim_fac, kind, radius_
             local ok_r, rel = pcall(cand.relation, cand, victim_npc)
             if ok_r and rel == game_object.enemy then return end
         end
-        local acc_lv = find_accessible_vertex_near_pos(cand, vpos, vlvid)
+        local acc_lv, acc_vp = find_accessible_vertex_near_pos(cand, vpos, vlvid)
         if acc_lv then
-            best_npc  = cand
-            best_id   = cid
-            best_fac  = c_fac
-            best_lvid = acc_lv
-            best_d2   = d2
-            best_pos  = vector():set(cpos.x, cpos.y, cpos.z)
+            best_npc   = cand
+            best_id    = cid
+            best_fac   = c_fac
+            best_lvid  = acc_lv
+            best_lvpos = acc_vp
+            best_d2    = d2
+            best_pos   = vector():set(cpos.x, cpos.y, cpos.z)
+        elseif is_own_sq and not own_skip_reason then
+            own_skip_reason = "no_accessible_lvid"
         end
     end
 
@@ -6100,7 +6125,7 @@ function dispatch_nearby_sos_medic_rescuer(victim_npc, victim_fac, kind, radius_
             local mid = k.id
             local m_npc = mid and db.storage[mid] and db.storage[mid].object or nil
             if m_npc then
-                try_candidate(mid, m_npc, squad_d2)
+                try_candidate(mid, m_npc, squad_d2, true, v_sq)
             end
         end
         if best_npc and best_id then
@@ -6113,12 +6138,21 @@ function dispatch_nearby_sos_medic_rescuer(victim_npc, victim_fac, kind, radius_
         for cid, st in pairs(db.storage) do
             local cand = (cid ~= ac_id and cid ~= vid) and st and st.object or nil
             if cand then
-                try_candidate(cid, cand, max_d2)
+                try_candidate(cid, cand, max_d2, false, nil)
             end
         end
     end
 
     if not (best_npc and best_id and best_lvid) then
+        if own_skip_reason then
+            runtime.sos_skip_log_ms = runtime.sos_skip_log_ms or {}
+            if now_ms >= (tonumber(runtime.sos_skip_log_ms[vid]) or 0) then
+                runtime.sos_skip_log_ms[vid] = now_ms + 20000
+                local v_nm_s = (type(victim_npc.character_name) == "function" and victim_npc:character_name()) or tostring(vid)
+                clog("SOS Medic Rescue [NO_RESCUER]: Fallen %s (%s, kind=%s) — squadmate skipped (%s).",
+                    tostring(v_nm_s), tostring(v_fac), tostring(kind or "rad"), tostring(own_skip_reason))
+            end
+        end
         return false
     end
 
@@ -6139,6 +6173,8 @@ function dispatch_nearby_sos_medic_rescuer(victim_npc, victim_fac, kind, radius_
         victim_fac    = v_fac,
         kind          = tostring(kind or "rad"),
         lvid          = best_lvid,
+        lvid_pos      = best_lvpos,
+        is_exact_lvid = (best_lvid == vlvid),
         vpos          = vector():set(vpos.x, vpos.y, vpos.z),
         phase         = "run",
         started_ms    = now_ms,
@@ -6204,12 +6240,16 @@ function apply_sos_medic_rescue_movement(npc)
         rec.vpos = vector():set(vp.x, vp.y, vp.z)
     end
     if not (rec.lvid and npc:accessible(rec.lvid)) then
-        local near_lv = find_accessible_vertex_near_pos(npc, rec.vpos, ok_vlv and vlv or nil)
+        local near_lv, near_vp = find_accessible_vertex_near_pos(npc, rec.vpos, ok_vlv and vlv or nil)
         if near_lv then
             rec.lvid = near_lv
+            rec.lvid_pos = near_vp
+            rec.is_exact_lvid = (ok_vlv and near_lv == vlv) == true
         end
     elseif ok_vlv and type(vlv) == "number" and vlv >= 0 and vlv < 4294967295 and vlv ~= rec.lvid and npc:accessible(vlv) then
         rec.lvid = vlv
+        rec.lvid_pos = rec.vpos
+        rec.is_exact_lvid = true
     end
 
     local ok_np, npos = pcall(npc.position, npc)
@@ -6228,7 +6268,16 @@ function apply_sos_medic_rescue_movement(npc)
     end
 
     if rec.phase == "run" then
-        if (d2 <= (3.2 * 3.2) and dy <= 1.8) or (rec.lvid and cur_lvid == rec.lvid and d2 <= (3.8 * 3.8)) then
+        local at_restrictor_edge = (rec.is_exact_lvid == false)
+            and (d2 <= (10.5 * 10.5) and dy <= 2.5)
+            and (
+                (rec.lvid and cur_lvid == rec.lvid)
+                or (ok_np and npos and rec.lvid_pos and npos:distance_to_sqr(rec.lvid_pos) <= (2.2 * 2.2))
+            )
+        if (d2 <= (3.2 * 3.2) and dy <= 1.8)
+            or (rec.lvid and cur_lvid == rec.lvid and d2 <= (3.8 * 3.8))
+            or at_restrictor_edge
+        then
             rec.phase = "heal"
             rec.heal_done_ms = now_ms + 2500
             rec.next_state_ms = 0
@@ -6249,13 +6298,13 @@ function apply_sos_medic_rescue_movement(npc)
                 end
             end
 
+            local want_st = is_valid_state_lib_state("rush") and "rush"
+                or (is_valid_state_lib_state("run") and "run"
+                or (is_valid_state_lib_state("assault") and "assault" or "walk"))
             if state_mgr and type(state_mgr.set_state) == "function" then
                 local nxt_st = rec.next_state_ms or 0
                 if now_ms >= nxt_st or (nxt_st - now_ms) > 5000 then
                     rec.next_state_ms = now_ms + 350
-                    local want_st = is_valid_state_lib_state("rush") and "rush"
-                        or (is_valid_state_lib_state("run") and "run"
-                        or (is_valid_state_lib_state("assault") and "assault" or "walk"))
                     local cur_st = (type(state_mgr.get_state) == "function") and state_mgr.get_state(npc) or nil
                     if want_st and cur_st ~= want_st then
                         pcall(state_mgr.set_state, npc, want_st, nil, nil, nil, { fast_set = false })
@@ -6267,6 +6316,7 @@ function apply_sos_medic_rescue_movement(npc)
                     pcall(npc.set_movement_type, npc, move.stand)
                     return true
                 end
+                local use_mental = (want_st == "rush" or want_st == "assault") and anim.danger or anim.free
                 pcall(function()
                     if move and move.line and type(npc.set_detail_path_type) == "function" then
                         npc:set_detail_path_type(move.line)
@@ -6274,7 +6324,7 @@ function apply_sos_medic_rescue_movement(npc)
                     npc:set_path_type(game_object.level_path)
                     npc:set_dest_level_vertex_id(rec.lvid)
                     npc:set_body_state(move.standing)
-                    npc:set_mental_state(anim.free)
+                    npc:set_mental_state(use_mental)
                     npc:set_movement_type(move.run)
                     if look and look.path_dir and type(npc.set_sight) == "function" then
                         npc:set_sight(look.path_dir, nil, 0)
@@ -17251,6 +17301,7 @@ function sanitize_session_ms_timers(is_full_load)
         runtime.allied_sos_active      = {}
         runtime.sos_medic_rescuers     = {}
         runtime.sos_rescuer_fail_cd    = {}
+        runtime.sos_skip_log_ms        = {}
         runtime.last_allied_sos_update = 0
         runtime.squad_regroup_walk     = {}
     runtime.march_loot_stall_ms    = {}

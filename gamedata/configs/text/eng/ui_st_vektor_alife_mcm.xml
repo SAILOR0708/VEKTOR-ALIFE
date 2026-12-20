@@ -783,7 +783,7 @@
         <text>Hunger &amp; Resupply Runs to Friendly Hubs</text>
     </string>
     <string id="ui_mcm_vektor_alife_va_tactics_living_supply_run_enabled_desc">
-        <text>When a free field squad runs out of ready food and drinks, they head to a friendly/neutral food trader on the same level (ecologist bunkers are ecologist-only; Yanov excludes Duty). If none is available, there is a 20% chance to detour to Skadovsk (only when Zaton is an adjacent level), otherwise the squad enters hunger-driven &quot;Foraging for Food&quot; (roaming outskirts without telepathy and roasting meat at a campfire). If carrying raw meat already, they go straight to a campfire to roast it.</text>
+        <text>When a free field squad runs out of ready food and drinks, they head to a friendly/neutral food trader on the same level (ecologist bunkers are ecologist-only; Yanov excludes Duty). If no trader is on the level, the squad enters hunger-driven &quot;Foraging for Food&quot; (roaming outskirts without telepathy and roasting meat at a campfire); if no food is found within 3 in-game hours, they march to the nearest friendly or neutral trader. Never applies to raid squads or Monolith.</text>
     </string>
     <string id="ui_mcm_vektor_alife_va_tactics_living_medic_evac_enabled">
         <text>Wounded Retreat to Base Medics</text>

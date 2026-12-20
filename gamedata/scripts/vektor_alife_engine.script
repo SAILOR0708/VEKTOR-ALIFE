@@ -943,8 +943,9 @@ local function install_camp_job_execute_hooks()
     wrap_camp_job_execute("xr_animpoint",  "action_reach_animpoint", true)
     wrap_camp_job_execute("xr_kamp",       "action_go_position", false)
     wrap_camp_job_execute("xr_kamp",       "action_wait", false)
-    wrap_camp_job_execute("xr_surge_hide", "action_surge_hide", false)
-    wrap_camp_job_execute("xr_surge_hide", "action_surge_hide_wait", false)
+    wrap_camp_job_execute("xr_surge_hide",   "action_surge_hide", false)
+    wrap_camp_job_execute("xr_surge_hide",   "action_surge_hide_wait", false)
+    wrap_camp_job_execute("xr_help_wounded", "action_help_wounded", false)
 end
 
 function install_online_march_hooks()
@@ -1875,6 +1876,7 @@ function update_online_custom_squads_march(now)
                 local in_combat_or_danger = false
                 local has_live_combat = false
                 local has_wounded_or_psi = false
+                local has_sos_rescuer = false
                 local busy_wounded_or_talk = false
                 local is_looting_now = false
                 local lead_pos = nil
@@ -1890,6 +1892,8 @@ function update_online_custom_squads_march(now)
                 local same_lvl_alive_cnt = 0
                 local offline_same_lvl_ids = {}
                 local psi_sick_map = vektor_alife_core.state and vektor_alife_core.state.npc_sickness
+                local rad_sick_map = vektor_alife_core.runtime and vektor_alife_core.runtime.rad_sickness_data
+                local sos_res_map  = vektor_alife_core.runtime and vektor_alife_core.runtime.sos_medic_rescuers
                 for k in sq:squad_members() do
                     local st = db and db.storage and db.storage[k.id]
                     local npc = st and st.object
@@ -1933,10 +1937,16 @@ function update_online_custom_squads_march(now)
                             end
                         end
                         local is_psi_down = (psi_sick_map and psi_sick_map[k.id] ~= nil)
+                        local is_rad_down = (rad_sick_map and type(rad_sick_map[k.id]) == "table" and rad_sick_map[k.id].collapsed == true)
+                        local is_sos_res  = (sos_res_map and sos_res_map[k.id] ~= nil)
                         local is_w_now = (IsWounded and IsWounded(npc)) == true
-                        if npc:is_talking() or is_w_now or is_psi_down then
+                        if is_sos_res then
+                            has_sos_rescuer = true
                             busy_wounded_or_talk = true
-                            if is_w_now or is_psi_down then
+                        end
+                        if npc:is_talking() or is_w_now or is_psi_down or is_rad_down then
+                            busy_wounded_or_talk = true
+                            if is_w_now or is_psi_down or is_rad_down then
                                 has_wounded_or_psi = true
                                 if not fight_anchor_pos and mp then fight_anchor_pos = mp end
                             end
@@ -2437,6 +2447,9 @@ function update_online_custom_squads_march(now)
                     if stall_map then stall_map[sq_id] = nil end
                 elseif vektor_alife_core.is_squad_in_active_trader_delivery(sq_id) then
                     -- При физическом подходе к торговцу/медику отряд ведёт trader_delivery_nav: не сбрасываем смарт и не дёргаем марш!
+                    if stall_map then stall_map[sq_id] = nil end
+                elseif has_wounded_or_psi or has_sos_rescuer then
+                    -- В отряде есть упавший (радиация/пси/ранение) или идёт спасение соотрядника: не сбрасываем смарт и не дёргаем марш!
                     if stall_map then stall_map[sq_id] = nil end
                 elseif is_looting_now and not block_loot_on_march then
                     if stall_map then stall_map[sq_id] = nil end

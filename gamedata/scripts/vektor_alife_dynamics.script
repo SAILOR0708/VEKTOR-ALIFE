@@ -2635,7 +2635,120 @@ local function is_level_direct_neighbor(from_lvl, to_lvl)
     return false
 end
 
--- Переход на «Скадовск» разрешён только если Затон — СОСЕДНЯЯ локация (1 переход) и фракция не враг Одиночкам
+local FORAGE_MAX_ROAM_GAME_SEC = 3 * 3600 -- 3 игровых часа на локальный поиск пищи; далее уход к ближайшему дружественному/нейтральному торговцу
+
+-- Жёсткая защита механики голода: строго обычные полевые отряды из LIVING.supply_run_facs
+-- (НИКОГДА не навешивается на рейдовые отряды, Монолит, Грех, ИИГ, Военных, Зомбированных, замаскированных, напарников и охрану баз!)
+local function is_squad_allowed_for_hunger_mechanic(sq, fac)
+    if not (sq and sq.id and sq.npc_count and sq:npc_count() > 0) then return false end
+    if vektor_alife_core.is_monster_faction(sq.player_id) then return false end
+    local f = fac or vektor_alife_core.normalize_faction(sq.player_id)
+    if not (f and f ~= "monolith" and LIVING.supply_run_facs[f]) then return false end
+    if vektor_alife_core.is_custom_raid_squad(sq.id) then return false end
+    if vektor_alife_core.is_squad_disguised(sq.id) then return false end
+    if vektor_alife_core.is_squad_actor_companion(sq) then return false end
+    if vektor_alife_core.is_guard_squad_section(sq) then return false end
+    if vektor_alife_core.is_service_or_protected_squad(sq) then return false end
+    if vektor_alife_core.is_squad_involved_in_vanilla_task(sq) then return false end
+    local st = vektor_alife_core.state
+    if st then
+        if st.lab_raids and st.lab_raids[sq.id] then return false end
+        if st.pripyat_expeditions and st.pripyat_expeditions[sq.id] then return false end
+        if st.trader_contracts and st.trader_contracts[sq.id] then return false end
+    end
+    return true
+end
+
+-- Поиск ближайшего достижимого дружественного или нейтрального торговца провизией по графу Зоны (вкл. Путепровод «Припять-1»)
+local function find_nearest_food_hub_anywhere(sq, start_lvl, fac)
+    if not (sq and start_lvl and fac and SIMBOARD and SIMBOARD.smarts_by_names) then
+        return nil, nil, nil
+    end
+    local local_hub = find_food_hub_on_level(sq, start_lvl, fac)
+    if local_hub then
+        return local_hub, start_lvl, 0
+    end
+    local graph = vektor_alife_core.ZONE_LEVEL_GRAPH
+    if type(graph) ~= "table" then return nil, nil, nil end
+
+    local avoid_bar = vektor_alife_core.is_faction_blocked_in_bar(fac)
+    local can_ug = (not vektor_alife_core.is_monster_faction(fac))
+        and (fac ~= "zombied")
+        and (type(vektor_alife_core.resolve_underpass_portal_smarts) == "function")
+        and (vektor_alife_core.resolve_underpass_portal_smarts() ~= nil)
+
+    local queue = { { lvl = start_lvl, hops = 0 } }
+    local visited = { [start_lvl] = true }
+    local head = 1
+    local found_hops = nil
+    local cands = {}
+
+    while head <= #queue do
+        local cur = queue[head]
+        head = head + 1
+        if found_hops and cur.hops >= found_hops then break end
+        if cur.hops < 5 then
+            local nbrs = graph[cur.lvl]
+            local steps = {}
+            if type(nbrs) == "table" then
+                for i = 1, #nbrs do
+                    steps[#steps + 1] = { nxt = nbrs[i], virtual_ug = false }
+                end
+            end
+            if can_ug and cur.lvl == "pripyat" then
+                steps[#steps + 1] = { nxt = "jupiter", virtual_ug = true }
+            elseif can_ug and cur.lvl == "jupiter" then
+                steps[#steps + 1] = { nxt = "pripyat", virtual_ug = true }
+            end
+            for i = 1, #steps do
+                local nxt = steps[i].nxt
+                local edge_ok = steps[i].virtual_ug or (not vektor_alife_core.is_zone_edge_blocked(cur.lvl, nxt))
+                if not visited[nxt]
+                    and not (avoid_bar and nxt == "l05_bar")
+                    and edge_ok
+                then
+                    visited[nxt] = true
+                    local nh = cur.hops + 1
+                    local level_hubs_added = false
+                    if vektor_alife_core.is_squad_eligible_for_level(sq, nxt) then
+                        for hi = 1, #LIVING.food_hubs do
+                            local def = LIVING.food_hubs[hi]
+                            if def.lvl == nxt then
+                                local ok_h, eff_owner = is_food_hub_def_allowed(def, fac, nxt)
+                                if ok_h then
+                                    found_hops = nh
+                                    level_hubs_added = true
+                                    cands[#cands + 1] = {
+                                        smart  = def.smart,
+                                        lvl    = nxt,
+                                        hops   = nh,
+                                        is_own = (eff_owner == fac),
+                                    }
+                                end
+                            end
+                        end
+                    end
+                    if not level_hubs_added then
+                        queue[#queue + 1] = { lvl = nxt, hops = nh }
+                    end
+                end
+            end
+        end
+    end
+
+    if #cands == 0 then
+        return nil, nil, nil
+    end
+    local own_pool = {}
+    for i = 1, #cands do
+        if cands[i].is_own then own_pool[#own_pool + 1] = cands[i] end
+    end
+    local pick_pool = (#own_pool > 0) and own_pool or cands
+    local chosen = pick_pool[math.random(#pick_pool)]
+    return chosen.smart, chosen.lvl, chosen.hops
+end
+
+-- Переход на «Скадовск» разрешён только если Затон — СОСЕДНЯЯ локация (1 переход) и фракция не враг Одиночкам (используется для валидации старых сейвов)
 local function can_divert_supply_to_skadovsk(cur_lvl, fac)
     if not (cur_lvl and fac and SIMBOARD and SIMBOARD.smarts_by_names) then return false end
     if not is_level_direct_neighbor(cur_lvl, "zaton") then return false end
@@ -2921,8 +3034,61 @@ local function try_harvest_nearby_dead_mutant_meat(sq, cur_lvl)
     return false, nil, nil
 end
 
+local function get_forage_elapsed_game_sec(frec)
+    if type(frec) ~= "table" then return 0 end
+    if not (game and type(game.get_game_time) == "function" and vektor_alife_core.ctime_to_t and vektor_alife_core.t_to_ctime) then
+        return 0
+    end
+    local now_ct = game.get_game_time()
+    if not now_ct then return 0 end
+    if type(frec.started_t) ~= "table" then
+        frec.started_t = vektor_alife_core.ctime_to_t(now_ct)
+        return 0
+    end
+    local ok_d, diff = pcall(function() return now_ct:diffSec(vektor_alife_core.t_to_ctime(frec.started_t)) end)
+    if ok_d and tonumber(diff) then
+        return math.max(0, tonumber(diff))
+    end
+    return 0
+end
+
+local function escalate_hungry_forage_to_nearest_trader(sq, frec, cur_lvl, fac, why_tag)
+    if not (sq and sq.id) then return false end
+    vektor_alife_core.ensure_state_tables()
+    local st = vektor_alife_core.state
+    st.living_forage_runs[sq.id] = nil
+
+    if not is_squad_allowed_for_hunger_mechanic(sq, fac) then
+        vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_ineligible")
+        return false
+    end
+
+    local sq_lvl = vektor_alife_core.get_obj_level_name(sq) or cur_lvl
+    local hub_sm, hub_lvl, hops = find_nearest_food_hub_anywhere(sq, sq_lvl, fac)
+    if hub_sm and vektor_alife_core.assign_routed_custom_target(sq, hub_sm, 15 * 60, "living_supply_run") then
+        st.living_supply_runs[sq.id] = {
+            hub_sm           = hub_sm,
+            fac              = fac,
+            lvl              = sq_lvl,
+            hub_checked_v265 = true,
+        }
+        st.living_supply_runs_total = (tonumber(st.living_supply_runs_total) or 0) + 1
+        vektor_alife_core.clog("LivingStalkers [FORAGE_3H_TO_TRADER/%s]: Hungry %s squad [%s] found no food on [%s] -> heading to trader [%s] on [%s] (%s hop(s))!",
+            tostring(why_tag or "3h"), tostring(fac), tostring(sq.id), tostring(sq_lvl),
+            tostring(hub_sm), tostring(hub_lvl or "?"), tostring(hops or 0))
+        return true
+    end
+
+    stamp_living_cd(st.living_supply_cd, sq.id)
+    vektor_alife_core.clog("LivingStalkers [FORAGE_EMPTY]: Squad [%s] (%s) found no food on [%s] and no reachable friendly/neutral trader -> free A-Life.",
+        tostring(sq.id), tostring(fac), tostring(sq_lvl))
+    vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_empty")
+    return false
+end
+
 local function start_living_forage_task(sq, cur_lvl, fac, init_phase, visited_list)
     if not (sq and sq.id and cur_lvl and fac) then return false end
+    if not is_squad_allowed_for_hunger_mechanic(sq, fac) then return false end
     local visited = (type(visited_list) == "table") and visited_list or {}
     local target_sm = nil
     local phase = init_phase or "roam"
@@ -2945,6 +3111,7 @@ local function start_living_forage_task(sq, cur_lvl, fac, init_phase, visited_li
     end
     vektor_alife_core.ensure_state_tables()
     local st = vektor_alife_core.state
+    local now_ct = (game and type(game.get_game_time) == "function") and game.get_game_time() or nil
     st.living_forage_runs[sq.id] = {
         phase      = phase,
         lvl        = cur_lvl,
@@ -2952,23 +3119,48 @@ local function start_living_forage_task(sq, cur_lvl, fac, init_phase, visited_li
         target_sm  = target_sm,
         roam_step  = (phase == "roam") and 1 or 0,
         visited    = visited,
+        started_t  = (now_ct and vektor_alife_core.ctime_to_t) and vektor_alife_core.ctime_to_t(now_ct) or nil,
     }
     st.living_forage_runs_total = (tonumber(st.living_forage_runs_total) or 0) + 1
     vektor_alife_core.force_resume_squad_march(sq, target_sm)
-    vektor_alife_core.clog("LivingStalkers [FORAGE/%s]: Hungry %s squad [%s] on [%s] -> heading to [%s].",
+    vektor_alife_core.clog("LivingStalkers [FORAGE/%s]: Hungry %s squad [%s] on [%s] -> heading to [%s] (max 3h before trader).",
         tostring(phase), tostring(fac), tostring(sq.id), tostring(cur_lvl), tostring(target_sm))
     return true
 end
 
 function on_living_forage_hold_complete(sq, info)
     if not (sq and sq.id) then return end
+    if vektor_alife_core.has_squad_collapsed_or_rescuing_member(sq) then
+        return
+    end
     vektor_alife_core.ensure_state_tables()
     local st = vektor_alife_core.state
     local frec = st.living_forage_runs and st.living_forage_runs[sq.id]
     local fac = (type(frec) == "table" and frec.fac) or vektor_alife_core.normalize_faction(sq.player_id) or "stalker"
-    local cur_lvl = (type(frec) == "table" and frec.lvl) or vektor_alife_core.get_obj_level_name(sq)
+    local cur_lvl = vektor_alife_core.get_obj_level_name(sq) or (type(frec) == "table" and frec.lvl) or nil
+    if not is_squad_allowed_for_hunger_mechanic(sq, fac) then
+        st.living_forage_runs[sq.id] = nil
+        vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_ineligible")
+        return
+    end
     if type(frec) == "table" and frec.phase == "roam" and cur_lvl then
         if sq.online then
+            local got_ready = false
+            if type(sq.squad_members) == "function" then
+                for mk in sq:squad_members() do
+                    local mn = mk.id and db and db.storage and db.storage[mk.id] and db.storage[mk.id].object or nil
+                    if vektor_alife_core.is_alive_stalker(mn) then
+                        local minv = inspect_npc_living_inventory(mn)
+                        if minv.food_cnt > 0 then got_ready = true; break end
+                    end
+                end
+            end
+            if got_ready then
+                st.living_forage_runs[sq.id] = nil
+                stamp_living_cd(st.living_supply_cd, sq.id)
+                vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_found_ready")
+                return
+            end
             local holder = find_squad_raw_meat_holder(sq)
             if holder then
                 local cf_sm = pick_forage_campfire_smart(sq, cur_lvl, fac)
@@ -2981,25 +3173,35 @@ function on_living_forage_hold_complete(sq, info)
                 end
             end
         end
-        local step = tonumber(frec.roam_step) or 1
-        if step < 3 then
-            local next_sm = pick_forage_outskirts_smart(sq, cur_lvl, fac, frec.visited)
-            if next_sm and vektor_alife_core.assign_custom_target(sq, next_sm, 6 * 60, "living_forage_food") then
-                frec.roam_step = step + 1
-                frec.target_sm = next_sm
-                frec.visited = frec.visited or {}
-                frec.visited[next_sm] = true
-                vektor_alife_core.force_resume_squad_march(sq, next_sm)
-                vektor_alife_core.clog("LivingStalkers [FORAGE/roam %s/3]: Squad [%s] (%s) found no meat yet -> searching [%s].",
-                    tostring(frec.roam_step), tostring(sq.id), tostring(fac), tostring(next_sm))
-                return
-            end
+
+        local elapsed_sec = get_forage_elapsed_game_sec(frec)
+        if elapsed_sec >= FORAGE_MAX_ROAM_GAME_SEC then
+            escalate_hungry_forage_to_nearest_trader(sq, frec, cur_lvl, fac, "hold_3h")
+            return
         end
-        st.living_forage_runs[sq.id] = nil
-        stamp_living_cd(st.living_supply_cd, sq.id)
-        vektor_alife_core.clog("LivingStalkers [FORAGE_EMPTY]: Squad [%s] (%s) finished searching [%s] with no meat -> free A-Life.",
-            tostring(sq.id), tostring(fac), tostring(cur_lvl))
-        vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_empty")
+
+        local next_sm = pick_forage_outskirts_smart(sq, cur_lvl, fac, frec.visited)
+        if not next_sm then
+            -- На компактной локации обошли все окраины раньше 3 часов — сбрасываем список посещённых (кроме текущей точки) и продолжаем поиск
+            local cur_tgt = info and info.target or frec.target_sm
+            frec.visited = {}
+            if type(cur_tgt) == "string" and cur_tgt ~= "" then
+                frec.visited[cur_tgt] = true
+            end
+            next_sm = pick_forage_outskirts_smart(sq, cur_lvl, fac, frec.visited)
+        end
+        if next_sm and vektor_alife_core.assign_custom_target(sq, next_sm, 6 * 60, "living_forage_food") then
+            frec.roam_step = (tonumber(frec.roam_step) or 1) + 1
+            frec.target_sm = next_sm
+            frec.visited = frec.visited or {}
+            frec.visited[next_sm] = true
+            vektor_alife_core.force_resume_squad_march(sq, next_sm)
+            vektor_alife_core.clog("LivingStalkers [FORAGE/roam step %s | %sm/180m]: Squad [%s] (%s) found no food yet -> searching [%s].",
+                tostring(frec.roam_step), tostring(math.floor(elapsed_sec / 60)), tostring(sq.id), tostring(fac), tostring(next_sm))
+            return
+        end
+
+        escalate_hungry_forage_to_nearest_trader(sq, frec, cur_lvl, fac, "no_outskirts")
         return
     end
     if sq.online then
@@ -3300,16 +3502,17 @@ function update_living_stalkers_online(now)
                         st.living_supply_runs[sid] = nil
                         local holder = sq.online and find_squad_raw_meat_holder(sq) or nil
                         local f_phase = holder and "to_campfire" or "roam"
-                        if not (can_divert_supply_to_skadovsk(sq_lvl_s, sq_fac) and math.random(100) <= 20
-                            and vektor_alife_core.assign_routed_custom_target(sq, "zat_stalker_base_smart", 15 * 60, "living_supply_run"))
-                        then
-                            if not start_living_forage_task(sq, sq_lvl_s, sq_fac, f_phase) then
+                        if not start_living_forage_task(sq, sq_lvl_s, sq_fac, f_phase) then
+                            local far_hub = select(1, find_nearest_food_hub_anywhere(sq, sq_lvl_s, sq_fac))
+                            if far_hub and vektor_alife_core.assign_routed_custom_target(sq, far_hub, 15 * 60, "living_supply_run") then
+                                st.living_supply_runs[sid] = { hub_sm = far_hub, fac = sq_fac, lvl = sq_lvl_s, hub_checked_v265 = true }
+                                target_sm = far_hub
+                            else
                                 vektor_alife_core.release_custom_target_to_alife(sq, "living_supply_migrate_no_hub")
+                                migrated_now = true
                             end
-                            migrated_now = true
                         else
-                            st.living_supply_runs[sid] = { hub_sm = "zat_stalker_base_smart", fac = sq_fac, lvl = sq_lvl_s, hub_checked_v265 = true }
-                            target_sm = "zat_stalker_base_smart"
+                            migrated_now = true
                         end
                     end
                 end
@@ -3319,7 +3522,7 @@ function update_living_stalkers_online(now)
                 local cur_ct_tgt = (type(ct.target) == "string" and ct.target ~= "") and ct.target or target_sm
                 local is_final_leg = (not zr) or (zr.final_sm == cur_ct_tgt)
                 local done_now = false
-                if sq.online and cur_ct_tgt and is_final_leg then
+                if sq.online and cur_ct_tgt and is_final_leg and not vektor_alife_core.has_squad_collapsed_or_rescuing_member(sq) then
                     local deliv_res = vektor_alife_core.update_trader_delivery_approach_online(sq, cur_ct_tgt, "__supply__", nil, now)
                     if deliv_res == "delivered" then
                         on_living_supply_run_complete(sq, ct)
@@ -3349,13 +3552,20 @@ function update_living_stalkers_online(now)
             local f_done = false
             local f_fac = frec.fac or vektor_alife_core.normalize_faction(sq.player_id) or "stalker"
             local f_lvl = vektor_alife_core.get_obj_level_name(sq) or frec.lvl or cur_lvl
-            if sq.online and f_lvl == cur_lvl and not (vektor_alife_core.SURGE_UNDERGROUND_LEVELS and vektor_alife_core.SURGE_UNDERGROUND_LEVELS[cur_lvl]) then
+            local squad_in_sos = vektor_alife_core.has_squad_collapsed_or_rescuing_member(sq)
+            if not is_squad_allowed_for_hunger_mechanic(sq, f_fac) then
+                st.living_forage_runs[sid] = nil
+                vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_ineligible")
+                f_done = true
+            elseif (not squad_in_sos) and sq.online and f_lvl == cur_lvl and not (vektor_alife_core.SURGE_UNDERGROUND_LEVELS and vektor_alife_core.SURGE_UNDERGROUND_LEVELS[cur_lvl]) then
                 if frec.phase == "roam" then
                     local got_ready = false
+                    local in_combat_now = false
                     if type(sq.squad_members) == "function" then
                         for mk in sq:squad_members() do
                             local mn = mk.id and db.storage[mk.id] and db.storage[mk.id].object or nil
                             if vektor_alife_core.is_alive_stalker(mn) then
+                                if mn:best_enemy() then in_combat_now = true end
                                 local minv = inspect_npc_living_inventory(mn)
                                 if minv.food_cnt > 0 then got_ready = true; break end
                             end
@@ -3384,6 +3594,11 @@ function update_living_stalkers_online(now)
                                 frec.cf_wait_ms = nil
                                 vektor_alife_core.force_resume_squad_march(sq, cf_sm)
                             end
+                        elseif (not in_combat_now) and get_forage_elapsed_game_sec(frec) >= FORAGE_MAX_ROAM_GAME_SEC then
+                            if escalate_hungry_forage_to_nearest_trader(sq, frec, f_lvl, f_fac, "online_3h") then
+                                active_sup = active_sup + 1
+                            end
+                            f_done = true
                         end
                     end
                 elseif frec.phase == "to_campfire" then
@@ -3475,6 +3690,15 @@ function update_living_stalkers_online(now)
                         vektor_alife_core.release_custom_target_to_alife(sq, "living_forage_done")
                         f_done = true
                     end
+                end
+            elseif (not squad_in_sos) and (not sq.online) and frec.phase == "roam" and f_lvl
+                and not (vektor_alife_core.SURGE_UNDERGROUND_LEVELS and vektor_alife_core.SURGE_UNDERGROUND_LEVELS[f_lvl])
+            then
+                if get_forage_elapsed_game_sec(frec) >= FORAGE_MAX_ROAM_GAME_SEC then
+                    if escalate_hungry_forage_to_nearest_trader(sq, frec, f_lvl, f_fac, "offline_3h") then
+                        active_sup = active_sup + 1
+                    end
+                    f_done = true
                 end
             end
             if not f_done then
@@ -3839,10 +4063,11 @@ function update_living_stalkers_online(now)
     end
 
     -- 5. ГОЛОД И ПОПОЛНЕНИЕ ПРИПАСОВ (производное голода — не путать с обычными контрактами «охота за мясом»!):
+    --    * строго обычные полевые отряды из LIVING.supply_run_facs (НИКОГДА не рейды и не Монолит!);
     --    * есть готовая еда (включая жареное мясо) -> не голоден (достаёт и ест на привале);
     --    * есть сырое мясо мутанта -> идёт к ближайшему костру и жарит его;
-    --    * пусто -> местный дружественный/нейтральный торговец провизией (без 10-НПС лимита; бункеры учёных только для учёных, Янов закрыт для Долга/Бандитов/Ренегатов);
-    --    * нет местного торговца -> 20% шанс пойти на «Скадовск» (СТРОГО если Затон — соседняя локация), иначе «Поиск пищи (голод)» на этой же локации!
+    --    * пусто -> местный дружественный/нейтральный торговец провизией на локации (бункеры учёных только для учёных, Янов закрыт для Долга/Бандитов/Ренегатов);
+    --    * нет местного торговца -> локальный «Поиск пищи (голод)» на 3 игровых часа; если за 3 часа еду не нашли -> поход к ближайшему дружественному/нейтральному торговцу!
     local max_sup = math.max(1, math.min(6, tonumber(cfg.living_supply_max_active) or 2))
     local max_food_total = math.max(2, max_sup + 1)
     if cfg.living_supply_run_enabled ~= false and (active_sup + active_forage) < max_food_total and #free_field_squads > 0 then
@@ -3878,20 +4103,26 @@ function update_living_stalkers_online(now)
                         end
                     else
                         local hub_sm = find_food_hub_on_level(sq, cur_lvl, fs.fac)
-                        if not hub_sm and can_divert_supply_to_skadovsk(cur_lvl, fs.fac) and math.random(100) <= 20 then
-                            hub_sm = "zat_stalker_base_smart"
-                        end
                         if hub_sm and active_sup < max_sup then
                             local ok_sr = vektor_alife_core.assign_routed_custom_target(sq, hub_sm, 15 * 60, "living_supply_run")
                             if ok_sr then
                                 st.living_supply_runs[sq.id] = { hub_sm = hub_sm, fac = fs.fac, lvl = cur_lvl, hub_checked_v265 = true }
                                 st.living_supply_runs_total = (tonumber(st.living_supply_runs_total) or 0) + 1
                                 active_sup = active_sup + 1
-                                vektor_alife_core.clog("LivingStalkers [SUPPLY_RUN]: Hungry %s squad [%s] (%s NPCs, 0 food) on [%s] -> heading to food hub [%s]!",
+                                vektor_alife_core.clog("LivingStalkers [SUPPLY_RUN]: Hungry %s squad [%s] (%s NPCs, 0 food) on [%s] -> heading to local food hub [%s]!",
                                     tostring(fs.fac), tostring(sq.id), tostring(alive_chk), tostring(cur_lvl), tostring(hub_sm))
                             end
                         elseif start_living_forage_task(sq, cur_lvl, fs.fac, "roam") then
                             active_forage = active_forage + 1
+                        elseif active_sup < max_sup then
+                            local far_hub, far_lvl, far_hops = find_nearest_food_hub_anywhere(sq, cur_lvl, fs.fac)
+                            if far_hub and vektor_alife_core.assign_routed_custom_target(sq, far_hub, 15 * 60, "living_supply_run") then
+                                st.living_supply_runs[sq.id] = { hub_sm = far_hub, fac = fs.fac, lvl = cur_lvl, hub_checked_v265 = true }
+                                st.living_supply_runs_total = (tonumber(st.living_supply_runs_total) or 0) + 1
+                                active_sup = active_sup + 1
+                                vektor_alife_core.clog("LivingStalkers [SUPPLY_RUN/FAR]: Hungry %s squad [%s] (%s NPCs, 0 food) on [%s] (no outskirts) -> heading to [%s] on [%s] (%s hop(s))!",
+                                    tostring(fs.fac), tostring(sq.id), tostring(alive_chk), tostring(cur_lvl), tostring(far_hub), tostring(far_lvl or "?"), tostring(far_hops or 0))
+                            end
                         end
                     end
                 end
