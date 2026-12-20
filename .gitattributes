@@ -9,9 +9,9 @@ LICENSE         text eol=lf
 .gitignore      text eol=lf
 
 # X-Ray Engine text assets (native cp1251, preserve CRLF)
-gamedata/**/*.script  text eol=crlf linguist-language=Lua
-gamedata/**/*.xml     text eol=crlf
-gamedata/**/*.ltx     text eol=crlf
+*.script        text eol=crlf linguist-language=Lua linguist-detectable=true
+*.xml           text eol=crlf
+*.ltx           text eol=crlf
 
 # Binary assets
 *.dds           binary
