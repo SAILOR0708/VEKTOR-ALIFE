@@ -1,0 +1,2428 @@
+-- ==============================================================================
+-- V.E.K.T.O.R. A-LIFE v1.0 (Modular, Standalone)
+-- MODULE 1C: vektor_alife_events.script (Прорыв в Припять, Кровососы Припяти)
+-- Зависимость: строго Layer 0 (vektor_alife_core). Без кэширования CONFIG/state в local.
+-- ==============================================================================
+
+PRIPYAT_BS = {}
+
+
+function pick_pripyat_gold_rush_target(route_index)
+    local all_pripyat = {}
+    local central = vektor_alife_core.PRIPYAT_BUILDING_SMARTS["l11_pripyat"] or {}
+    local outskirts = vektor_alife_core.PRIPYAT_BUILDING_SMARTS["pripyat"] or {}
+
+    -- Чередуем приоритет между Центральной Припятью и Окраинами Припяти для равномерного распределения 7 отрядов
+    if route_index and (route_index % 2 == 1) then
+        local t = vektor_alife_core.pick_valid_target_name(central)
+        if t then return t end
+        t = vektor_alife_core.pick_valid_target_name(outskirts)
+        if t then return t end
+    else
+        local t = vektor_alife_core.pick_valid_target_name(outskirts)
+        if t then return t end
+        t = vektor_alife_core.pick_valid_target_name(central)
+        if t then return t end
+    end
+
+    for _, name in ipairs(central) do all_pripyat[#all_pripyat + 1] = name end
+    for _, name in ipairs(outskirts) do all_pripyat[#all_pripyat + 1] = name end
+    return vektor_alife_core.pick_valid_target_name(all_pripyat)
+end
+
+function find_gold_rush_southern_spawn(spawn_key)
+    local list = vektor_alife_core.SMARTS[spawn_key]
+    if not list then return nil end
+    local sm = vektor_alife_core.find_valid_smart(list, 120)
+    if sm then return sm end
+    if SIMBOARD and SIMBOARD.smarts_by_names then
+        for _, name in ipairs(list) do
+            local direct = SIMBOARD.smarts_by_names[name]
+            if direct and not direct.disabled then
+                return direct
+            end
+        end
+    end
+    return nil
+end
+
+function check_gold_rush_squad_deaths()
+    vektor_alife_core.ensure_state_tables()
+    for _, f_def in ipairs(vektor_alife_core.GOLD_RUSH_FACTIONS) do
+        local r_key = f_def.raid_key
+        local list = vektor_alife_core.state.active_raids[r_key]
+        local sq_id = list and list[1] or nil
+        if sq_id then
+            local sq = alife_object(sq_id)
+            if not sq or (sq.npc_count and sq:npc_count() == 0) then
+                vektor_alife_core.state.custom_targets[sq_id] = nil
+                vektor_alife_core.state.hold_timers[sq_id] = nil
+                if vektor_alife_core.state.zone_routes then vektor_alife_core.state.zone_routes[sq_id] = nil end
+                if vektor_alife_core.state.surge_shelter_active then vektor_alife_core.state.surge_shelter_active[sq_id] = nil end
+                vektor_alife_core.runtime.squad_combat_state[sq_id] = nil
+                vektor_alife_core.state.active_raids[r_key] = {}
+                vektor_alife_core.state.gold_rush_waiting_cd[r_key] = false
+                vektor_alife_core.clog("Gold Rush squad [%s] (%s) wiped out (one-time event, no respawn).", tostring(sq_id), tostring(f_def.name_ru))
+            else
+                vektor_alife_core.state.gold_rush_waiting_cd[r_key] = false
+            end
+        end
+    end
+end
+
+function on_actor_info_callback(npc, info_id)
+    if info_id ~= "bar_deactivate_radar_done" then return end
+    vektor_alife_core.ensure_state_tables()
+    if vektor_alife_core.CONFIG.north_gold_rush_enabled and not vektor_alife_core.state.north_gold_rush_timer_started and not vektor_alife_core.state.north_gold_rush_initial_done then
+        vektor_alife_core.state.north_gold_rush_timer_started = true
+        vektor_alife_core.reset_timer("north_gold_rush_init")
+        local gr_delay = tonumber(vektor_alife_core.CONFIG.north_gold_rush_delay_sec) or 86400
+        vektor_alife_core.clog("Info [bar_deactivate_radar_done] received! Started %s-hour timer (%s sec) for Southern Factions Pripyat Gold Rush.",
+            tostring(math.floor(gr_delay / 3600)), tostring(gr_delay))
+    end
+end
+
+-- ==============================================================================
+-- Операция ЧН «Наследие» (Этап прорыва после отключения Выжигателя):
+-- в отличие от 7 фракций «Золотой лихорадки», Чистое Небо идёт не за артефактами в Припять,
+-- а наносит целенаправленный удар в Саркофаг (помещение «О-Сознания» / l12u_control_monolith).
+-- Одноразовая акция без респавна.
+-- ==============================================================================
+-- ==============================================================================
+-- Заслон Монолита в Саркофаге (10 бойцов строго ранга Мастер):
+-- Одноразовый спавн в момент, когда ударная группа ЧН «Наследие» переходит на ЧАЭС
+-- (l12_stancia / l12_stancia_2) на пути в Саркофаг.
+-- ==============================================================================
+local function pin_monolith_sarcophagus_defenders(sq, def_sm, def_name)
+    if not (sq and sq.id and def_sm and def_sm.id and def_name) then return end
+    local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq.id]
+    if not ct or ct.reason ~= "monolith_sarcophagus_defenders" or tostring(ct.target or "") ~= tostring(def_name) then
+        vektor_alife_core.assign_custom_target(sq, def_name, 0, "monolith_sarcophagus_defenders")
+    end
+    sq.scripted_target = def_name
+    sq.rush_to_target  = nil
+    if tonumber(sq.smart_id) ~= tonumber(def_sm.id) or tonumber(sq.assigned_target_id) ~= tonumber(def_sm.id) or sq.current_action ~= 1 then
+        sq.smart_id           = def_sm.id
+        sq.assigned_target_id = def_sm.id
+        sq.current_target_id  = def_sm.id
+        sq.current_action     = 1
+        if SIMBOARD and type(SIMBOARD.assign_squad_to_smart) == "function" then
+            pcall(SIMBOARD.assign_squad_to_smart, SIMBOARD, sq, def_sm.id)
+        end
+    end
+end
+
+local function manage_csky_sarcophagus_monolith_defenders(force_now)
+    vektor_alife_core.ensure_state_tables()
+    local st = vektor_alife_core.state
+    if not vektor_alife_core.CONFIG.csky_sarcophagus_monolith_enabled and not force_now then
+        return false
+    end
+
+    -- 1. Сопровождаем уже заспавненный заслон (бессрочно внутри Саркофага, без респавна после гибели)
+    if st.csky_sarcophagus_monolith_id then
+        local def_sq = alife_object(st.csky_sarcophagus_monolith_id)
+        if def_sq and def_sq.id and def_sq.npc_count and def_sq:npc_count() > 0 then
+            local ct = st.custom_targets and st.custom_targets[def_sq.id]
+            local sm_name = ct and tostring(ct.target or "") or nil
+            local def_sm = (sm_name and SIMBOARD and SIMBOARD.smarts_by_names) and SIMBOARD.smarts_by_names[sm_name] or nil
+            if not def_sm then
+                local fallback_smarts = vektor_alife_core.find_underground_lab_smarts(
+                    vektor_alife_core.get_obj_level_name(def_sq) or "l12u_sarcofag",
+                    { "sar_monolith_sklad", "sar_monolith_general" }
+                )
+                def_sm = fallback_smarts[1]
+                sm_name = def_sm and type(def_sm.name) == "function" and def_sm:name() or nil
+            end
+            if def_sm and sm_name then
+                pin_monolith_sarcophagus_defenders(def_sq, def_sm, sm_name)
+            end
+            st.active_raids.monolith_sar_def = { def_sq.id }
+            return true
+        else
+            local dead_id = st.csky_sarcophagus_monolith_id
+            st.csky_sarcophagus_monolith_id = nil
+            st.active_raids.monolith_sar_def = {}
+            if st.custom_targets then st.custom_targets[dead_id] = nil end
+            if st.hold_timers then st.hold_timers[dead_id] = nil end
+            vektor_alife_core.clog("Monolith Sarcophagus Defense [%s] (10 Masters): Wiped out (one-time event, no respawn).", tostring(dead_id))
+            return false
+        end
+    end
+
+    if st.csky_sarcophagus_monolith_spawned and not force_now then
+        st.active_raids.monolith_sar_def = {}
+        return false
+    end
+
+    -- 2. Триггер: группа ЧН «Наследие» (gr_csky_ocons) физически перешла на ЧАЭС (l12_stancia / l12_stancia_2) или уже внутри Саркофага
+    local csky_on_cnpp = (force_now == true)
+    if not csky_on_cnpp then
+        local csky_list = st.active_raids and st.active_raids.gr_csky_ocons or {}
+        for i = 1, #csky_list do
+            local csq = alife_object(csky_list[i])
+            if csq and csq.npc_count and csq:npc_count() > 0 then
+                local clvl = vektor_alife_core.get_obj_level_name(csq)
+                if clvl == "l12_stancia" or clvl == "l12_stancia_2" or clvl == "l12u_sarcofag" or clvl == "l12u_control_monolith" then
+                    csky_on_cnpp = true
+                    break
+                end
+            end
+        end
+    end
+    if not csky_on_cnpp then return false end
+
+    -- 3. Подбираем смарт внутри Саркофага (приоритет — зал у Исполнителя желаний sar_monolith_sklad; резерв — l12u_control_monolith)
+    local tgt_lvl = "l12u_sarcofag"
+    local lab_smarts = vektor_alife_core.find_underground_lab_smarts("l12u_sarcofag", { "sar_monolith_sklad", "sar_monolith_general" })
+    if #lab_smarts == 0 then
+        tgt_lvl = "l12u_control_monolith"
+        lab_smarts = vektor_alife_core.find_underground_lab_smarts("l12u_control_monolith", { "sar_monolith_sklad", "sar_monolith_general" })
+    end
+    if #lab_smarts == 0 then
+        vektor_alife_core.clog("Monolith Sarcophagus Defense: No smart terrains found on [l12u_sarcofag] / [l12u_control_monolith]!")
+        return false
+    end
+
+    local spawn_sm = lab_smarts[1]
+    local actor_lvl = (level and type(level.name) == "function") and level.name() or nil
+    local actor_pos = (actor_lvl == tgt_lvl and db and db.actor and db.actor:alive()) and db.actor:position() or nil
+    if actor_pos and #lab_smarts > 1 then
+        local best_d2 = -1
+        for i = 1, #lab_smarts do
+            local cand = lab_smarts[i]
+            if cand and cand.position then
+                local d2 = cand.position:distance_to_sqr(actor_pos)
+                if d2 > best_d2 then
+                    best_d2 = d2
+                    spawn_sm = cand
+                end
+            end
+        end
+    end
+    if actor_pos and spawn_sm and spawn_sm.position and spawn_sm.position:distance_to_sqr(actor_pos) < (28 * 28) then
+        return false
+    end
+    local sm_name = (spawn_sm and type(spawn_sm.name) == "function") and spawn_sm:name() or "sar_monolith_sklad"
+    local sq_size = math.max(5, math.min(12, tonumber(vektor_alife_core.CONFIG.csky_sarcophagus_monolith_sq_size) or 10))
+
+    local new_sq = vektor_alife_core.spawn_raid_squad(
+        spawn_sm,
+        vektor_alife_core.SQUAD_SECTIONS.monolith_assault,
+        sm_name,
+        sq_size,
+        "monolith_elite",
+        0,
+        true
+    )
+    if not (new_sq and new_sq.id) then return false end
+
+    -- Выставляем всем 10 бойцам строгий ранг «Мастер»
+    if type(new_sq.squad_members) == "function" then
+        for k in new_sq:squad_members() do
+            local se_m = k.object or (k.id and alife_object(k.id))
+            if se_m then
+                vektor_alife_core.set_se_npc_exact_rank_tier(se_m, "master", 19000, 26500)
+            end
+        end
+    end
+
+    st.csky_sarcophagus_monolith_spawned = true
+    st.csky_sarcophagus_monolith_id = new_sq.id
+    st.active_raids.monolith_sar_def = { new_sq.id }
+    pin_monolith_sarcophagus_defenders(new_sq, spawn_sm, sm_name)
+
+    vektor_alife_core.clog("Monolith Sarcophagus Defense [TRIGGERED]: Clear Sky crossed onto CNPP -> Spawned Squad [%s:%s] (%s Master NPCs) inside [%s] at [%s]!",
+        tostring(new_sq:section_name()), tostring(new_sq.id), tostring(new_sq:npc_count()), tostring(tgt_lvl), tostring(sm_name))
+    return true
+end
+
+local function launch_csky_ocons_raid()
+    vektor_alife_core.ensure_state_tables()
+    if vektor_alife_core.state.csky_ocons_initial_done then return false end
+    if not (SIMBOARD and SIMBOARD.smarts_by_names) then return false end
+
+    local spawn_sm = nil
+    if SIMBOARD.smarts_by_names["mar_smart_terrain_base"] and not SIMBOARD.smarts_by_names["mar_smart_terrain_base"].disabled then
+        spawn_sm = SIMBOARD.smarts_by_names["mar_smart_terrain_base"]
+    else
+        spawn_sm = find_gold_rush_southern_spawn("csky_spawns")
+    end
+    if not spawn_sm then return false end
+
+    local cnpp_ent = nil
+    for _, cand in ipairs(vektor_alife_core.MERC_OCONS_ENTRANCE_SMARTS or {}) do
+        local sm = SIMBOARD.smarts_by_names[cand]
+        if sm and not sm.disabled then
+            cnpp_ent = cand
+            break
+        end
+    end
+    if not cnpp_ent then return false end
+
+    local sq_size = math.max(5, math.min(14, tonumber(vektor_alife_core.CONFIG.csky_ocons_sq_size) or 12))
+    local sq = vektor_alife_core.spawn_raid_squad(
+        spawn_sm,
+        vektor_alife_core.SQUAD_SECTIONS.csky_assault,
+        cnpp_ent,
+        sq_size,
+        "csky",
+        0
+    )
+    if not sq or not sq.id then return false end
+
+    -- Ударная группа ЧН «Наследие»: 12 бойцов строго ранга «Мастер»
+    if type(sq.squad_members) == "function" then
+        for k in sq:squad_members() do
+            local se_m = k.object or (k.id and alife_object(k.id))
+            if se_m then
+                vektor_alife_core.set_se_npc_exact_rank_tier(se_m, "master", 19000, 26500)
+            end
+        end
+    end
+
+    vektor_alife_core.state.active_raids.gr_csky_ocons = { sq.id }
+    vektor_alife_core.state.csky_ocons_initial_done = true
+    vektor_alife_core.state.csky_wish_granter_reached = false
+    vektor_alife_core.state.lab_raids[sq.id] = {
+        raid_key             = "gr_csky_ocons",
+        faction              = "csky",
+        section_key          = "csky_assault",
+        fallback_key         = "csky",
+        entrance_sm          = cnpp_ent,
+        lab_level            = "l12u_sarcofag",
+        fallback_lab_level   = "l12u_control_monolith",
+        lab_name_ru          = "Саркофаг (Исполнитель желаний)",
+        stage                = "to_entrance",
+        arrived_ent_t        = nil,
+        entered_lab_t        = nil,
+        last_roam_t          = nil,
+        current_lab_sm       = nil,
+        wish_granter_sm      = nil,
+        wish_granter_reached = false,
+        is_final_post_lab    = true,
+        approach_reason      = "csky_ocons_approach",
+        inside_reason        = "csky_ocons_inside",
+    }
+
+    local ok_r, first_sm, steps = vektor_alife_core.assign_routed_custom_target(sq, cnpp_ent, 0, "csky_ocons_approach")
+    if ok_r then
+        vektor_alife_core.clog("Clear Sky Operation 'Legacy' (Sarcophagus/Wish Granter): Spawned squad [%s] (%s Master NPCs) at [%s] -> CNPP [%s] -> [l12u_sarcofag] (%s steps, first=[%s]).",
+            tostring(sq.id), tostring(sq:npc_count()), tostring(spawn_sm:name()), tostring(cnpp_ent), tostring(steps or 1), tostring(first_sm or cnpp_ent))
+        vektor_alife_core.send_pda_tip(
+            vektor_alife_core.tr("st_vektor_ch_csky"),
+            vektor_alife_core.tr("st_vektor_msg_csky_ocons_deploy", tostring(sq:npc_count())),
+            "csky"
+        )
+        return true
+    end
+    return false
+end
+
+-- ==============================================================================
+-- Перехват Монолита в двух Припятях (одновременно с запуском «Золотой лихорадки»):
+-- 2 отряда в Центральной Припяти (l11_pripyat) + 2 отряда в Окраинах Припяти (pripyat) = 4 отряда.
+-- Ранг Мастер / Легенда (12000..19500). Без скрытного перемещения (открытый агрессивный штурм).
+-- Ждут прихода групп «Золотой лихорадки» и работают строго с высшим приоритетом по ним!
+-- ==============================================================================
+local MONOLITH_GR_SPAWN_POOLS = {
+    ["l11_pripyat"] = { "pri_monolith", "pri_depot", "pri_smart_dolg_stalker1", "pri_smart_freedom_stalker1", "pri_smart_neutral_stalker1" },
+    ["pripyat"]     = { "pri_b306", "pri_b36_smart_terrain", "pri_a17", "pri_a25_smart_terrain", "pri_a28_school", "pri_b303", "pri_a18_smart_terrain", "pri_b35_mercs" },
+}
+
+local function pick_monolith_gr_city_smart(lvl, exclude_set, min_actor_dist)
+    if not (lvl and SIMBOARD and SIMBOARD.smarts_by_names) then return nil, nil end
+    local pool = MONOLITH_GR_SPAWN_POOLS[lvl] or vektor_alife_core.PRIPYAT_BUILDING_SMARTS[lvl] or {}
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    local ac_pos = (cur_lvl == lvl and db and db.actor) and db.actor:position() or nil
+    local req_d = tonumber(min_actor_dist) or 90
+    if req_d > 0 then
+        req_d = math.max(req_d, vektor_alife_core.get_alife_switch_distance() + 20)
+    end
+    local min_d2 = req_d * req_d
+    local safe_fb_d2 = (req_d > 0) and (45 * 45) or 0
+    local fresh, fallback = {}, {}
+    for i = 1, #pool do
+        local nm = pool[i]
+        local sm = SIMBOARD.smarts_by_names[nm]
+        if sm and not sm.disabled then
+            local d2_ac = (ac_pos and sm.position) and sm.position:distance_to_sqr(ac_pos) or math.huge
+            local far_ok = (d2_ac >= min_d2)
+            if not (exclude_set and exclude_set[nm]) then
+                if far_ok then fresh[#fresh + 1] = { sm = sm, name = nm }
+                elseif d2_ac >= safe_fb_d2 then fallback[#fallback + 1] = { sm = sm, name = nm } end
+            elseif d2_ac >= safe_fb_d2 then
+                fallback[#fallback + 1] = { sm = sm, name = nm }
+            end
+        end
+    end
+    local pick = (#fresh > 0 and fresh[math.random(#fresh)]) or (#fallback > 0 and fallback[math.random(#fallback)]) or nil
+    if pick then return pick.sm, pick.name end
+    return nil, nil
+end
+
+local function collect_live_gold_rush_targets()
+    local st = vektor_alife_core.state
+    local ar = st and st.active_raids
+    if type(ar) ~= "table" then return {}, 0 end
+    local all_t = {}
+    local total_alive = 0
+    local keys = {}
+    for i = 1, #(vektor_alife_core.GOLD_RUSH_RAID_KEYS or {}) do
+        keys[#keys + 1] = vektor_alife_core.GOLD_RUSH_RAID_KEYS[i]
+    end
+    keys[#keys + 1] = "gr_csky_ocons"
+
+    for i = 1, #keys do
+        local list = ar[keys[i]]
+        if type(list) == "table" then
+            for j = 1, #list do
+                local sid = list[j]
+                local sq = sid and alife_object(sid) or nil
+                if sq and sq.id and sq.npc_count and sq:npc_count() > 0 then
+                    local lvl = vektor_alife_core.get_obj_level_name(sq)
+                    total_alive = total_alive + 1
+                    if lvl == "l11_pripyat" or lvl == "pripyat" then
+                        all_t[#all_t + 1] = { sq = sq, id = sq.id, lvl = lvl }
+                    end
+                end
+            end
+        end
+    end
+    return all_t, total_alive
+end
+
+local function release_monolith_gr_hunter_to_alife(sq, sq_id, meta, reason_tag)
+    local st = vektor_alife_core.state
+    if type(sq) == "number" then
+        sq_id = sq
+        sq = alife_object(sq_id)
+    end
+    local sid = (sq and type(sq) ~= "number" and sq.id) or sq_id
+    local home_lvl = (type(meta) == "table" and sid and type(meta[sid]) == "table" and meta[sid].home_lvl) or "pripyat"
+    if type(meta) == "table" and sid then
+        meta[sid] = nil
+    end
+    if st and st.active_raids and st.active_raids.monolith_gr_hunters and sid then
+        vektor_alife_core.remove_squad_id_from_list(st.active_raids.monolith_gr_hunters, sid)
+    end
+    if sq and type(sq) ~= "number" and sq.id and sq.npc_count and sq:npc_count() > 0 then
+        vektor_alife_core.clear_squad_online_hunt_pursuit(sq)
+        vektor_alife_core.release_custom_target_to_alife(sq, reason_tag or "monolith_gr_hunters_mission_done")
+        vektor_alife_core.clog("Monolith GR Hunter [%s] (%s): All Gold Rush squads eliminated -> released to free Pripyat A-Life.",
+            tostring(sq.id), tostring(home_lvl))
+    elseif sid and st then
+        if st.custom_targets then st.custom_targets[sid] = nil end
+        if st.hold_timers then st.hold_timers[sid] = nil end
+    end
+end
+
+local function pick_monolith_gr_hunter_target(hunter_sq, hmeta, prip_gr_targets, total_gr_alive, claimed_targets, skip_target_id)
+    local home_lvl = hmeta.home_lvl or "l11_pripyat"
+    local other_lvl = (home_lvl == "l11_pripyat") and "pripyat" or "l11_pripyat"
+    local hpos = hunter_sq and hunter_sq.position or nil
+
+    local function pick_best_from_list(cands)
+        if #cands == 0 then return nil end
+        local best_sq, best_score = nil, math.huge
+        for i = 1, #cands do
+            local c = cands[i]
+            if c.id ~= skip_target_id then
+                local d = (hpos and c.sq.position) and hpos:distance_to(c.sq.position) or 200
+                local claim_pen = (claimed_targets and claimed_targets[c.id]) and 350 or 0
+                local sc = d + claim_pen
+                if sc < best_score then
+                    best_score = sc
+                    best_sq = c.sq
+                end
+            end
+        end
+        return best_sq
+    end
+
+    -- Приоритет 1 (P1): группы «Золотой лихорадки» (и ЧН «Наследие») на СВОЕЙ Припяти!
+    local home_cands, other_cands = {}, {}
+    for i = 1, #prip_gr_targets do
+        local t = prip_gr_targets[i]
+        if t.lvl == home_lvl then
+            home_cands[#home_cands + 1] = t
+        elseif t.lvl == other_lvl then
+            other_cands[#other_cands + 1] = t
+        end
+    end
+    local p1 = pick_best_from_list(home_cands)
+    if p1 then return p1, 1 end
+
+    -- Приоритет 2 (P2): если на своей Припяти групп Золотой лихорадки нет, но они есть в соседней Припяти —
+    -- слот #2 (либо если за пределами Припяти больше никто не идёт) перебрасывается на помощь!
+    local gr_outside_pripyat = total_gr_alive - #prip_gr_targets
+    if #other_cands > 0 and ((hmeta.slot or 1) >= 2 or gr_outside_pripyat <= 0) then
+        local p2 = pick_best_from_list(other_cands)
+        if p2 then return p2, 2 end
+    end
+
+    -- Как только ВСЕ группы «Золотой лихорадки» (и ЧН «Наследие») уничтожены —
+    -- не переходим на бесконечную охоту за обычными сталкерами, а сразу отпускаем 4x5 охотников в свободный A-Life!
+    return nil, 0
+end
+
+local function assign_monolith_gr_hunter_wait(sq, hmeta, exclude_sm)
+    local excl = exclude_sm and { [tostring(exclude_sm)] = true } or nil
+    local _, wait_sm = pick_monolith_gr_city_smart(hmeta.home_lvl, excl, 0)
+    if not wait_sm then return false end
+    hmeta.stage = "wait"
+    hmeta.target_sq_id = nil
+    hmeta.wait_smart = wait_sm
+    local wait_hold = 90 * 60
+    vektor_alife_core.clear_squad_online_hunt_pursuit(sq)
+    vektor_alife_core.assign_custom_target(sq, wait_sm, wait_hold, "monolith_gr_wait")
+    vektor_alife_core.force_resume_squad_march(sq, wait_sm)
+    return true
+end
+
+local function assign_monolith_gr_hunter_pursuit(sq, hmeta, tgt_sq, prio)
+    hmeta.stage = "hunt"
+    hmeta.target_sq_id = tgt_sq.id
+    hmeta.target_prio = prio or 1
+    hmeta.wait_smart = nil
+    vektor_alife_core.assign_custom_target(sq, tgt_sq.id, 0, "monolith_gr_hunt")
+    vektor_alife_core.prepare_custom_direct_squad_target(sq, tgt_sq.id)
+    vektor_alife_core.force_resume_squad_march(sq, tgt_sq.id)
+    sq.rush_to_target = true
+    return true
+end
+
+local function spawn_monolith_gold_rush_hunters()
+    vektor_alife_core.ensure_state_tables()
+    if not vektor_alife_core.CONFIG.monolith_gr_hunters_enabled then return 0 end
+    if vektor_alife_core.state.monolith_gr_hunters_initial_done then return 0 end
+    if not (SIMBOARD and SIMBOARD.smarts_by_names) then return 0 end
+
+    local sq_size = math.max(3, math.min(8, tonumber(vektor_alife_core.CONFIG.monolith_gr_hunters_sq_size) or 5))
+    local spawned_ids = {}
+    local meta = {}
+    local cities = { "l11_pripyat", "pripyat" }
+
+    for _, city_lvl in ipairs(cities) do
+        local used_sm = {}
+        for slot = 1, 2 do
+            local sm, sm_name = pick_monolith_gr_city_smart(city_lvl, used_sm, 95)
+            if sm and sm_name then
+                used_sm[sm_name] = true
+                local sq = vektor_alife_core.spawn_raid_squad(
+                    sm,
+                    vektor_alife_core.SQUAD_SECTIONS.monolith_assault,
+                    sm_name,
+                    sq_size,
+                    "monolith_elite",
+                    90 * 60
+                )
+                if sq and sq.id then
+                    -- Строго ранг Мастер / Легенда (18500..31000 по шкале Anomaly) каждому бойцу
+                    if type(sq.squad_members) == "function" then
+                        for k in sq:squad_members() do
+                            local se_m = k.object or (k.id and alife_object(k.id))
+                            if se_m and type(se_m.set_rank) == "function" then
+                                pcall(function() se_m:set_rank(math.random(18500, 31000)) end)
+                            end
+                        end
+                    end
+                    spawned_ids[#spawned_ids + 1] = sq.id
+                    meta[sq.id] = {
+                        home_lvl     = city_lvl,
+                        slot         = slot,
+                        stage        = "wait",
+                        target_sq_id = nil,
+                        target_prio  = 0,
+                        wait_smart   = sm_name,
+                    }
+                    vektor_alife_core.assign_custom_target(sq, sm_name, 90 * 60, "monolith_gr_wait")
+                    vektor_alife_core.clog("Monolith Gold Rush Hunters: Spawned Master/Legend squad [%s:%s] (%s NPCs) in [%s] at [%s] (slot #%s).",
+                        tostring(sq:section_name()), tostring(sq.id), tostring(sq:npc_count()), tostring(city_lvl), tostring(sm_name), tostring(slot))
+                end
+            end
+        end
+    end
+
+    if #spawned_ids > 0 then
+        vektor_alife_core.state.active_raids.monolith_gr_hunters = spawned_ids
+        vektor_alife_core.state.monolith_gr_hunters_meta = meta
+        vektor_alife_core.state.monolith_gr_hunters_initial_done = true
+        vektor_alife_core.send_pda_tip(
+            vektor_alife_core.tr("st_vektor_ch_monolith"),
+            vektor_alife_core.tr("st_vektor_msg_monolith_gr_hunters_init"),
+            "monolith"
+        )
+    end
+    return #spawned_ids
+end
+
+function advance_monolith_gr_wait_patrol(sq, info)
+    if not (sq and sq.id) then return false end
+    vektor_alife_core.ensure_state_tables()
+    local meta = vektor_alife_core.state.monolith_gr_hunters_meta
+    local hmeta = meta and meta[sq.id]
+    if type(hmeta) ~= "table" then
+        vektor_alife_core.release_custom_target_to_alife(sq, "monolith_gr_wait_no_meta")
+        return false
+    end
+    if vektor_alife_core.is_gold_rush_all_eliminated() then
+        release_monolith_gr_hunter_to_alife(sq, sq.id, meta, "monolith_gr_hunters_mission_done")
+        return false
+    end
+    local prip_gr_targets, total_gr_alive = collect_live_gold_rush_targets()
+    local claimed = {}
+    for oid, om in pairs(meta) do
+        if oid ~= sq.id and type(om) == "table" and om.target_sq_id then
+            claimed[om.target_sq_id] = true
+        end
+    end
+    local tgt_sq, prio = pick_monolith_gr_hunter_target(sq, hmeta, prip_gr_targets, total_gr_alive, claimed, nil)
+    if tgt_sq then
+        return assign_monolith_gr_hunter_pursuit(sq, hmeta, tgt_sq, prio)
+    end
+    return assign_monolith_gr_hunter_wait(sq, hmeta, info and info.target or hmeta.wait_smart)
+end
+
+function on_monolith_gr_hunt_unreachable(sq, info)
+    if not (sq and sq.id) then return false end
+    vektor_alife_core.ensure_state_tables()
+    local meta = vektor_alife_core.state.monolith_gr_hunters_meta
+    local hmeta = meta and meta[sq.id]
+    if type(hmeta) ~= "table" then
+        vektor_alife_core.release_custom_target_to_alife(sq, "monolith_gr_hunt_unr_no_meta")
+        return false
+    end
+    if vektor_alife_core.is_gold_rush_all_eliminated() then
+        release_monolith_gr_hunter_to_alife(sq, sq.id, meta, "monolith_gr_hunters_mission_done")
+        return false
+    end
+    local bad_tid = tonumber(info and info.target) or hmeta.target_sq_id
+    local prip_gr_targets, total_gr_alive = collect_live_gold_rush_targets()
+    local tgt_sq, prio = pick_monolith_gr_hunter_target(sq, hmeta, prip_gr_targets, total_gr_alive, nil, bad_tid)
+    if tgt_sq then
+        return assign_monolith_gr_hunter_pursuit(sq, hmeta, tgt_sq, prio)
+    end
+    return assign_monolith_gr_hunter_wait(sq, hmeta, nil)
+end
+
+function manage_monolith_gold_rush_hunters()
+    if not vektor_alife_core.CONFIG.monolith_gr_hunters_enabled then
+        local st_off = vektor_alife_core.state
+        local meta_off = st_off and st_off.monolith_gr_hunters_meta
+        if type(meta_off) == "table" and next(meta_off) ~= nil then
+            local ids = {}
+            for sq_id in pairs(meta_off) do ids[#ids + 1] = sq_id end
+            for i = 1, #ids do
+                release_monolith_gr_hunter_to_alife(alife_object(ids[i]), ids[i], meta_off, "monolith_gr_hunters_disabled")
+            end
+        end
+        return 0
+    end
+    if vektor_alife_core.is_surge_active() then return 0 end
+    vektor_alife_core.ensure_state_tables()
+
+    local st = vektor_alife_core.state
+    local meta = st.monolith_gr_hunters_meta
+    if type(meta) ~= "table" then meta = {} end
+
+    -- Если ВСЕ группы «Золотой лихорадки» (7 фракций + ЧН «Наследие») погибли —
+    -- немедленно отпускаем все оставшиеся 4x5 отряды Монолита в свободный A-Life (включая старые P3-погони со старых сейвов!)
+    if vektor_alife_core.is_gold_rush_all_eliminated() then
+        local rel_ids = {}
+        local seen_r = {}
+        for sq_id in pairs(meta) do
+            rel_ids[#rel_ids + 1] = sq_id
+            seen_r[sq_id] = true
+        end
+        for _, sq_id in ipairs(st.active_raids and st.active_raids.monolith_gr_hunters or {}) do
+            if not seen_r[sq_id] then
+                rel_ids[#rel_ids + 1] = sq_id
+                seen_r[sq_id] = true
+            end
+        end
+        for i = 1, #rel_ids do
+            local sid = rel_ids[i]
+            release_monolith_gr_hunter_to_alife(alife_object(sid), sid, meta, "monolith_gr_hunters_mission_done")
+        end
+        st.monolith_gr_hunters_meta = {}
+        if st.active_raids then
+            st.active_raids.monolith_gr_hunters = {}
+        end
+        return 0
+    end
+
+    if next(meta) == nil then return 0 end
+
+    local prip_gr_targets, total_gr_alive = collect_live_gold_rush_targets()
+    local claimed = {}
+    local alive_ids = {}
+    local ids = {}
+    for sq_id in pairs(meta) do ids[#ids + 1] = sq_id end
+    table.sort(ids)
+
+    for i = 1, #ids do
+        local sq_id = ids[i]
+        local hmeta = meta[sq_id]
+        local sq = alife_object(sq_id)
+        if not sq or not sq.npc_count or sq:npc_count() == 0 then
+            meta[sq_id] = nil
+            if st.custom_targets then st.custom_targets[sq_id] = nil end
+            if st.hold_timers then st.hold_timers[sq_id] = nil end
+        else
+            alive_ids[#alive_ids + 1] = sq_id
+            if type(hmeta) == "table" and hmeta.stage == "hunt" and hmeta.target_sq_id then
+                local tsq = alife_object(hmeta.target_sq_id)
+                local tlvl = tsq and vektor_alife_core.get_obj_level_name(tsq) or nil
+                if tsq and tsq.npc_count and tsq:npc_count() > 0 and (tlvl == "l11_pripyat" or tlvl == "pripyat") then
+                    claimed[hmeta.target_sq_id] = true
+                end
+            end
+        end
+    end
+
+    for i = 1, #alive_ids do
+        local sq_id = alive_ids[i]
+        local sq = alife_object(sq_id)
+        local hmeta = meta[sq_id]
+        if sq and type(hmeta) == "table" then
+            local cur_tgt = hmeta.target_sq_id and alife_object(hmeta.target_sq_id) or nil
+            local cur_tgt_lvl = (cur_tgt and cur_tgt.npc_count and cur_tgt:npc_count() > 0) and vektor_alife_core.get_obj_level_name(cur_tgt) or nil
+            local cur_tgt_valid = (cur_tgt_lvl == "l11_pripyat" or cur_tgt_lvl == "pripyat")
+            local cur_tgt_is_gr = cur_tgt_valid and (vektor_alife_core.is_gold_rush_squad(cur_tgt.id) or vektor_alife_core.is_csky_ocons_squad(cur_tgt.id))
+
+            -- Если охотились на P2 (соседняя Припять) или P3 (обычный враг), но на СВОЮ Припять зашла группа Золотой лихорадки -> мгновенно переключаемся на P1!
+            local need_retarget = (not cur_tgt_valid)
+            if not need_retarget and (not cur_tgt_is_gr or cur_tgt_lvl ~= hmeta.home_lvl) then
+                for ti = 1, #prip_gr_targets do
+                    if prip_gr_targets[ti].lvl == hmeta.home_lvl then
+                        need_retarget = true
+                        break
+                    end
+                end
+            end
+
+            if need_retarget then
+                local next_t, prio = pick_monolith_gr_hunter_target(sq, hmeta, prip_gr_targets, total_gr_alive, claimed, nil)
+                if next_t then
+                    claimed[next_t.id] = true
+                    assign_monolith_gr_hunter_pursuit(sq, hmeta, next_t, prio)
+                    vektor_alife_core.clog("Monolith GR Hunter [%s] (%s): Locking onto priority P%s target [%s] (%s on [%s])!",
+                        tostring(sq.id), tostring(hmeta.home_lvl), tostring(prio), tostring(next_t.id),
+                        tostring(next_t.player_id), tostring(vektor_alife_core.get_obj_level_name(next_t)))
+                elseif total_gr_alive == 0 and st.north_gold_rush_initial_done then
+                    release_monolith_gr_hunter_to_alife(sq, sq_id, meta, "monolith_gr_hunters_mission_done")
+                elseif hmeta.stage ~= "wait" or not (st.custom_targets and st.custom_targets[sq_id]) then
+                    assign_monolith_gr_hunter_wait(sq, hmeta, nil)
+                end
+            else
+                local ct = st.custom_targets and st.custom_targets[sq_id]
+                if not ct or ct.reason ~= "monolith_gr_hunt" or tonumber(ct.target) ~= tonumber(cur_tgt.id) then
+                    assign_monolith_gr_hunter_pursuit(sq, hmeta, cur_tgt, hmeta.target_prio or 1)
+                end
+            end
+        end
+    end
+
+    local kept = {}
+    for sq_id in pairs(meta) do kept[#kept + 1] = sq_id end
+    st.active_raids.monolith_gr_hunters = kept
+    return #kept
+end
+
+function update_monolith_gold_rush_hunters_online(now)
+    if not vektor_alife_core.CONFIG.monolith_gr_hunters_enabled then return end
+    if now < (vektor_alife_core.runtime.last_monolith_gr_hunters_online_chk or 0) then return end
+    vektor_alife_core.runtime.last_monolith_gr_hunters_online_chk = now + 1500
+    if vektor_alife_core.is_surge_active() then return end
+
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    if cur_lvl ~= "l11_pripyat" and cur_lvl ~= "pripyat" then return end
+
+    if vektor_alife_core.is_gold_rush_all_eliminated() then return end
+    local meta = vektor_alife_core.state and vektor_alife_core.state.monolith_gr_hunters_meta
+    if type(meta) ~= "table" or next(meta) == nil then return end
+
+    local prip_gr_targets, total_gr_alive = collect_live_gold_rush_targets()
+    local claimed = {}
+    for _, om in pairs(meta) do
+        if type(om) == "table" and om.stage == "hunt" and om.target_sq_id then
+            claimed[om.target_sq_id] = true
+        end
+    end
+
+    for sq_id, hmeta in pairs(meta) do
+        if type(hmeta) == "table" then
+            local sq = alife_object(sq_id)
+            if sq and sq.online and sq.npc_count and sq:npc_count() > 0 and vektor_alife_core.get_obj_level_name(sq) == cur_lvl then
+                local cur_t = hmeta.target_sq_id and alife_object(hmeta.target_sq_id) or nil
+                local cur_t_alive = (cur_t and cur_t.npc_count and cur_t:npc_count() > 0 and vektor_alife_core.get_obj_level_name(cur_t) == cur_lvl) or false
+                if hmeta.stage == "wait" or not cur_t_alive then
+                    local next_t, prio = pick_monolith_gr_hunter_target(sq, hmeta, prip_gr_targets, total_gr_alive, claimed, nil)
+                    if next_t and vektor_alife_core.get_obj_level_name(next_t) == cur_lvl then
+                        claimed[next_t.id] = true
+                        assign_monolith_gr_hunter_pursuit(sq, hmeta, next_t, prio)
+                        vektor_alife_core.clog("Monolith GR Hunter [%s] (online on [%s]): Instant intercept of Gold Rush squad [%s] (P%s)!",
+                            tostring(sq.id), tostring(cur_lvl), tostring(next_t.id), tostring(prio))
+                    end
+                end
+            end
+        end
+    end
+end
+
+function manage_north_gold_rush(force_spawn)
+    vektor_alife_core.ensure_state_tables()
+    if not vektor_alife_core.CONFIG.north_gold_rush_enabled then
+        if vektor_alife_core.state.north_gold_rush_initial_done then
+            for _, f_def in ipairs(vektor_alife_core.GOLD_RUSH_FACTIONS or {}) do
+                vektor_alife_core.state.active_raids[f_def.raid_key] = vektor_alife_core.clean_squad_list(vektor_alife_core.state.active_raids[f_def.raid_key])
+            end
+            vektor_alife_core.state.active_raids.gr_csky_ocons = vektor_alife_core.clean_squad_list(vektor_alife_core.state.active_raids.gr_csky_ocons)
+            manage_monolith_gold_rush_hunters()
+        end
+        return
+    end
+
+    local radar_off = vektor_alife_core.is_brain_scorcher_deactivated()
+    if not radar_off and not force_spawn then
+        return
+    end
+
+    -- Если отряды прорыва уже существуют в сохранении, отмечаем первичную волну выполненной
+    if not vektor_alife_core.state.north_gold_rush_initial_done then
+        for _, f_def in ipairs(vektor_alife_core.GOLD_RUSH_FACTIONS) do
+            local list = vektor_alife_core.state.active_raids[f_def.raid_key]
+            if list and #list > 0 then
+                vektor_alife_core.state.north_gold_rush_initial_done = true
+                vektor_alife_core.state.north_gold_rush_timer_started = true
+                break
+            end
+        end
+    end
+
+    -- 1. Первичная одноразовая волна (ровно через 24 игровых часа после отключения Выжигателя)
+    if not vektor_alife_core.state.north_gold_rush_initial_done then
+        if not vektor_alife_core.state.north_gold_rush_timer_started then
+            vektor_alife_core.state.north_gold_rush_timer_started = true
+            vektor_alife_core.reset_timer("north_gold_rush_init")
+            local gr_delay = tonumber(vektor_alife_core.CONFIG.north_gold_rush_delay_sec) or 86400
+            vektor_alife_core.clog("Detected [bar_deactivate_radar_done] -> started %sh timer (%s sec) for Pripyat Gold Rush.",
+                tostring(math.floor(gr_delay / 3600)), tostring(gr_delay))
+            if not force_spawn then
+                return
+            end
+        end
+
+        if not force_spawn then
+            if not vektor_alife_core.state.timers["north_gold_rush_init"] then
+                vektor_alife_core.reset_timer("north_gold_rush_init")
+                return
+            end
+            if not vektor_alife_core.is_timer_ready("north_gold_rush_init", vektor_alife_core.CONFIG.north_gold_rush_delay_sec) then
+                return
+            end
+        end
+
+        local spawned_count = 0
+        local hold_sec = (vektor_alife_core.CONFIG.raid_hold_game_hours or 2) * 3600
+        local sq_size = vektor_alife_core.CONFIG.north_gold_rush_sq_size or 5
+
+        for idx, f_def in ipairs(vektor_alife_core.GOLD_RUSH_FACTIONS) do
+            local r_key = f_def.raid_key
+            local spawn_sm = find_gold_rush_southern_spawn(f_def.spawn_key)
+            local target_name = pick_pripyat_gold_rush_target(idx)
+            local sec_list = vektor_alife_core.SQUAD_SECTIONS[f_def.sec_key]
+            if spawn_sm and target_name and sec_list then
+                local sq = vektor_alife_core.spawn_raid_squad(spawn_sm, sec_list, target_name, sq_size, f_def.fallback_key, hold_sec)
+                if sq then
+                    vektor_alife_core.state.active_raids[r_key] = { sq.id }
+                    vektor_alife_core.state.gold_rush_waiting_cd[r_key] = false
+                    local _, first_sm, steps = vektor_alife_core.assign_routed_custom_target(sq, target_name, hold_sec, "gold_rush_pripyat_roam")
+                    spawned_count = spawned_count + 1
+                    local n_cnt = sq:npc_count()
+                    local seva_n = math.min(n_cnt, math.max(0, tonumber(vektor_alife_core.CONFIG.north_gold_rush_seva_cnt) or 3))
+                    local exo_n = math.max(0, n_cnt - seva_n)
+                    vektor_alife_core.clog("Gold Rush Initial Wave: Spawned %s squad [%s] (%s NPCs: %s SEVA + %s Exo) at [%s] -> Pripyat [%s] (%s steps, first=[%s])",
+                        tostring(f_def.name_ru), tostring(sq.id), tostring(n_cnt), tostring(seva_n), tostring(exo_n),
+                        tostring(spawn_sm:name()), tostring(target_name), tostring(steps or 1), tostring(first_sm or target_name))
+                end
+            end
+        end
+
+        if spawned_count > 0 then
+            -- Одновременно при успешном старте Золотой лихорадки:
+            -- 1) Чистое Небо выходит в целенаправленный рейд в Саркофаг (Исполнитель желаний)
+            -- 2) В Ц. Припяти (x2) и Окраинах Припяти (x2) спавнятся 4 отряда Монолита (Мастер/Легенда)
+            launch_csky_ocons_raid()
+            spawn_monolith_gold_rush_hunters()
+            vektor_alife_core.state.north_gold_rush_initial_done = true
+            vektor_alife_core.state.north_gold_rush_timer_started = true
+            vektor_alife_core.send_pda_tip(
+                vektor_alife_core.tr("st_vektor_ch_general"),
+                vektor_alife_core.tr("st_vektor_msg_goldrush_init"),
+                "stalker"
+            )
+        end
+        return
+    end
+
+    -- Подхват на существующих сейвах, где Золотая лихорадка уже стартовала до v172:
+    if not vektor_alife_core.state.csky_ocons_initial_done then
+        launch_csky_ocons_raid()
+    end
+    if vektor_alife_core.CONFIG.monolith_gr_hunters_enabled
+        and not vektor_alife_core.state.monolith_gr_hunters_initial_done
+        and not vektor_alife_core.is_gold_rush_all_eliminated()
+    then
+        spawn_monolith_gold_rush_hunters()
+    end
+
+    -- 2. Одноразовая акция: чистим погибших, координируем 4 отряда Монолита в Припяти и заслон 10 Мастеров в Саркофаге при выходе ЧН на ЧАЭС
+    check_gold_rush_squad_deaths()
+    vektor_alife_core.state.active_raids.gr_csky_ocons = vektor_alife_core.clean_squad_list(vektor_alife_core.state.active_raids.gr_csky_ocons)
+    manage_csky_sarcophagus_monolith_defenders(false)
+    manage_monolith_gold_rush_hunters()
+end
+
+PRIPYAT_BS.SQUAD_SECTIONS = {
+    "simulation_bloodsucker",
+    "simulation_bloodsucker_1_2",
+    "simulation_bloodsucker_normal",
+    "simulation_bloodsucker_strong",
+    "simulation_bloodsucker_weak",
+}
+
+PRIPYAT_BS.EXCLUDED_SMARTS = {
+    -- Центральная Припять (l11_pripyat): штабы Монолита, открытые улицы, скверы, стадион и вход с Радара
+    ["pri_monolith"]                 = true, -- ДК Энергетик (база Монолита)
+    ["mlr_terrain"]                  = true, -- MLR-штаб Монолита у ДК Энергетик
+    ["pri_smart_neutral_stalker1"]   = true, -- Уличный вход со стороны Радара
+    ["pri_smart_giant_lair1"]        = true, -- Открытый стадион «Авангард»
+    ["pri_smart_pseudodog_lair1"]    = true, -- Открытый сквер у колеса обозрения
+    ["pri_smart_snork_lair1"]        = true, -- Открытый восточный сквер
+    ["pri_smart_monolith_stalker4"]  = true, -- Открытая центральная аллея
+    ["monolith_snipers_smart_1_mlr"] = true, -- Открытая позиция снайперов
+    ["pri_smart_monster_lair1"]      = true, -- Уличный проход у южного входа
+    ["pri_smart_monolith_stalker3"]  = true, -- Уличный перекрёсток
+    -- Окраины Припяти (pripyat): базы, укрепрайоны Монолита/наёмников, открытые дворы и площадки
+    ["pri_a16"]                      = true, -- Прачечная (база)
+    ["pri_a16_mlr_copy"]             = true, -- Прилегающий к Прачечной смарт
+    ["pri_a28_base"]                 = true, -- Прилегающий к Прачечной смарт
+    ["pri_a17"]                      = true, -- Госпиталь (база/сюжет)
+    ["pri_b35_mercs"]                = true, -- База наёмников в Общежитии
+    ["pri_b306"]                     = true, -- КБО «Юбилейный» (вход в X-8 / крупный гарнизон Монолита)
+    ["kbo_terrain"]                  = true, -- КБО «Юбилейный» (верхний смарт Монолита)
+    ["pri_a18_smart_terrain"]        = true, -- Книжный магазин (база наёмников)
+    ["pri_b36_smart_terrain"]        = true, -- Речной порт (крупный гарнизон Монолита)
+    ["pri_a15"]                      = true, -- Открытый двор
+    ["pri_a28_arch"]                 = true, -- Открытая арка/двор
+    ["pri_a28_evac"]                 = true, -- Площадка эвакуации
+    ["pri_a28_heli"]                 = true, -- Площадка эвакуации
+    ["pri_b304_monsters_smart_terrain"] = true, -- Гастроном / аномальный подвал
+    ["pri_b305_dogs"]                = true, -- Открытый двор
+    ["pri_b307"]                     = true, -- Открытый двор/улица
+}
+
+-- Строго проверенные крытые здания обеих Припятей (по реальным координатам и интерьерам)
+PRIPYAT_BS.PREFERRED_SMARTS = {
+    ["l11_pripyat"] = {
+        "hotel_poless_smart_alife",     -- Гостиница «Полесье»
+        "pri_depot",                    -- Автовокзал
+        "pri_smart_controler_lair1",    -- Восточный жилой дом (2-й этаж, y=+3.9)
+        "pri_smart_bloodsucker_lair1",  -- Западный корпус / гараж
+        "pri_smart_monolith_stalker2",  -- Юго-восточный дом
+        "pri_smart_snork_lair2",        -- Универмаг у площади
+    },
+    ["pripyat"] = {
+        "pri_a28_school",               -- Школа (внутри корпуса)
+        "pri_a25_smart_terrain",        -- Детский сад (y=+4.1)
+        "pri_b35_military",             -- Многоэтажка (верхний этаж, y=+16.5)
+        "pri_a21_smart_terrain",        -- Гастроном
+        "pri_a22_smart_terrain",        -- Жилой корпус в центре
+        "pri_b303",                     -- Старый КБО
+        "pri_b301",                     -- Универмаг
+    },
+}
+
+PRIPYAT_BS.LEVEL_KEYS = { "l11_pripyat", "pripyat" }
+
+function PRIPYAT_BS.get_max_lairs(lvl)
+    if lvl == "l11_pripyat" then
+        return vektor_alife_core.CONFIG.pripyat_bs_lairs_central or 2
+    end
+    return vektor_alife_core.CONFIG.pripyat_bs_lairs_outskirts or 3
+end
+
+function PRIPYAT_BS.is_lair_squad(sq_id)
+    if not sq_id or not vektor_alife_core.state then return false end
+    sq_id = tonumber(sq_id) or sq_id
+    local zv = vektor_alife_core.state.zaton_vnz_bs_lair
+    if type(zv) == "table" and zv.sq_id and tonumber(zv.sq_id) == sq_id then
+        return true
+    end
+    if vektor_alife_core.runtime.pripyat_bs_runtime.squad_set[sq_id] then return true end
+    if type(vektor_alife_core.state.pripyat_bloodsuckers) ~= "table" then return false end
+    for _, lvl in ipairs(PRIPYAT_BS.LEVEL_KEYS) do
+        local slots = vektor_alife_core.state.pripyat_bloodsuckers[lvl]
+        if type(slots) == "table" then
+            for _, sl in pairs(slots) do
+                if type(sl) == "table" and tonumber(sl.sq_id) == sq_id then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+function PRIPYAT_BS.rebuild_squad_set()
+    local set = {}
+    if vektor_alife_core.state then
+        local zv = vektor_alife_core.state.zaton_vnz_bs_lair
+        if type(zv) == "table" and zv.sq_id then
+            set[tonumber(zv.sq_id) or zv.sq_id] = true
+        end
+        if type(vektor_alife_core.state.pripyat_bloodsuckers) == "table" then
+            for _, lvl in ipairs(PRIPYAT_BS.LEVEL_KEYS) do
+                local slots = vektor_alife_core.state.pripyat_bloodsuckers[lvl]
+                if type(slots) == "table" then
+                    for _, sl in pairs(slots) do
+                        if type(sl) == "table" and sl.sq_id then
+                            set[tonumber(sl.sq_id) or sl.sq_id] = true
+                        end
+                    end
+                end
+            end
+        end
+    end
+    vektor_alife_core.runtime.pripyat_bs_runtime.squad_set = set
+end
+
+function PRIPYAT_BS.is_obj_indoors_cached(obj, now)
+    if not obj then return false end
+    local oid = type(obj.id) == "function" and obj:id() or obj.id
+    if not oid then return false end
+    local c = vektor_alife_core.runtime.pripyat_bs_runtime.indoor_cache[oid]
+    if c and now < c.exp then
+        return c.val
+    end
+    local lvid = type(obj.level_vertex_id) == "function" and obj:level_vertex_id() or nil
+    local val = (lvid and vektor_alife_core.is_vertex_indoors(lvid)) or false
+    vektor_alife_core.runtime.pripyat_bs_runtime.indoor_cache[oid] = { val = val, exp = now + 900 }
+    return val
+end
+
+function PRIPYAT_BS.find_indoor_lair_vertex(mob, sm)
+    if not vektor_alife_core.is_alive_monster(mob) then return nil, false end
+    local cur_lvid = mob:level_vertex_id()
+    local cur_valid = (type(cur_lvid) == "number" and cur_lvid >= 0 and cur_lvid < 4294967295)
+    local sm_lvid = sm and sm.m_level_vertex_id or cur_lvid
+    local sm_valid = (type(sm_lvid) == "number" and sm_lvid >= 0 and sm_lvid < 4294967295)
+    local sm_pos = sm and sm.position or mob:position()
+
+    -- Если кровосос уже стоит глубоко внутри реальной зоны surge_hide рядом со своим зданием — оставляем его там
+    if cur_valid then
+        local ok_cp, cur_pos = pcall(level.vertex_position, cur_lvid)
+        if ok_cp and cur_pos and vektor_alife_core.is_pos_deep_indoors(cur_pos) then
+            if not sm_pos or cur_pos:distance_to_sqr(sm_pos) <= (38 * 38) then
+                return cur_lvid, true
+            end
+        end
+    end
+
+    local seeds = {}
+    if sm_valid then seeds[#seeds + 1] = sm_lvid end
+    if cur_valid and cur_lvid ~= sm_lvid then seeds[#seeds + 1] = cur_lvid end
+
+    local best_deep, best_deep_d2 = nil, 999999999
+    local best_roof, best_roof_d2 = nil, 999999999
+    local radii = { 4, 8, 12, 18, 24, 32, 42, 55 }
+
+    local function eval_cand(cand, fallback_r)
+        if type(cand) ~= "number" or cand < 0 or cand >= 4294967295 then return end
+        local ok_ca, acc_c = pcall(mob.accessible, mob, cand)
+        if not (ok_ca and acc_c) then return end
+        if not vektor_alife_core.is_vertex_indoors(cand, true) then return end
+        local ok_vp, cpos = pcall(level.vertex_position, cand)
+        if not (ok_vp and cpos) then return end
+        local d2 = sm_pos and cpos:distance_to_sqr(sm_pos) or (fallback_r * fallback_r)
+        if vektor_alife_core.is_pos_deep_indoors(cpos) then
+            if d2 < best_deep_d2 then
+                best_deep_d2 = d2
+                best_deep = cand
+            end
+        elseif d2 < best_roof_d2 then
+            best_roof_d2 = d2
+            best_roof = cand
+        end
+    end
+
+    for _, base_lvid in ipairs(seeds) do
+        eval_cand(base_lvid, 0)
+        if best_deep then return best_deep, true end
+        for _, r in ipairs(radii) do
+            for step = 0, 15 do
+                local ang = step * (math.pi / 8) + (r * 0.05)
+                local dir = vector():set(math.sin(ang), 0, math.cos(ang))
+                local ok_vid, cand = pcall(level.vertex_in_direction, base_lvid, dir, r)
+                if ok_vid and cand then
+                    eval_cand(cand, r)
+                end
+            end
+            if best_deep then return best_deep, true end
+        end
+    end
+
+    if best_roof then
+        return best_roof, true
+    end
+
+    if sm_valid then
+        local ok_sa, acc_s = pcall(mob.accessible, mob, sm_lvid)
+        if ok_sa and acc_s then
+            return sm_lvid, false
+        end
+    end
+    return (cur_valid and cur_lvid or nil), false
+end
+
+function PRIPYAT_BS.apply_home_mode(mob, entry, aggressive, chase_radius)
+    if not vektor_alife_core.is_alive_monster(mob) or not entry then return end
+    local lvid = entry.anchor_lvid or mob:level_vertex_id()
+    if type(lvid) ~= "number" or lvid < 0 or lvid >= 4294967295 then return end
+    -- В режиме тихой засады жёстко держим внутри комнаты (min=1м, mid=2м, max=4м), чтобы не выходил на улицу!
+    local r_min = aggressive and 2 or 1
+    local r_max = aggressive and (chase_radius or 55) or 4
+    local r_mid = aggressive and math.max(18, math.floor(r_max * 0.5)) or 2
+    pcall(function()
+        if type(mob.set_home) == "function" then
+            mob:set_home(lvid, r_min, r_max, aggressive and true or false, r_mid)
+        end
+    end)
+    entry.home_mode = aggressive and "awake" or "ambush"
+    entry.last_home_set_ms = time_global()
+end
+
+function PRIPYAT_BS.wake_monster_and_lair(mob_or_id, target_obj, now, from_hit)
+    now = now or time_global()
+    local mid = type(mob_or_id) == "number" and mob_or_id or (mob_or_id and type(mob_or_id.id) == "function" and mob_or_id:id()) or nil
+    if not mid then return end
+    local entry = vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid]
+    if not entry then return end
+
+    local awake_ms = (vektor_alife_core.CONFIG.pripyat_bs_awake_sec or 75) * 1000
+    local until_ms = now + awake_ms
+    local sq_id = entry.sq_id
+
+    for id_k, m_ent in pairs(vektor_alife_core.runtime.pripyat_bs_runtime.monsters) do
+        if id_k == mid or (sq_id and m_ent.sq_id == sq_id) then
+            local was_asleep = (now >= (m_ent.awake_until_ms or 0))
+            m_ent.awake_until_ms = math.max(m_ent.awake_until_ms or 0, until_ms)
+            local m_obj = db and db.storage and db.storage[id_k] and db.storage[id_k].object
+            if vektor_alife_core.is_alive_monster(m_obj) then
+                local chase_r = 55
+                if from_hit and target_obj and type(target_obj.position) == "function" then
+                    local ok_d, d = pcall(function() return m_obj:position():distance_to(target_obj:position()) end)
+                    if ok_d and type(d) == "number" then
+                        chase_r = math.max(55, math.min(115, math.floor(d + 18)))
+                    end
+                end
+                if was_asleep or from_hit or m_ent.home_mode ~= "awake" then
+                    PRIPYAT_BS.apply_home_mode(m_obj, m_ent, true, chase_r)
+                end
+                if target_obj and ((IsStalker and IsStalker(target_obj)) or (IsMonster and IsMonster(target_obj))) and target_obj:alive() then
+                    local tid = (type(target_obj.id) == "function" and target_obj:id()) or target_obj.id
+                    local allow_mem = true
+                    if tid == (AC_ID or 0) and not from_hit then
+                        allow_mem = false
+                        local ok_s, sees_t = pcall(m_obj.see, m_obj, target_obj)
+                        if ok_s and sees_t == true then
+                            allow_mem = true
+                        elseif type(m_obj.position) == "function" and type(target_obj.position) == "function" then
+                            local ok_p1, p1 = pcall(m_obj.position, m_obj)
+                            local ok_p2, p2 = pcall(target_obj.position, target_obj)
+                            if ok_p1 and p1 and ok_p2 and p2 and p1:distance_to_sqr(p2) <= (14 * 14) and math.abs((p1.y or 0) - (p2.y or 0)) <= 4.0 then
+                                allow_mem = true
+                            end
+                        end
+                    end
+                    if allow_mem and type(m_obj.enable_memory_object) == "function" then
+                        pcall(m_obj.enable_memory_object, m_obj, target_obj, true)
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- Чисто Lua-постановка логова на подъём (без C++ set_home / enable_memory_object внутри enemy_eval и Hit!):
+-- само пробуждение выполняется на следующем кадре в update_pripyat_bloodsuckers_online (actor_on_update).
+function PRIPYAT_BS.queue_deferred_lair_wake(mob_or_id, target_or_id, now, from_hit)
+    now = now or (time_global and time_global()) or 0
+    local rt_bs = vektor_alife_core.runtime and vektor_alife_core.runtime.pripyat_bs_runtime
+    if type(rt_bs) ~= "table" or type(rt_bs.monsters) ~= "table" then return end
+    local mid = type(mob_or_id) == "number" and mob_or_id
+        or (mob_or_id and type(mob_or_id.id) == "function" and mob_or_id:id()) or nil
+    if not mid then return end
+    local entry = rt_bs.monsters[mid]
+    if not entry then return end
+
+    local tid = nil
+    if type(target_or_id) == "number" then
+        tid = target_or_id
+    elseif target_or_id ~= nil then
+        tid = (type(target_or_id.id) == "function" and target_or_id:id()) or target_or_id.id
+    end
+
+    local awake_ms = (vektor_alife_core.CONFIG.pripyat_bs_awake_sec or 75) * 1000
+    local until_ms = now + awake_ms
+    local sq_id = entry.sq_id
+    for id_k, ent_k in pairs(rt_bs.monsters) do
+        if id_k == mid or (sq_id and ent_k.sq_id == sq_id) then
+            ent_k.awake_until_ms = math.max(ent_k.awake_until_ms or 0, until_ms)
+            if tid ~= nil then
+                ent_k.pending_wake_target_id = tid
+            elseif ent_k.pending_wake_target_id == nil then
+                ent_k.pending_wake_target_id = false
+            end
+            if from_hit then
+                ent_k.pending_wake_from_hit = true
+            end
+        end
+    end
+    rt_bs.has_pending_wake = true
+end
+
+-- Двусторонняя проверка для on_enemy_eval / xr_combat_ignore.is_enemy:
+-- Пока кровосос-засадчик спит в глубине здания, прохожие на улице (>23м) его не выманивают,
+-- а уличные патрули не расстреливают его сквозь щель в окне с 50м. При сближении или входе в дом засада мгновенно срывается.
+function PRIPYAT_BS.should_ignore_sleeping(obj, enemy)
+    if not vektor_alife_core.runtime.pripyat_bs_runtime.has_active or not obj or not enemy then return false end
+    local id1 = type(obj.id) == "function" and obj:id() or obj.id
+    local id2 = type(enemy.id) == "function" and enemy:id() or enemy.id
+    if not id1 or not id2 then return false end
+
+    local e1 = vektor_alife_core.runtime.pripyat_bs_runtime.monsters[id1]
+    local e2 = vektor_alife_core.runtime.pripyat_bs_runtime.monsters[id2]
+    if not e1 and not e2 then return false end
+
+    local m_ent  = e1 or e2
+    local m_obj  = e1 and obj or enemy
+    local other  = e1 and enemy or obj
+    local now    = time_global()
+
+    if now < (m_ent.awake_until_ms or 0) then
+        return false -- Засада уже сорвалась — 100% нативный бой!
+    end
+
+    local ok_p, p1, p2 = pcall(function() return m_obj:position(), other:position() end)
+    if not ok_p or not p1 or not p2 then return false end
+
+    local wake_d = vektor_alife_core.CONFIG.pripyat_bs_wake_dist or 23
+    local in_wake_d = vektor_alife_core.CONFIG.pripyat_bs_indoor_wake_dist or 32
+    local d2 = p1:distance_to_sqr(p2)
+
+    local m_id = e1 and id1 or id2
+    local other_id = e1 and id2 or id1
+    local dy = math.abs((p1.y or 0) - (p2.y or 0))
+    local eff_max_dy = m_ent.strict_max_dy or 5.5
+    if dy > eff_max_dy then
+        return true
+    end
+
+    local close_out_d = math.min(wake_d, 12)
+    local mob_obj = e1 and obj or enemy
+    if d2 <= (close_out_d * close_out_d) then
+        PRIPYAT_BS.queue_deferred_lair_wake(m_id, other_id, now, false)
+        return false
+    end
+    if d2 <= (wake_d * wake_d) and type(mob_obj.see) == "function" then
+        local ok_s, sees_o = pcall(mob_obj.see, mob_obj, other)
+        if ok_s and sees_o == true then
+            PRIPYAT_BS.queue_deferred_lair_wake(m_id, other_id, now, false)
+            return false
+        end
+    end
+
+    if d2 <= (in_wake_d * in_wake_d) then
+        if PRIPYAT_BS.is_obj_indoors_cached(other, now) then
+            PRIPYAT_BS.queue_deferred_lair_wake(m_id, other_id, now, false)
+            return false
+        end
+    end
+
+    -- Цель далеко на улице — держим тихую засаду!
+    return true
+end
+
+function PRIPYAT_BS.pick_lair_smart(lvl, used_smarts)
+    if not SIMBOARD or not SIMBOARD.smarts_by_names then return nil end
+    local cur_lvl = level and level.name and level.name() or nil
+    local ac_pos = (cur_lvl == lvl and db and db.actor and db.actor:position()) or nil
+
+    local busy_sq_positions = {}
+    for sid, _ in pairs(SIMBOARD.squads or {}) do
+        local osq = alife_object(sid)
+        if osq and osq.position and osq.npc_count and osq:npc_count() >= 3
+            and not vektor_alife_core.is_monster_faction(osq.player_id)
+            and vektor_alife_core.get_obj_level_name(osq) == lvl
+        then
+            busy_sq_positions[#busy_sq_positions + 1] = osq.position
+        end
+    end
+
+    local function is_building_busy_by_squad(sm)
+        if not sm or not sm.position then return false end
+        for i = 1, #busy_sq_positions do
+            if busy_sq_positions[i]:distance_to_sqr(sm.position) <= (25 * 25) then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function is_valid_lair_smart(name, sm)
+        if not name or not sm or sm.disabled or sm.respawn_only_smart then return false end
+        if type(name) == "string" and name:find("^pri_sim_") then return false end
+        if vektor_alife_core.get_obj_level_name(sm) ~= lvl then return false end
+        if used_smarts and used_smarts[name] then return false end
+        if PRIPYAT_BS.EXCLUDED_SMARTS[name] or vektor_alife_core.STORYLINE_SENSITIVE_SMARTS[name] then return false end
+        if vektor_alife_core.is_true_faction_base_smart_obj(sm) or vektor_alife_core.is_safe_base_smart(sm.id) then return false end
+        local bs_safe_r = math.max(95, vektor_alife_core.get_alife_switch_distance() + 20)
+        if ac_pos and sm.position and sm.position:distance_to_sqr(ac_pos) < (bs_safe_r * bs_safe_r) then return false end
+        if is_building_busy_by_squad(sm) then return false end
+        return true
+    end
+
+    -- 1. Приоритет: проверенные крытые здания с флагом surge_hide, затем остальные из списка зданий
+    local pref_roof_pool = {}
+    local pref_pool = {}
+    for _, name in ipairs(PRIPYAT_BS.PREFERRED_SMARTS[lvl] or {}) do
+        local sm = SIMBOARD.smarts_by_names[name]
+        if is_valid_lair_smart(name, sm) then
+            pref_pool[#pref_pool + 1] = name
+            if vektor_alife_core.does_smart_have_surge_hide(sm) then
+                pref_roof_pool[#pref_roof_pool + 1] = name
+            end
+        end
+    end
+    if #pref_roof_pool > 0 then
+        return pref_roof_pool[math.random(#pref_roof_pool)]
+    end
+    if #pref_pool > 0 then
+        return pref_pool[math.random(#pref_pool)]
+    end
+
+    -- 2. Резерв: ТОЛЬКО смарты с реальной крышей (surge_hide), никогда не берём открытые дворы и pri_sim_*
+    local any_roof_pool = {}
+    local lvl_smarts = vektor_alife_core.get_level_smarts(lvl)
+    for name, sm in pairs(lvl_smarts or {}) do
+        if is_valid_lair_smart(name, sm) and vektor_alife_core.does_smart_have_surge_hide(sm) then
+            any_roof_pool[#any_roof_pool + 1] = name
+        end
+    end
+    if #any_roof_pool > 0 then
+        return any_roof_pool[math.random(#any_roof_pool)]
+    end
+    return nil
+end
+
+function PRIPYAT_BS.spawn_lair_squad(sm_name, fixed_cnt)
+    if not sm_name or not SIMBOARD or not SIMBOARD.smarts_by_names then return nil end
+    local sm = SIMBOARD.smarts_by_names[sm_name]
+    if not sm or sm.disabled then return nil end
+
+    local valid_sec = nil
+    for _, sec in ipairs(PRIPYAT_BS.SQUAD_SECTIONS) do
+        if ini_sys and ini_sys:section_exist(sec) then
+            valid_sec = sec
+            break
+        end
+    end
+    if not valid_sec then return nil end
+
+    local ok, sq = pcall(function() return SIMBOARD:create_squad(sm, valid_sec) end)
+    if not ok or not sq then return nil end
+
+    -- Без фанатизма: 65% — одиночный тихий охотник, 35% — смертельная пара (строго 1 или 2 кровососа; или fixed_cnt для точечного логова)
+    local desired_cnt = (type(fixed_cnt) == "number" and fixed_cnt >= 1) and math.floor(fixed_cnt) or ((math.random(100) <= 65) and 1 or 2)
+
+    while sq:npc_count() > desired_cnt do
+        local rem_id = nil
+        for k in sq:squad_members() do
+            if k.id ~= sq:commander_id() then
+                rem_id = k.id
+                break
+            end
+        end
+        if not rem_id then break end
+        pcall(function() sq:remove_npc(rem_id, true) end)
+    end
+
+    local add_guard = 0
+    while sq:npc_count() < desired_cnt and add_guard < 8 do
+        add_guard = add_guard + 1
+        local cmd = sq:commander_id() and alife_object(sq:commander_id())
+        local cmd_sec = cmd and type(cmd.section_name) == "function" and cmd:section_name() or nil
+        if not (cmd_sec and ini_sys:section_exist(cmd_sec)) then break end
+        local pos = (cmd and cmd.position) or sm.position or sq.position
+        local lvid = (cmd and cmd.m_level_vertex_id) or sm.m_level_vertex_id or sq.m_level_vertex_id
+        local gvid = (cmd and cmd.m_game_vertex_id) or sm.m_game_vertex_id or sq.m_game_vertex_id
+        local ok_add, new_id = pcall(function() return sq:add_squad_member(cmd_sec, pos, lvid, gvid) end)
+        if not (ok_add and new_id) then break end
+        if SIMBOARD and type(SIMBOARD.setup_squad_and_group) == "function" then
+            local se_m = alife_object(new_id)
+            if se_m then
+                pcall(SIMBOARD.setup_squad_and_group, SIMBOARD, se_m)
+            end
+        end
+    end
+
+    vektor_alife_core.assign_custom_target(sq, sm_name, 0, "pripyat_bloodsucker_lair")
+    sq.rush_to_target = nil
+    return sq
+end
+
+function release_all_pripyat_bloodsuckers_to_alife()
+    vektor_alife_core.ensure_state_tables()
+    local released = 0
+    for _, lvl in ipairs(PRIPYAT_BS.LEVEL_KEYS) do
+        local slots = vektor_alife_core.state.pripyat_bloodsuckers and vektor_alife_core.state.pripyat_bloodsuckers[lvl]
+        if type(slots) == "table" then
+            for _, sl in pairs(slots) do
+                if type(sl) == "table" and sl.sq_id then
+                    local sq = alife_object(sl.sq_id)
+                    if sq and sq.npc_count and sq:npc_count() > 0 then
+                        if sq.online and type(sq.squad_members) == "function" and db and db.storage then
+                            for mk in sq:squad_members() do
+                                local mob = db.storage[mk.id] and db.storage[mk.id].object or nil
+                                if vektor_alife_core.is_alive_monster(mob) and type(mob.remove_home) == "function" then
+                                    pcall(mob.remove_home, mob)
+                                end
+                            end
+                        end
+                        vektor_alife_core.release_custom_target_to_alife(sq, "mutants_master_disabled")
+                    else
+                        vektor_alife_core.state.custom_targets[sl.sq_id] = nil
+                        vektor_alife_core.state.hold_timers[sl.sq_id] = nil
+                    end
+                    sl.sq_id = nil
+                    sl.smart = nil
+                    sl.waiting_cd = false
+                    released = released + 1
+                end
+            end
+        end
+    end
+    local rt_bs = vektor_alife_core.runtime and vektor_alife_core.runtime.pripyat_bs_runtime
+    if type(rt_bs) == "table" then
+        local zaton_sq_id = (vektor_alife_core.state and type(vektor_alife_core.state.zaton_vnz_bs_lair) == "table")
+            and tonumber(vektor_alife_core.state.zaton_vnz_bs_lair.sq_id) or nil
+        if type(rt_bs.monsters) == "table" then
+            local rem_m = {}
+            for mid, mrec in pairs(rt_bs.monsters) do
+                if not (zaton_sq_id and type(mrec) == "table" and tonumber(mrec.sq_id) == zaton_sq_id) then
+                    rem_m[#rem_m + 1] = mid
+                end
+            end
+            for i = 1, #rem_m do
+                rt_bs.monsters[rem_m[i]] = nil
+            end
+        else
+            rt_bs.monsters = {}
+        end
+        PRIPYAT_BS.rebuild_squad_set()
+        rt_bs.has_active = (next(rt_bs.monsters) ~= nil)
+        rt_bs.has_pending_wake = false
+    end
+    if released > 0 then
+        vektor_alife_core.clog("Mutants Master OFF: Released %s Pripyat Bloodsucker lair squad(s) to free A-Life.", tostring(released))
+    end
+    return released
+end
+
+function manage_pripyat_bloodsuckers(force_spawn)
+    vektor_alife_core.ensure_state_tables()
+    if vektor_alife_core.CONFIG.mutants_management_enabled == false then
+        release_all_pripyat_bloodsuckers_to_alife()
+        return 0
+    end
+    if not vektor_alife_core.CONFIG.pripyat_bs_enabled then
+        release_all_pripyat_bloodsuckers_to_alife()
+        return 0
+    end
+    if not SIMBOARD or not SIMBOARD.smarts_by_names then return end
+
+    local cd_sec = vektor_alife_core.CONFIG.pripyat_bs_respawn_cd_sec or (3.5 * 86400)
+    local spawned_total = 0
+
+    for _, lvl in ipairs(PRIPYAT_BS.LEVEL_KEYS) do
+        local max_lairs = PRIPYAT_BS.get_max_lairs(lvl)
+        local slots = vektor_alife_core.state.pripyat_bloodsuckers[lvl]
+        local used_smarts = {}
+
+        -- 1. Проверяем существующие логова (гибель -> запуск 3.5-дневного отката)
+        for idx = 1, max_lairs do
+            slots[idx] = slots[idx] or { sq_id = nil, smart = nil, waiting_cd = false }
+            local sl = slots[idx]
+            if sl.sq_id then
+                local sq = alife_object(sl.sq_id)
+                if not sq or not sq.npc_count or sq:npc_count() == 0 then
+                    local dead_id = sl.sq_id
+                    local old_sm = sl.smart
+                    vektor_alife_core.state.custom_targets[dead_id] = nil
+                    vektor_alife_core.state.hold_timers[dead_id] = nil
+                    vektor_alife_core.runtime.squad_combat_state[dead_id] = nil
+                    sl.sq_id = nil
+                    sl.smart = nil
+                    sl.waiting_cd = true
+                    vektor_alife_core.reset_timer("pripyat_bs_" .. lvl .. "_" .. tostring(idx))
+                    local bs_days = (tonumber(vektor_alife_core.CONFIG.pripyat_bs_respawn_cd_sec) or 302400) / 86400.0
+                    vektor_alife_core.clog("Pripyat Bloodsucker Lair [%s #%s at %s] cleared (squad [%s] dead). Respawn in %.1f game days.",
+                        lvl, tostring(idx), tostring(old_sm), tostring(dead_id), bs_days)
+                else
+                    local is_bad_smart = sl.smart and (
+                        PRIPYAT_BS.EXCLUDED_SMARTS[sl.smart]
+                        or tostring(sl.smart):find("^pri_sim_") ~= nil
+                    )
+                    if is_bad_smart then
+                        local old_sm = sl.smart
+                        local new_sm = PRIPYAT_BS.pick_lair_smart(lvl, used_smarts)
+                        if new_sm then
+                            -- Без удаления отряда: просто переводим логово в новое крытое здание (в оффлайне защищено от оффлайн-боя)
+                            sl.smart = new_sm
+                            used_smarts[new_sm] = true
+                            vektor_alife_core.assign_custom_target(sq, new_sm, 0, "pripyat_bloodsucker_lair")
+                            vektor_alife_core.force_resume_squad_march(sq, new_sm)
+                            vektor_alife_core.clog("Pripyat Bloodsucker Lair [%s #%s] (sq:%s, online=%s) reassigned from [%s] -> indoor building [%s].",
+                                lvl, tostring(idx), tostring(sl.sq_id), tostring(sq.online == true), tostring(old_sm), tostring(new_sm))
+                        elseif sl.smart then
+                            used_smarts[sl.smart] = true
+                            vektor_alife_core.assign_custom_target(sq, sl.smart, 0, "pripyat_bloodsucker_lair")
+                            sq.rush_to_target = nil
+                        end
+                    elseif sl.smart then
+                        used_smarts[sl.smart] = true
+                        vektor_alife_core.assign_custom_target(sq, sl.smart, 0, "pripyat_bloodsucker_lair")
+                        sq.rush_to_target = nil
+                    end
+                end
+            end
+        end
+
+        -- 1.5. Освобождаем лишние слоты, если игрок уменьшил число логов в MCM
+        for ex_idx, ex_sl in pairs(slots) do
+            if type(ex_idx) == "number" and ex_idx > max_lairs then
+                if type(ex_sl) == "table" and ex_sl.sq_id then
+                    local ex_sq = alife_object(ex_sl.sq_id)
+                    if ex_sq and ex_sq.npc_count and ex_sq:npc_count() > 0 then
+                        local bs_rt = vektor_alife_core.runtime and vektor_alife_core.runtime.pripyat_bs_runtime
+                        if type(ex_sq.squad_members) == "function" then
+                            for mk in ex_sq:squad_members() do
+                                if bs_rt and bs_rt.monsters then bs_rt.monsters[mk.id] = nil end
+                                local mob = db and db.storage and db.storage[mk.id] and db.storage[mk.id].object or nil
+                                if vektor_alife_core.is_alive_monster(mob) and type(mob.remove_home) == "function" then
+                                    pcall(mob.remove_home, mob)
+                                end
+                            end
+                        end
+                        vektor_alife_core.release_custom_target_to_alife(ex_sq, "pripyat_bs_slot_trimmed")
+                    else
+                        vektor_alife_core.state.custom_targets[ex_sl.sq_id] = nil
+                        vektor_alife_core.state.hold_timers[ex_sl.sq_id] = nil
+                    end
+                end
+                slots[ex_idx] = nil
+            end
+        end
+
+        -- 2. Спавним новые логова в свободных зданиях (если прошёл откат или force_spawn)
+        for idx = 1, max_lairs do
+            local sl = slots[idx]
+            if not sl.sq_id then
+                local tkey = "pripyat_bs_" .. lvl .. "_" .. tostring(idx)
+                local can_spawn = false
+                if force_spawn then
+                    can_spawn = true
+                elseif sl.waiting_cd then
+                    if not vektor_alife_core.state.timers[tkey] then
+                        vektor_alife_core.reset_timer(tkey)
+                    elseif vektor_alife_core.is_timer_ready(tkey, cd_sec) then
+                        can_spawn = true
+                    end
+                else
+                    can_spawn = true -- Первичное заселение при первом запуске модуля
+                end
+
+                if can_spawn then
+                    local sm_name = PRIPYAT_BS.pick_lair_smart(lvl, used_smarts)
+                    if sm_name then
+                        local sq = PRIPYAT_BS.spawn_lair_squad(sm_name)
+                        if sq then
+                            sl.sq_id = sq.id
+                            sl.smart = sm_name
+                            sl.waiting_cd = false
+                            vektor_alife_core.state.timers[tkey] = nil
+                            used_smarts[sm_name] = true
+                            spawned_total = spawned_total + 1
+                            vektor_alife_core.clog("Pripyat Indoor Bloodsucker Lair [%s #%s]: Spawned %s silent ambusher(s) [sq:%s] inside [%s].",
+                                lvl, tostring(idx), tostring(sq:npc_count()), tostring(sq.id), tostring(sm_name))
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    PRIPYAT_BS.rebuild_squad_set()
+    return spawned_total
+end
+
+-- ==============================================================================
+-- ОДНОРАЗОВОЕ СКРЫТОЕ ЛОГОВО КРОВОСОСОВ В ПОДЗЕМЕЛЬЕ ВНЗ «КРУГ» (Затон, zat_b38u)
+-- Строго 2 особи, без MCM, без респавна после гибели, полностью скрыты с карты КПК.
+-- ==============================================================================
+local ZATON_VNZ_BS_ANCHOR = {
+    smart = "zat_b38u",
+    x     = -442.77001953125,
+    y     = 5.0023345947266,
+    z     = 56.855270385742,
+    lvid  = 119802,
+    gvid  = 4151,
+}
+
+local function resolve_zaton_vnz_bs_gvid(sm, sq)
+    local target_gvid = ZATON_VNZ_BS_ANCHOR.gvid
+    local fallback_gvid = (sm and sm.m_game_vertex_id) or (sq and sq.m_game_vertex_id) or nil
+    local gg = game_graph and game_graph() or nil
+    if gg and target_gvid and gg:valid_vertex_id(target_gvid) then
+        if fallback_gvid and gg:valid_vertex_id(fallback_gvid) then
+            local ok1, l1 = pcall(function() return gg:vertex(target_gvid):level_id() end)
+            local ok2, l2 = pcall(function() return gg:vertex(fallback_gvid):level_id() end)
+            if ok1 and ok2 and l1 == l2 then
+                return target_gvid
+            end
+        else
+            return target_gvid
+        end
+    end
+    return fallback_gvid
+end
+
+local function seed_offline_zaton_vnz_bs_inside(sq, zv)
+    if not (sq and sq.id and not sq.online and type(zv) == "table" and zv.seeded_inside ~= true) then
+        return false
+    end
+    if type(sq.squad_members) ~= "function" then return false end
+    local sim = (type(alife) == "function") and alife() or nil
+    local has_tp_sim = (sim ~= nil and type(sim.teleport_object) == "function")
+    local has_tp_glob = (type(TeleportObject) == "function")
+    if not has_tp_sim and not has_tp_glob then return false end
+
+    local sm = SIMBOARD and SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[ZATON_VNZ_BS_ANCHOR.smart] or nil
+    local gvid = resolve_zaton_vnz_bs_gvid(sm, sq)
+    if not gvid then return false end
+
+    local pos = vector():set(ZATON_VNZ_BS_ANCHOR.x, ZATON_VNZ_BS_ANCHOR.y, ZATON_VNZ_BS_ANCHOR.z)
+    local lvid = ZATON_VNZ_BS_ANCHOR.lvid
+
+    local function do_tp(obj_id)
+        if has_tp_sim then
+            local ok = pcall(sim.teleport_object, sim, obj_id, gvid, lvid, pos)
+            if ok then return true end
+        end
+        if has_tp_glob then
+            local ok = pcall(TeleportObject, obj_id, pos, lvid, gvid)
+            if ok then return true end
+        end
+        return false
+    end
+
+    local moved = 0
+    for k in sq:squad_members() do
+        if k.id and do_tp(k.id) then
+            moved = moved + 1
+        end
+    end
+    if moved > 0 then
+        do_tp(sq.id)
+        zv.seeded_inside = true
+        vektor_alife_core.clog("Zaton VNZ Bloodsucker Lair [INDOOR SEED]: Positioned %s offline bloodsucker(s) of Squad [%s] into [zat_b38u] (lv=%s).",
+            tostring(moved), tostring(sq.id), tostring(lvid))
+        return true
+    end
+    return false
+end
+
+function manage_zaton_vnz_bloodsuckers(force_spawn)
+    vektor_alife_core.ensure_state_tables()
+    if (vektor_alife_core.CONFIG.mutants_management_enabled == false or not vektor_alife_core.CONFIG.zaton_vnz_bs_lair_enabled) and not force_spawn then
+        return false
+    end
+    local st = vektor_alife_core.state
+    local zv = st.zaton_vnz_bs_lair
+
+    -- 1. Сопровождаем уже живое одноразовое логово
+    if zv.sq_id then
+        local sq = alife_object(zv.sq_id)
+        if sq and sq.id and sq.npc_count and sq:npc_count() > 0 then
+            local ct = st.custom_targets and st.custom_targets[sq.id]
+            if not ct or ct.reason ~= "pripyat_bloodsucker_lair" or tostring(ct.target or "") ~= ZATON_VNZ_BS_ANCHOR.smart then
+                vektor_alife_core.assign_custom_target(sq, ZATON_VNZ_BS_ANCHOR.smart, 0, "pripyat_bloodsucker_lair")
+            end
+            sq.scripted_target = ZATON_VNZ_BS_ANCHOR.smart
+            sq.rush_to_target = nil
+            if not sq.online and zv.seeded_inside ~= true then
+                seed_offline_zaton_vnz_bs_inside(sq, zv)
+            end
+            PRIPYAT_BS.rebuild_squad_set()
+            return true
+        else
+            local dead_id = zv.sq_id
+            zv.sq_id = nil
+            zv.seeded_inside = nil
+            if st.custom_targets then st.custom_targets[dead_id] = nil end
+            if st.hold_timers then st.hold_timers[dead_id] = nil end
+            PRIPYAT_BS.rebuild_squad_set()
+            vektor_alife_core.clog("Zaton VNZ Bloodsucker Lair [%s]: Cleared permanently (one-time lair, no respawn).", tostring(dead_id))
+            if not force_spawn then
+                return false
+            end
+        end
+    end
+
+    -- 2. Одноразовое логово: если уже спавнилось ранее — больше никогда не респавним
+    if zv.spawned == true and not force_spawn then
+        return false
+    end
+
+    local sm = SIMBOARD and SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[ZATON_VNZ_BS_ANCHOR.smart] or nil
+    if not (sm and sm.id and not sm.disabled) then return false end
+
+    -- Не спавним на глазах у игрока прямо внутри подземелья ВНЗ
+    local actor_lvl = (level and type(level.name) == "function") and level.name() or nil
+    local actor_pos = (db and db.actor and db.actor:alive()) and db.actor:position() or nil
+    local safe_r = math.max(135, vektor_alife_core.get_alife_switch_distance() + 20)
+    local anchor_pos = vector():set(ZATON_VNZ_BS_ANCHOR.x, ZATON_VNZ_BS_ANCHOR.y, ZATON_VNZ_BS_ANCHOR.z)
+    if (not force_spawn) and actor_lvl == "zaton" and actor_pos then
+        if anchor_pos:distance_to_sqr(actor_pos) < (safe_r * safe_r)
+            or (sm.position and sm.position:distance_to_sqr(actor_pos) < (safe_r * safe_r))
+        then
+            return false
+        end
+    end
+
+    local cnt = tonumber(vektor_alife_core.CONFIG.zaton_vnz_bs_lair_size) or 2
+    local new_sq = PRIPYAT_BS.spawn_lair_squad(ZATON_VNZ_BS_ANCHOR.smart, cnt)
+    if not (new_sq and new_sq.id) then return false end
+
+    zv.spawned       = true
+    zv.sq_id         = new_sq.id
+    zv.seeded_inside = false
+    if not new_sq.online then
+        seed_offline_zaton_vnz_bs_inside(new_sq, zv)
+    end
+    PRIPYAT_BS.rebuild_squad_set()
+    vektor_alife_core.clog("Zaton VNZ Bloodsucker Lair [SPAWNED]: One-time squad [%s:%s] (%s bloodsuckers) locked inside [zat_b38u] (lv=%s).",
+        tostring(new_sq:section_name()), tostring(new_sq.id), tostring(new_sq:npc_count()), tostring(ZATON_VNZ_BS_ANCHOR.lvid))
+    return true
+end
+
+function force_zaton_vnz_bloodsuckers()
+    vektor_alife_core.ensure_state_tables()
+    local zv = vektor_alife_core.state.zaton_vnz_bs_lair
+    if type(zv) == "table" and zv.sq_id then
+        vektor_alife_core.safe_release_squad(zv.sq_id)
+    end
+    vektor_alife_core.state.zaton_vnz_bs_lair = { spawned = false, sq_id = nil, seeded_inside = false }
+    manage_zaton_vnz_bloodsuckers(true)
+end
+
+function update_pripyat_bloodsuckers_online(now)
+    local cur_lvl = level and level.name and level.name() or nil
+    local is_zaton_vnz = (cur_lvl == "zaton")
+    local prip_on = (vektor_alife_core.CONFIG.mutants_management_enabled ~= false) and (vektor_alife_core.CONFIG.pripyat_bs_enabled == true)
+    local zat_on  = (vektor_alife_core.CONFIG.mutants_management_enabled ~= false) and (vektor_alife_core.CONFIG.zaton_vnz_bs_lair_enabled ~= false)
+    if (not is_zaton_vnz and not prip_on) or (is_zaton_vnz and not zat_on) then
+        if vektor_alife_core.runtime and vektor_alife_core.runtime.pripyat_bs_runtime and vektor_alife_core.runtime.pripyat_bs_runtime.has_active then
+            vektor_alife_core.runtime.pripyat_bs_runtime.monsters = {}
+            vektor_alife_core.runtime.pripyat_bs_runtime.has_active = false
+        end
+        return
+    end
+    local has_pending_wake = (vektor_alife_core.runtime.pripyat_bs_runtime.has_pending_wake == true)
+    if (not has_pending_wake) and now < (vektor_alife_core.runtime.pripyat_bs_runtime.last_online_check or 0) then return end
+    vektor_alife_core.runtime.pripyat_bs_runtime.has_pending_wake = false
+    vektor_alife_core.runtime.pripyat_bs_runtime.last_online_check = now + 450
+
+    if cur_lvl ~= "l11_pripyat" and cur_lvl ~= "pripyat" and not is_zaton_vnz then
+        if vektor_alife_core.runtime.pripyat_bs_runtime.has_active then
+            vektor_alife_core.runtime.pripyat_bs_runtime.monsters = {}
+            vektor_alife_core.runtime.pripyat_bs_runtime.indoor_cache = {}
+            vektor_alife_core.runtime.pripyat_bs_runtime.has_active = false
+        end
+        return
+    end
+
+    local slots = nil
+    if is_zaton_vnz then
+        local zv = vektor_alife_core.state and vektor_alife_core.state.zaton_vnz_bs_lair
+        if type(zv) == "table" and zv.sq_id then
+            local zsq = alife_object(zv.sq_id)
+            if zsq and not zsq.online and zv.seeded_inside ~= true then
+                seed_offline_zaton_vnz_bs_inside(zsq, zv)
+            end
+            slots = {
+                [1] = {
+                    sq_id         = zv.sq_id,
+                    smart         = ZATON_VNZ_BS_ANCHOR.smart,
+                    fixed_lvid    = ZATON_VNZ_BS_ANCHOR.lvid,
+                    strict_max_dy = 4.5,
+                }
+            }
+        end
+    else
+        slots = vektor_alife_core.state and vektor_alife_core.state.pripyat_bloodsuckers and vektor_alife_core.state.pripyat_bloodsuckers[cur_lvl]
+    end
+    if type(slots) ~= "table" then
+        if vektor_alife_core.runtime.pripyat_bs_runtime.has_active then
+            vektor_alife_core.runtime.pripyat_bs_runtime.monsters = {}
+            vektor_alife_core.runtime.pripyat_bs_runtime.has_active = false
+        end
+        return
+    end
+
+    local wake_d = vektor_alife_core.CONFIG.pripyat_bs_wake_dist or 23
+    local wake_d2 = wake_d * wake_d
+    local in_wake_d = vektor_alife_core.CONFIG.pripyat_bs_indoor_wake_dist or 32
+    local in_wake_d2 = in_wake_d * in_wake_d
+    local ac = db and db.actor and db.actor:alive() and db.actor or nil
+    local ac_pos = ac and ac:position() or nil
+    local seen_mobs = {}
+    local active_count = 0
+
+    for _, sl in pairs(slots) do
+        if type(sl) == "table" and sl.sq_id then
+            local sq = alife_object(sl.sq_id)
+            if sq and sq.online and sq.npc_count and sq:npc_count() > 0 then
+                local sm = sl.smart and SIMBOARD and SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[sl.smart] or nil
+                for k in sq:squad_members() do
+                    local mob = db and db.storage and db.storage[k.id] and db.storage[k.id].object
+                    if vektor_alife_core.is_alive_monster(mob) then
+                        local mid = mob:id()
+                        seen_mobs[mid] = true
+                        active_count = active_count + 1
+
+                        local ent = vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid]
+                        if not ent then
+                            local a_lvid, has_roof
+                            if sl.fixed_lvid then
+                                a_lvid, has_roof = sl.fixed_lvid, true
+                            else
+                                a_lvid, has_roof = PRIPYAT_BS.find_indoor_lair_vertex(mob, sm)
+                            end
+                            local already_hurt = (mob.health and mob.health < 0.98)
+                            ent = {
+                                sq_id             = sq.id,
+                                smart             = sl.smart,
+                                anchor_lvid       = a_lvid,
+                                has_verified_roof = has_roof == true,
+                                strict_max_dy     = sl.strict_max_dy,
+                                last_roof_scan_ms = now,
+                                awake_until_ms    = already_hurt and (now + ((vektor_alife_core.CONFIG.pripyat_bs_awake_sec or 75) * 1000)) or 0,
+                                home_mode         = nil,
+                                last_home_set_ms  = 0,
+                            }
+                            vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid] = ent
+                            PRIPYAT_BS.apply_home_mode(mob, ent, already_hurt, already_hurt and 75 or 4)
+                        elseif not ent.has_verified_roof and (now - (ent.last_roof_scan_ms or 0)) >= 5000 then
+                            ent.last_roof_scan_ms = now
+                            local a_lvid, has_roof = PRIPYAT_BS.find_indoor_lair_vertex(mob, sm)
+                            if has_roof and a_lvid then
+                                ent.anchor_lvid = a_lvid
+                                ent.has_verified_roof = true
+                                if now >= (ent.awake_until_ms or 0) then
+                                    PRIPYAT_BS.apply_home_mode(mob, ent, false, 4)
+                                end
+                            end
+                        end
+
+                        if ent.pending_wake_target_id ~= nil then
+                            local pt_id = ent.pending_wake_target_id
+                            local pt_from_hit = (ent.pending_wake_from_hit == true)
+                            ent.pending_wake_target_id = nil
+                            ent.pending_wake_from_hit = nil
+                            local ac_id_bs = AC_ID or 0
+                            local pt_obj = nil
+                            if type(pt_id) == "number" then
+                                pt_obj = (pt_id == ac_id_bs and db and db.actor)
+                                    or (db and db.storage and db.storage[pt_id] and db.storage[pt_id].object) or nil
+                            end
+                            PRIPYAT_BS.wake_monster_and_lair(mob, pt_obj, now, pt_from_hit)
+                        end
+
+                        local is_awake = (now < (ent.awake_until_ms or 0))
+                        local m_pos = mob:position()
+
+                        if not is_awake and m_pos then
+                            -- 1. Проверка приближения игрока или входа игрока в здание/подземелье
+                            local intruder = nil
+                            local eff_dy_lim = ent.strict_max_dy or 5.5
+                            local close_out_d = math.min(wake_d, 12)
+                            local close_out_d2 = close_out_d * close_out_d
+                            if ac and ac_pos then
+                                local dy_ac = math.abs((m_pos.y or 0) - (ac_pos.y or 0))
+                                if dy_ac <= eff_dy_lim then
+                                    local d2_ac = m_pos:distance_to_sqr(ac_pos)
+                                    if d2_ac <= close_out_d2 then
+                                        intruder = ac
+                                    elseif d2_ac <= wake_d2 and type(mob.see) == "function" then
+                                        local ok_s, sees_ac = pcall(mob.see, mob, ac)
+                                        if ok_s and sees_ac == true then intruder = ac end
+                                    end
+                                    if (not intruder) and d2_ac <= in_wake_d2 then
+                                        if PRIPYAT_BS.is_obj_indoors_cached(ac, now) then
+                                            intruder = ac
+                                        end
+                                    end
+                                end
+                            end
+
+                            -- 2. Проверка заходящих в здание сталкеров (включая отряды прочёсывания и Золотой лихорадки)
+                            if not intruder then
+                                local on_sq = vektor_alife_core.get_current_level_squads(now, true)
+                                for oi = 1, #on_sq do
+                                    local osq = on_sq[oi].sq
+                                    if osq and osq.online and osq.position and osq.npc_count and osq:npc_count() > 0
+                                        and not vektor_alife_core.is_monster_faction(osq.player_id)
+                                        and not (vektor_alife_core.CONFIG.sin_mutants_neutral and vektor_alife_core.is_sin_faction(osq.player_id))
+                                        and osq.position:distance_to_sqr(m_pos) <= (65 * 65)
+                                    then
+                                        for mk in osq:squad_members() do
+                                            local npc = db and db.storage and db.storage[mk.id] and db.storage[mk.id].object
+                                            if vektor_alife_core.is_alive_stalker(npc) and not vektor_alife_core.is_immortal_or_service_npc(npc) then
+                                                local npos = npc:position()
+                                                local dy_n = math.abs((m_pos.y or 0) - (npos.y or 0))
+                                                if dy_n <= eff_dy_lim then
+                                                    local d2_n = m_pos:distance_to_sqr(npos)
+                                                    if d2_n <= close_out_d2 then
+                                                        intruder = npc
+                                                        break
+                                                    elseif d2_n <= wake_d2 and type(mob.see) == "function" then
+                                                        local ok_s, sees_n = pcall(mob.see, mob, npc)
+                                                        if ok_s and sees_n == true then
+                                                            intruder = npc
+                                                            break
+                                                        end
+                                                    end
+                                                    if d2_n <= in_wake_d2 then
+                                                        if PRIPYAT_BS.is_obj_indoors_cached(npc, now) then
+                                                            intruder = npc
+                                                            break
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                        if intruder then break end
+                                    end
+                                end
+                            end
+
+                            if intruder then
+                                PRIPYAT_BS.wake_monster_and_lair(mob, intruder, now, false)
+                            else
+                                -- Держим тихую засаду под крышей: сбрасываем далёких уличных врагов (>25м) и удерживаем узкий indoor home
+                                local be = mob:best_enemy()
+                                if vektor_alife_core.is_alive_creature(be) then
+                                    if vektor_alife_core.is_sin_mutant_truce_pair(mob, be) or vektor_alife_core.should_ignore_immortal_service_combat(mob, be) then
+                                        vektor_alife_core.clear_bidirectional_combat_state(mob, be, nil)
+                                    else
+                                        local ok_bd, bd2 = pcall(function() return m_pos:distance_to_sqr(be:position()) end)
+                                        if ok_bd and bd2 and bd2 > ((wake_d + 2) * (wake_d + 2)) then
+                                            pcall(function() mob:enable_memory_object(be, false) end)
+                                        else
+                                            PRIPYAT_BS.wake_monster_and_lair(mob, be, now, false)
+                                        end
+                                    end
+                                end
+                                if ent.home_mode ~= "ambush" or (now - (ent.last_home_set_ms or 0)) >= 4000 then
+                                    PRIPYAT_BS.apply_home_mode(mob, ent, false, 4)
+                                end
+                            end
+                        elseif is_awake then
+                            -- В бою: если враг всё ещё есть — продлеваем охоту; если бой утих, по истечении таймера вернётся в тень
+                            local be = mob:best_enemy()
+                            if vektor_alife_core.is_alive_creature(be) then
+                                ent.awake_until_ms = math.max(ent.awake_until_ms, now + 15000)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    -- Убираем из кэша ушедших в оффлайн / погибших кровососов
+    for mid, _ in pairs(vektor_alife_core.runtime.pripyat_bs_runtime.monsters) do
+        if not seen_mobs[mid] then
+            vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid] = nil
+        end
+    end
+    vektor_alife_core.runtime.pripyat_bs_runtime.has_active = (active_count > 0)
+end
+
+function on_pripyat_bs_before_hit(monster, shit, bone_id, flags)
+    if not vektor_alife_core.runtime.pripyat_bs_runtime.has_active or not monster then return end
+    local mid = monster:id()
+    if vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid] then
+        local who = shit and shit.draftsman or nil
+        PRIPYAT_BS.queue_deferred_lair_wake(mid, who, time_global(), true)
+    end
+end
+
+function on_pripyat_bs_hit(monster, amount, local_direction, who, bone_index)
+    if not vektor_alife_core.runtime.pripyat_bs_runtime.has_active or not monster then return end
+    local mid = monster:id()
+    if vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid] then
+        PRIPYAT_BS.queue_deferred_lair_wake(mid, who, time_global(), true)
+    end
+end
+
+function on_pripyat_bs_death(victim, who)
+    if not victim then return end
+    local mid = victim:id()
+    if vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid] then
+        vektor_alife_core.runtime.pripyat_bs_runtime.monsters[mid] = nil
+        local any_left = next(vektor_alife_core.runtime.pripyat_bs_runtime.monsters) ~= nil
+        vektor_alife_core.runtime.pripyat_bs_runtime.has_active = any_left
+    end
+end
+
+function PRIPYAT_BS.describe_level_status(lvl)
+    local slots = vektor_alife_core.state and vektor_alife_core.state.pripyat_bloodsuckers and vektor_alife_core.state.pripyat_bloodsuckers[lvl]
+    local max_l = PRIPYAT_BS.get_max_lairs(lvl)
+    if type(slots) ~= "table" then return "0/" .. tostring(max_l) end
+    local parts = {}
+    local alive_lairs = 0
+    for idx = 1, max_l do
+        local sl = slots[idx]
+        if type(sl) == "table" and sl.sq_id then
+            local sq = alife_object(sl.sq_id)
+            if sq and sq.npc_count and sq:npc_count() > 0 then
+                alive_lairs = alive_lairs + 1
+                parts[#parts + 1] = string.format("[ID:%s, %s BS @ %s]", tostring(sq.id), tostring(sq:npc_count()), tostring(sl.smart or "?"))
+            end
+        end
+    end
+    if #parts == 0 then
+        return string.format("0/%s (CD)", tostring(max_l))
+    end
+    return string.format("%s/%s: %s", tostring(alive_lairs), tostring(max_l), table.concat(parts, " | "))
+end
+
+function force_pripyat_bloodsuckers()
+    vektor_alife_core.ensure_state_tables()
+    for _, lvl in ipairs(PRIPYAT_BS.LEVEL_KEYS) do
+        local slots = vektor_alife_core.state.pripyat_bloodsuckers[lvl] or {}
+        for idx, sl in pairs(slots) do
+            if type(sl) == "table" and sl.sq_id then
+                vektor_alife_core.safe_release_squad(sl.sq_id)
+            end
+            vektor_alife_core.state.timers["pripyat_bs_" .. lvl .. "_" .. tostring(idx)] = nil
+        end
+        vektor_alife_core.state.pripyat_bloodsuckers[lvl] = {}
+    end
+    vektor_alife_core.runtime.pripyat_bs_runtime = { monsters = {}, squad_set = {}, has_active = false, has_pending_wake = false, indoor_cache = {}, last_online_check = 0 }
+    manage_pripyat_bloodsuckers(true)
+end
+
+
+-- ==============================================================================
+-- СТАБИЛЬНЫЕ СТАЛКЕРСКИЕ ЭКСПЕДИЦИИ В ОБЕ ПРИПЯТИ (Ц. Припять + Окраины Припяти)
+-- После отключения Выжигателя живые свободные симуляционные отряды Ветеранов/Мастеров (2+ чел.)
+-- Одиночек, Долга, Свободы, Чистого Неба и Учёных стабильно выходят в обе Припяти
+-- (включая свободные резервные отряды с Янова/Затона/Бара, всегда оставляя охрану на базе),
+-- прочёсывают 3 здания/сектора и получают очки карьеры без искусственного спавна.
+-- ==============================================================================
+local PRIPYAT_EXPEDITION_FACTIONS = {
+    ["stalker"] = true,
+    ["dolg"]    = true,
+    ["freedom"] = true,
+    ["csky"]    = true,
+    ["ecolog"]  = true,
+    ["killer"]  = true,
+    ["army"]    = true,
+}
+
+local PRIPYAT_EXPEDITION_SOURCE_LVLS = {
+    ["jupiter"]             = 1,
+    ["zaton"]               = 1,
+    ["l10_red_forest"]      = 1,
+    ["l10_radar"]           = 1,
+    ["l07_military"]        = 2,
+    ["l05_bar"]             = 2,
+    ["l08_yantar"]          = 2,
+    ["l09_deadcity"]        = 2,
+    ["l10_limansk"]         = 2,
+    ["k02_trucks_cemetery"] = 3,
+    ["l03_agroprom"]        = 3,
+}
+
+local PRIPYAT_EXPEDITION_SMARTS = {
+    ["l11_pripyat"] = {
+        "pri_depot",
+        "pri_smart_neutral_stalker1",
+        "pri_smart_dolg_stalker1",
+        "pri_smart_freedom_stalker1",
+        "hotel_poless_smart_alife",
+        "pri_smart_bloodsucker_lair1",
+        "pri_smart_monolith_stalker2",
+    },
+    ["pripyat"] = {
+        "pri_a28_school",
+        "pri_a25_smart_terrain",
+        "pri_b303",
+        "pri_b301",
+        "pri_a21_smart_terrain",
+        "pri_b35_military",
+        "pri_b36_smart_terrain",
+    },
+}
+
+local function evaluate_pripyat_exp_squad_rank(sq)
+    if not (sq and type(sq.squad_members) == "function") then return 0, 0 end
+    local cnt, sum_rk, max_rk = 0, 0, 0
+    for k in sq:squad_members() do
+        local se_m = k.object or (k.id and alife_object(k.id))
+        if se_m and (type(se_m.alive) ~= "function" or se_m:alive()) then
+            cnt = cnt + 1
+            local rk = (type(se_m.rank) == "function" and tonumber(se_m:rank())) or 0
+            sum_rk = sum_rk + rk
+            if rk > max_rk then max_rk = rk end
+        end
+    end
+    local avg_rk = (cnt > 0) and (sum_rk / cnt) or 0
+    return avg_rk, max_rk
+end
+
+local function count_friendly_at_smart_for_exp(sm, fac)
+    if not (sm and sm.id and SIMBOARD) then return 0 end
+    local sm_entry = SIMBOARD.smarts and SIMBOARD.smarts[sm.id]
+    local bucket = sm_entry and sm_entry.squads
+    if type(bucket) ~= "table" then return 0 end
+    local cnt = 0
+    for sid, _ in pairs(bucket) do
+        local osq = alife_object(sid)
+        if osq and osq.npc_count and osq:npc_count() > 0 then
+            local of = vektor_alife_core.normalize_faction(osq.player_id)
+            if of and not vektor_alife_core.are_factions_enemies(fac, of) then
+                cnt = cnt + 1
+            end
+        end
+    end
+    return cnt
+end
+
+local function is_squad_eligible_for_pripyat_expedition(sq, sq_f)
+    if not (sq and sq.id and sq.npc_count and sq:npc_count() >= 2) then return false end
+    if sq.random_targets or sq.action_condlist or sq.scripted_target then return false end
+    if vektor_alife_core.is_monster_faction(sq.player_id) then return false end
+    if sq_f == "zombied" then return false end
+    if vektor_alife_core.is_custom_raid_squad(sq.id) then return false end
+    if vektor_alife_core.is_actively_controlled_by_custom(sq.id) then return false end
+    if vektor_alife_core.is_squad_disguised(sq.id) then return false end
+    if vektor_alife_core.state.merc_exiled_squads and vektor_alife_core.state.merc_exiled_squads[sq.id] then return false end
+    if not vektor_alife_core.is_allowed_sim_squad_section(sq) then return false end
+    if vektor_alife_core.is_guard_squad_section(sq) then return false end
+    if vektor_alife_core.is_service_or_protected_squad(sq) then return false end
+    if vektor_alife_core.is_squad_involved_in_vanilla_task(sq) then return false end
+    -- Разрешаем брать свободные резервные отряды с баз (Янов, Затон, Бар, АС, Янтарь), всегда оставляя >= 1 дружественный отряд на базе!
+    if sq.smart_id and sq.smart_id ~= 65535 then
+        local cur_sm = SIMBOARD and SIMBOARD.smarts and SIMBOARD.smarts[sq.smart_id] and SIMBOARD.smarts[sq.smart_id].smrt
+        if cur_sm and vektor_alife_core.is_true_faction_base_smart_obj(cur_sm) then
+            if count_friendly_at_smart_for_exp(cur_sm, sq_f) < 2 then
+                return false
+            end
+        end
+    end
+    return true
+end
+
+local function is_squad_on_pripyat_exp_cd(sq_id, cd_sec)
+    local rec = vektor_alife_core.state.pripyat_expedition_cd and vektor_alife_core.state.pripyat_expedition_cd[sq_id]
+    if not rec or not game or not game.get_game_time then return false end
+    local ok, diff = pcall(function()
+        return game.get_game_time():diffSec(vektor_alife_core.t_to_ctime(rec))
+    end)
+    if ok and tonumber(diff) and tonumber(diff) < (cd_sec or (12 * 3600)) then
+        return true
+    end
+    if vektor_alife_core.state.pripyat_expedition_cd then
+        vektor_alife_core.state.pripyat_expedition_cd[sq_id] = nil
+    end
+    return false
+end
+
+local function build_pripyat_expedition_route(target_city, sq_fac)
+    if not (SIMBOARD and SIMBOARD.smarts_by_names) then return nil end
+    local pool = PRIPYAT_EXPEDITION_SMARTS[target_city] or {}
+    local valid = {}
+    for i = 1, #pool do
+        local sm_name = pool[i]
+        local sm = SIMBOARD.smarts_by_names[sm_name]
+        if sm and not sm.disabled and not sm.respawn_only_smart
+            and vektor_alife_core.get_obj_level_name(sm) == target_city
+            and not (vektor_alife_core.STORYLINE_SENSITIVE_SMARTS and vektor_alife_core.STORYLINE_SENSITIVE_SMARTS[sm_name])
+        then
+            valid[#valid + 1] = sm_name
+        end
+    end
+    if #valid == 0 then return nil end
+    for i = #valid, 2, -1 do
+        local j = math.random(i)
+        valid[i], valid[j] = valid[j], valid[i]
+    end
+    local want = math.min(#valid, 3)
+    local route = {}
+    for i = 1, want do
+        route[i] = valid[i]
+    end
+    return route
+end
+
+function on_pripyat_expedition_point_complete(sq, info)
+    if not (sq and sq.id) then return end
+    vektor_alife_core.ensure_state_tables()
+    local exp_map = vektor_alife_core.state.pripyat_expeditions
+    local erec = exp_map and exp_map[sq.id] or nil
+    if type(erec) ~= "table" then
+        vektor_alife_core.release_custom_target_to_alife(sq, "pripyat_exp_orphan")
+        return
+    end
+
+    local route = type(erec.route) == "table" and erec.route or {}
+    local next_idx = (tonumber(erec.wp_idx) or 1) + 1
+    if route[next_idx] and SIMBOARD and SIMBOARD.smarts_by_names then
+        for idx = next_idx, #route do
+            local nsm = route[idx]
+            local sm_obj = SIMBOARD.smarts_by_names[nsm]
+            if sm_obj and not sm_obj.disabled then
+                erec.wp_idx = idx
+                erec.target = nsm
+                local pt_hold = 35 * 60
+                if vektor_alife_core.assign_custom_target(sq, nsm, pt_hold, "pripyat_stalker_expedition") then
+                    vektor_alife_core.force_resume_squad_march(sq, nsm)
+                    vektor_alife_core.clog("PripyatExpedition: Squad [%s] (%s) swept [%s] -> advancing to [%s] (%s/%s in %s).",
+                        tostring(sq.id), tostring(erec.faction), tostring(info and info.target), tostring(nsm),
+                        tostring(idx), tostring(#route), tostring(erec.city))
+                    return
+                end
+            end
+        end
+    end
+
+    -- Все здания Припяти пройдены -> награждаем опытом карьеры и отпускаем в свободный A-Life прямо в Припяти!
+    if game and game.get_game_time and vektor_alife_core.ctime_to_t then
+        vektor_alife_core.state.pripyat_expedition_cd[sq.id] = vektor_alife_core.ctime_to_t(game.get_game_time())
+    end
+    vektor_alife_core.award_squad_career_points(sq, 2, "pripyat_expedition")
+    vektor_alife_core.clog("PripyatExpedition [DONE]: Squad [%s] (%s) completed %s-building expedition in [%s] -> free A-Life.",
+        tostring(sq.id), tostring(erec.faction), tostring(#route), tostring(erec.city))
+    vektor_alife_core.release_custom_target_to_alife(sq, "pripyat_expedition_done")
+end
+
+function manage_pripyat_stalker_expeditions(force_now)
+    vektor_alife_core.ensure_state_tables()
+    local exp_map = vektor_alife_core.state.pripyat_expeditions
+    if not vektor_alife_core.CONFIG.pripyat_expeditions_enabled then
+        if type(exp_map) == "table" and next(exp_map) ~= nil then
+            local eids = {}
+            for sid in pairs(exp_map) do eids[#eids + 1] = sid end
+            for i = 1, #eids do
+                local sid = eids[i]
+                local sq = alife_object(sid)
+                local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sid]
+                exp_map[sid] = nil
+                if sq and sq.npc_count and sq:npc_count() > 0 and ct and ct.reason == "pripyat_stalker_expedition" then
+                    vektor_alife_core.release_custom_target_to_alife(sq, "pripyat_expeditions_disabled")
+                end
+            end
+        end
+        return 0
+    end
+    if vektor_alife_core.is_surge_active() then return 0 end
+    if not (SIMBOARD and SIMBOARD.squads and SIMBOARD.smarts_by_names) then return 0 end
+
+    -- Сталкерские экспедиции в Припять работают независимо от отключения Выжигателя (в Ц. Припять идут строго Эксперты/Ветераны/Мастера/Легенды)
+
+    -- 0. Подчищаем мёртвые и истёкшие откаты экспедиций (12 игровых часов)
+    local exp_cds = vektor_alife_core.state.pripyat_expedition_cd
+    if type(exp_cds) == "table" and next(exp_cds) ~= nil then
+        local now_ct_cd = (game and type(game.get_game_time) == "function") and game.get_game_time() or nil
+        for c_id, t_rec in pairs(exp_cds) do
+            local c_sq = alife_object(c_id)
+            if not c_sq or not c_sq.npc_count or c_sq:npc_count() == 0 then
+                exp_cds[c_id] = nil
+            elseif now_ct_cd and type(t_rec) == "table" then
+                local ok_d, diff_s = pcall(function() return now_ct_cd:diffSec(vektor_alife_core.t_to_ctime(t_rec)) end)
+                if ok_d and diff_s and diff_s >= (12 * 3600) then
+                    exp_cds[c_id] = nil
+                end
+            end
+        end
+    end
+
+    -- 1. Чистим погибшие/завершившие экспедиции и считаем баланс по обеим Припятям
+    local active_total, cnt_central, cnt_outskirts = 0, 0, 0
+    local eids = {}
+    for sid in pairs(exp_map) do eids[#eids + 1] = sid end
+    for i = 1, #eids do
+        local sid = eids[i]
+        local erec = exp_map[sid]
+        local sq = alife_object(sid)
+        local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sid]
+        if not sq or not sq.npc_count or sq:npc_count() == 0 or not ct or ct.reason ~= "pripyat_stalker_expedition" then
+            exp_map[sid] = nil
+        elseif type(erec) == "table" and erec.city and not vektor_alife_core.is_squad_eligible_for_level(sq, erec.city) then
+            exp_map[sid] = nil
+            vektor_alife_core.clog("PripyatExpedition [MIGRATE]: Squad [%s] (%s) rank below Veteran/Expert for [%s] -> releasing to A-Life.",
+                tostring(sid), tostring(erec.faction or sq.player_id), tostring(erec.city))
+            vektor_alife_core.release_custom_target_to_alife(sq, "pripyat_exp_rank_gated")
+        else
+            active_total = active_total + 1
+            if type(erec) == "table" and erec.city == "l11_pripyat" then
+                cnt_central = cnt_central + 1
+            else
+                cnt_outskirts = cnt_outskirts + 1
+            end
+        end
+    end
+
+    local max_sq = math.max(1, tonumber(vektor_alife_core.CONFIG.pripyat_expeditions_max_sq) or 4)
+    if active_total >= max_sq then return 0 end
+
+    local cd_sec = tonumber(vektor_alife_core.CONFIG.pripyat_expeditions_cd_sec) or (6 * 3600)
+    if not force_now and active_total > 0 and not vektor_alife_core.is_timer_ready("pripyat_expeditions", cd_sec) then
+        return 0
+    end
+
+    -- 2. Ищем свободные живые симуляционные отряды сталкерских фракций (2+ бойца, строго Эксперт/Ветеран/Мастер/Легенда для обеих Припятей!)
+    local cands = {}
+    for id, _ in pairs(SIMBOARD.squads) do
+        local sq = alife_object(id)
+        if sq and sq.id then
+            local sq_f = vektor_alife_core.normalize_faction(sq.player_id)
+            local sq_lvl = vektor_alife_core.get_obj_level_name(sq)
+            local src_pri = sq_lvl and PRIPYAT_EXPEDITION_SOURCE_LVLS[sq_lvl] or nil
+            if sq_f == "army" and sq_lvl == "l03_agroprom" then src_pri = 2 end
+            if sq_f and PRIPYAT_EXPEDITION_FACTIONS[sq_f] and src_pri
+                and not is_squad_on_pripyat_exp_cd(sq.id, 12 * 3600)
+                and is_squad_eligible_for_pripyat_expedition(sq, sq_f)
+                and vektor_alife_core.is_squad_veteran_plus_for_deep_north(sq)
+            then
+                local avg_rk, max_rk = evaluate_pripyat_exp_squad_rank(sq)
+                if avg_rk >= 3500 or max_rk >= 6000 then
+                    local sc = (src_pri * 1000) - math.min(600, math.floor(avg_rk / 30)) + math.random(0, 180)
+                    cands[#cands + 1] = { sq = sq, fac = sq_f, lvl = sq_lvl, avg_rk = avg_rk, score = sc }
+                end
+            end
+        end
+    end
+
+    if #cands == 0 then return 0 end
+    table.sort(cands, function(a, b) return a.score < b.score end)
+
+    local want_now = force_now and math.min(2, max_sq - active_total) or ((active_total == 0) and math.min(2, max_sq) or 1)
+    local dispatched = 0
+    local pt_hold = 35 * 60
+    local taken_from_base = {}
+
+    for i = 1, #cands do
+        if dispatched >= want_now or active_total >= max_sq then break end
+        local c = cands[i]
+        -- Не забираем два отряда подряд с одной и той же базы в одном тике, если там было ровно 2
+        local base_sm_id = (c.sq.smart_id and c.sq.smart_id ~= 65535) and c.sq.smart_id or nil
+        local base_guard_ok = true
+        if base_sm_id then
+            local bsm = SIMBOARD.smarts and SIMBOARD.smarts[base_sm_id] and SIMBOARD.smarts[base_sm_id].smrt
+            if bsm and vektor_alife_core.is_true_faction_base_smart_obj(bsm) then
+                local rem_friendly = count_friendly_at_smart_for_exp(bsm, c.fac) - (taken_from_base[base_sm_id] or 0)
+                if rem_friendly < 2 then
+                    base_guard_ok = false
+                end
+            end
+        end
+        if base_guard_ok then
+            -- В обе Припяти (Центральную и Окраины) идут ТОЛЬКО Эксперты, Ветераны, Мастера и Легенды
+            -- (беглые Легенды наёмников до заполнения 3 слотов держатся на Окраинах Припяти).
+            local can_central = vektor_alife_core.is_squad_eligible_for_central_pripyat(c.sq)
+            local target_city = (can_central and cnt_central <= cnt_outskirts) and "l11_pripyat" or "pripyat"
+            local route = build_pripyat_expedition_route(target_city, c.fac)
+            if not route and target_city == "l11_pripyat" then
+                target_city = "pripyat"
+                route = build_pripyat_expedition_route(target_city, c.fac)
+            elseif not route and target_city == "pripyat" and can_central then
+                target_city = "l11_pripyat"
+                route = build_pripyat_expedition_route(target_city, c.fac)
+            end
+            if route and route[1] then
+                local ok_r, first_sm, steps = vektor_alife_core.assign_routed_custom_target(c.sq, route[1], pt_hold, "pripyat_stalker_expedition")
+                if ok_r then
+                    if base_sm_id then
+                        taken_from_base[base_sm_id] = (taken_from_base[base_sm_id] or 0) + 1
+                    end
+                    exp_map[c.sq.id] = {
+                        city     = target_city,
+                        faction  = c.fac,
+                        from_lvl = c.lvl,
+                        route    = route,
+                        wp_idx   = 1,
+                        target   = route[1],
+                    }
+                    active_total = active_total + 1
+                    if target_city == "l11_pripyat" then cnt_central = cnt_central + 1 else cnt_outskirts = cnt_outskirts + 1 end
+                    dispatched = dispatched + 1
+                    vektor_alife_core.clog("PripyatExpedition [NEW]: Squad [%s] (%s, %s NPCs, avgRk=%s from [%s]) -> [%s] (%s buildings, first=[%s], %s steps).",
+                        tostring(c.sq.id), tostring(c.fac), tostring(c.sq:npc_count()), tostring(math.floor(c.avg_rk)),
+                        tostring(c.lvl), tostring(target_city), tostring(#route), tostring(first_sm or route[1]), tostring(steps or 1))
+                end
+            end
+        end
+    end
+
+    if dispatched > 0 then
+        vektor_alife_core.reset_timer("pripyat_expeditions")
+    end
+    return dispatched
+end
+
+function describe_pripyat_expeditions_status()
+    vektor_alife_core.ensure_state_tables()
+    local exp_map = vektor_alife_core.state.pripyat_expeditions or {}
+    local max_sq = math.max(1, tonumber(vektor_alife_core.CONFIG.pripyat_expeditions_max_sq) or 4)
+    local parts = {}
+    for sid, erec in pairs(exp_map) do
+        local sq = alife_object(sid)
+        if sq and sq.npc_count and sq:npc_count() > 0 then
+            local total_pts = (type(erec) == "table" and type(erec.route) == "table") and #erec.route or 1
+            parts[#parts + 1] = string.format("[ID:%s %s %s %s/%s @%s]",
+                tostring(sid), tostring(erec and erec.faction or sq.player_id),
+                tostring(erec and erec.city or "?"), tostring(erec and erec.wp_idx or 1), tostring(total_pts),
+                tostring(vektor_alife_core.get_obj_level_name(sq) or "?"))
+        end
+    end
+    if #parts == 0 then
+        return string.format("0/%s", tostring(max_sq))
+    end
+    return string.format("%s/%s: %s", tostring(#parts), tostring(max_sq), table.concat(parts, " | "))
+end
+
+function test_pripyat_expedition()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_core.state.timers["pripyat_expeditions"] = nil
+    local n = manage_pripyat_stalker_expeditions(true)
+    vektor_alife_core.clog("test_pripyat_expedition(): dispatched=%s | status: %s", tostring(n), describe_pripyat_expeditions_status())
+    return n
+end

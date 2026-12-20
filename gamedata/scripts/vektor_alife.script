@@ -1,0 +1,2450 @@
+-- ==============================================================================
+-- V.E.K.T.O.R. A-LIFE v1.0 (Modular, Standalone Anomaly 1.5.3)
+-- MODULE 3: vektor_alife.script (Точка входа, коллбэки, сейв/лоад, консольные команды)
+-- Консольные команды (вызывать через консоль ` ~):
+--   run_string vektor_alife.status()
+--   run_string vektor_alife.print_duty_cd()
+--   run_string vektor_alife.inspect_squad(15453)
+--   run_string vektor_alife.migrate_exo()
+--   run_string vektor_alife.rotate_guards()
+--   run_string vektor_alife.fix_bases()
+--   run_string vektor_alife.force_raids()
+--   run_string vektor_alife.restart_raids()
+--   run_string vektor_alife.run_all()
+--   run_string vektor_alife.force_labs()
+--   run_string vektor_alife.force_csky_x8_shift()
+--   run_string vektor_alife.force_gold_rush()
+--   run_string vektor_alife.test_freedom_duty_ambush()
+--   run_string vektor_alife.force_pripyat_bloodsuckers()
+--   run_string vektor_alife.test_greed()
+--   run_string vektor_alife.force_routines()
+--   run_string vektor_alife.force_night_rest()
+--   run_string vektor_alife.force_recon()
+--   run_string vektor_alife.test_npc_trade()
+--   run_string vektor_alife.force_trader_contract()
+--   run_string vektor_alife.test_rad_sickness()
+--   run_string vektor_alife.test_sickness()
+--   run_string vektor_alife.test_career()
+--   run_string vektor_alife.toggle_debug_map()
+--   run_string vektor_alife.lvl()             -- сводка A-Life текущей локации (или lvl("gar"))
+--   run_string vektor_alife.smarts("gar")     -- все смарты локации с координатами X Y Z
+--   run_string vektor_alife.squads()          -- список живых отрядов на текущей локации (или squads("gar"))
+--   run_string vektor_alife.cleanup_aw()
+-- ==============================================================================
+
+
+function describe_squad_en(sq_id)
+    local sq = sq_id and alife_object(sq_id); if not sq or not sq.npc_count or sq:npc_count() == 0 then return "none/dead" end
+    local c_tgt = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq.id] and vektor_alife_core.state.custom_targets[sq.id].target
+    return string.format("ID=%s (%s NPCs, lvl=%s, tgt=%s)", tostring(sq.id), tostring(sq:npc_count()), tostring(vektor_alife_core.get_squad_level_name(sq)), tostring(c_tgt or sq.scripted_target or sq.assigned_target_id or "free_roam"))
+end
+
+function list_squads_details(list)
+    local active = vektor_alife_core.clean_squad_list(list); if #active == 0 then return "0 active squads" end
+    local parts = {}
+    for _, sq_id in ipairs(active) do
+        local sq = alife_object(sq_id)
+        if sq then
+            local c_tgt = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq.id] and vektor_alife_core.state.custom_targets[sq.id].target
+            local lab_info = vektor_alife_core.state.lab_raids and vektor_alife_core.state.lab_raids[sq.id]
+            local lab_tag = ""
+            if lab_info then
+                if lab_info.stage == "inside_lab" then
+                    lab_tag = string.format(", LAB:INSIDE(%s)", tostring(lab_info.lab_level))
+                elseif lab_info.stage == "to_agroprom" then
+                    lab_tag = string.format(", LAB:stg1->Agroprom(%s)", tostring(lab_info.agroprom_sm))
+                elseif lab_info.stage == "to_yantar" then
+                    lab_tag = string.format(", LAB:stg2->Yantar(%s)", tostring(lab_info.yantar_sm))
+                elseif lab_info.stage == "to_limansk" then
+                    lab_tag = string.format(", LAB:stg3->Limansk(%s)", tostring(lab_info.limansk_sm))
+                elseif lab_info.stage == "to_hospital" then
+                    lab_tag = string.format(", LAB:stg4->Hospital(%s)", tostring(lab_info.hospital_sm))
+                else
+                    lab_tag = string.format(", LAB:en_route->%s", tostring(lab_info.lab_level))
+                end
+            end
+            parts[#parts + 1] = string.format("[ID:%s, %s NPCs, lvl:%s, tgt:%s%s]", tostring(sq.id), tostring(sq:npc_count()), tostring(vektor_alife_core.get_squad_level_name(sq)), tostring(c_tgt or sq.scripted_target or sq.assigned_target_id or "free_roam"), lab_tag)
+        end
+    end
+    return table.concat(parts, " | ")
+end
+
+-- [ver.6_36] Восстановление сорванных с мест уникальных/сервисных отрядов баз и переспавн убитых проводника Свободы на АС / медика в Баре
+local BASE_HOME_SMART_PREFIXES = {
+    { pattern = "mil_smart_terrain_7_7",  smart = "mil_smart_terrain_7_7" },
+    { pattern = "mil_smart_terrain_7_10", smart = "mil_smart_terrain_7_10" },
+    { pattern = "mil_smart_terrain_7_8",  smart = "mil_smart_terrain_7_8" },
+    { pattern = "mil_smart_terrain_7_12", smart = "mil_smart_terrain_7_12" },
+    { pattern = "mil_freedom",            smart = "mil_smart_terrain_7_7" },
+    { pattern = "mil_svoboda",            smart = "mil_smart_terrain_7_7" },
+    { pattern = "bar_dolg_general",       smart = "bar_dolg_general" },
+    { pattern = "bar_visitors",           smart = "bar_visitors" },
+    { pattern = "bar_zastava_2",          smart = "bar_zastava_2" },
+    { pattern = "bar_zastava",            smart = "bar_zastava" },
+    { pattern = "bar_dolg",               smart = "bar_dolg_general" },
+    { pattern = "dolg_medic",             smart = "bar_dolg_general" },
+    { pattern = "aspirin",                smart = "bar_dolg_general" },
+    { pattern = "bar_medic",              smart = "bar_visitors" },
+    { pattern = "bar_barman",             smart = "bar_visitors" },
+    { pattern = "bar_informer",           smart = "bar_visitors" },
+    { pattern = "esc_smart_terrain_5_7",  smart = "esc_smart_terrain_5_7" },
+    { pattern = "esc_2_12",               smart = "esc_smart_terrain_2_12" },
+    { pattern = "mar_smart_terrain_base", smart = "mar_smart_terrain_base" },
+    { pattern = "mar_base",               smart = "mar_smart_terrain_base" },
+    { pattern = "gar_smart_terrain_3_5",  smart = "gar_smart_terrain_3_5" },
+    { pattern = "agr_smart_terrain_1_6",  smart = "agr_smart_terrain_1_6" },
+    { pattern = "val_smart_terrain_7_3",  smart = "val_smart_terrain_7_3" },
+    { pattern = "val_smart_terrain_7_4",  smart = "val_smart_terrain_7_4" },
+    { pattern = "yan_smart_terrain_6_4",  smart = "yan_smart_terrain_6_4" },
+    { pattern = "cit_killers",            smart = "cit_killers" },
+    { pattern = "jup_a6",                 smart = "jup_a6" },
+    { pattern = "jup_b41",                smart = "jup_b41" },
+    { pattern = "zat_stalker_base_smart", smart = "zat_stalker_base_smart" },
+    { pattern = "pri_monolith",           smart = "pri_monolith" },
+}
+
+local AW_FREEDOM_GUIDE_SQUAD_SECTIONS = {
+    "mil_smart_terrain_7_7_freedom_guide_squad",
+    "mil_freedom_guid_squad",
+    "mil_freedom_guide_squad",
+    "mil_svoboda_guide_squad",
+    "mil_smart_terrain_7_7_guide_squad",
+}
+
+local BAR_MEDIC_SQUAD_CANDIDATES = {
+    { sec = "bar_dolg_general_medic_squad",                  smart = "bar_dolg_general" },
+    { sec = "bar_visitors_medic_squad",                      smart = "bar_visitors" },
+    { sec = "bar_visitors_stalker_medic_squad",              smart = "bar_visitors" },
+    { sec = "bar_dolg_general_zoneguard_stalker_medic_squad",smart = "bar_dolg_general" },
+    { sec = "bar_dolg_medic_squad",                          smart = "bar_dolg_general" },
+    { sec = "bar_medic_squad",                               smart = "bar_visitors" },
+    { sec = "dolg_medic_squad",                              smart = "bar_dolg_general" },
+}
+
+function match_home_smart_from_string(str)
+    if type(str) ~= "string" or str == "" or not SIMBOARD or not SIMBOARD.smarts_by_names then return nil end
+    local s = str:lower()
+    if SIMBOARD.smarts_by_names[s] and not SIMBOARD.smarts_by_names[s].disabled then
+        return SIMBOARD.smarts_by_names[s]
+    end
+    for i = 1, #BASE_HOME_SMART_PREFIXES do
+        local item = BASE_HOME_SMART_PREFIXES[i]
+        if s:find(item.pattern, 1, true) then
+            local sm = SIMBOARD.smarts_by_names[item.smart]
+            if sm and not sm.disabled then
+                return sm
+            end
+        end
+    end
+    return nil
+end
+
+function resolve_protected_squad_home_smart(sq)
+    if not sq or not SIMBOARD or not SIMBOARD.smarts_by_names then return nil end
+
+    -- 1. Проверяем target_smart в секции отряда (ini_sys)
+    local sq_sec = (type(sq.section_name) == "function" and sq:section_name()) or ""
+    if sq_sec ~= "" and ini_sys and type(ini_sys.r_string_ex) == "function" then
+        local ok_ts, raw_ts = pcall(ini_sys.r_string_ex, ini_sys, sq_sec, "target_smart")
+        if ok_ts and type(raw_ts) == "string" and raw_ts ~= "" then
+            for token in raw_ts:gmatch("[%w_]+") do
+                local sm = SIMBOARD.smarts_by_names[token]
+                if sm and not sm.disabled then
+                    return sm
+                end
+            end
+        end
+    end
+
+    -- 2. Проверяем точку респавна отряда (respawn_point_id)
+    local rp_id = tonumber(sq.respawn_point_id)
+    if rp_id and rp_id ~= 65535 then
+        local rp_sm = (SIMBOARD.smarts and SIMBOARD.smarts[rp_id] and SIMBOARD.smarts[rp_id].smrt) or alife_object(rp_id)
+        if rp_sm and not rp_sm.disabled and vektor_alife_core.is_safe_base_smart(rp_sm.id) then
+            return rp_sm
+        end
+    end
+
+    -- 3. Проверяем префиксы секции самого отряда
+    local by_sq_sec = match_home_smart_from_string(sq_sec)
+    if by_sq_sec then return by_sq_sec end
+
+    -- 4. Проверяем каждого живого члена отряда через sq:squad_members() (smart_terrain_conditions, секция НПС, секция логики)
+    if type(sq.squad_members) == "function" then
+        for k in sq:squad_members() do
+            local m_id = k.id
+            local se_m = m_id and (k.object or alife_object(m_id))
+            if se_m then
+                if type(se_m.smart_terrain_conditions) == "table" then
+                    for cond_sm_name, _ in pairs(se_m.smart_terrain_conditions) do
+                        if cond_sm_name ~= "none" and cond_sm_name ~= "generic" and SIMBOARD.smarts_by_names[cond_sm_name] then
+                            return SIMBOARD.smarts_by_names[cond_sm_name]
+                        end
+                    end
+                end
+                local m_sec = type(se_m.section_name) == "function" and se_m:section_name() or ""
+                local by_m_sec = match_home_smart_from_string(m_sec)
+                if by_m_sec then return by_m_sec end
+            end
+            local st = m_id and db and db.storage and db.storage[m_id]
+            if st then
+                local by_logic = match_home_smart_from_string(st.section_logic) or match_home_smart_from_string(st.active_section)
+                if by_logic then return by_logic end
+            end
+        end
+    end
+
+    -- Без угадывания по фракции: если у стационарного отряда/блокпоста нет явной привязки к конкретной базе, возвращаем nil
+    return nil
+end
+
+function is_guide_role_string(str)
+    if type(str) ~= "string" or str == "" then return false end
+    local s = str:lower()
+    return s:find("guide", 1, true) ~= nil
+        or s:find("guider", 1, true) ~= nil
+        or s:find("guid", 1, true) ~= nil
+        or s:find("provodnik", 1, true) ~= nil
+        or s:find("navigator", 1, true) ~= nil
+        or s:find("pilot", 1, true) ~= nil
+        or s:find("lotsman", 1, true) ~= nil
+end
+
+function is_medic_role_string(str)
+    if type(str) ~= "string" or str == "" then return false end
+    local s = str:lower()
+    return s:find("medic", 1, true) ~= nil
+        or s:find("medik", 1, true) ~= nil
+        or s:find("doctor", 1, true) ~= nil
+        or s:find("doktor", 1, true) ~= nil
+        or s:find("feldsher", 1, true) ~= nil
+        or s:find("healer", 1, true) ~= nil
+        or s:find("vrach", 1, true) ~= nil
+        or s:find("aspirin", 1, true) ~= nil
+end
+
+function squad_has_role_member(sq, role_check_fn)
+    if not sq or not sq.npc_count or sq:npc_count() <= 0 then return false end
+    local sq_sec = (type(sq.section_name) == "function" and sq:section_name()) or ""
+    if role_check_fn(sq_sec) then
+        return true
+    end
+    if type(sq.squad_members) == "function" then
+        for k in sq:squad_members() do
+            local m_id = k.id
+            local se_m = m_id and (k.object or alife_object(m_id))
+            if se_m then
+                local m_sec = type(se_m.section_name) == "function" and se_m:section_name() or ""
+                if role_check_fn(m_sec) then
+                    return true
+                end
+            end
+            local st = m_id and db and db.storage and db.storage[m_id]
+            if st and (role_check_fn(st.section_logic) or role_check_fn(st.active_section)) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- ==============================================================================
+-- КОНСОЛЬНЫЕ КОМАНДЫ ДИАГНОСТИКИ И УПРАВЛЕНИЯ
+-- ==============================================================================
+
+function print_duty_cd()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_core.state.active_raids.duty_raids = vektor_alife_core.clean_duty_raid_list(vektor_alife_core.state.active_raids.duty_raids)
+    local active_cnt = #(vektor_alife_core.state.active_raids.duty_raids or {})
+    local occupied   = (vektor_alife_core.state.freedom_base_occupied_by_duty == true)
+    local cd_sec     = vektor_alife_core.CONFIG.duty_raids_cd_sec or (10 * 86400)
+    local max_sec    = vektor_alife_core.CONFIG.duty_raids_max_cycle_sec or (20 * 86400)
+
+    local function fmt_timer(tkey, limit_sec)
+        local t = vektor_alife_core.state.timers and vektor_alife_core.state.timers[tkey]
+        if not t or not game or not game.get_game_time then
+            return "ready/nil"
+        end
+        local ok, diff = pcall(function()
+            return game.get_game_time():diffSec(vektor_alife_core.t_to_ctime(t))
+        end)
+        if not ok or type(diff) ~= "number" then
+            return "ready/fallback"
+        end
+        local rem = limit_sec - diff
+        if rem <= 0 then
+            return string.format("READY (passed %.1fh)", diff / 3600)
+        end
+        return string.format("left %.2fd (%.1fh) [passed %.1fh]", rem / 86400, rem / 3600, diff / 3600)
+    end
+
+    local death_str = fmt_timer("duty_raids", cd_sec)
+    local cycle_str = fmt_timer("duty_raids_launch", max_sec)
+
+    vektor_alife_core.clog("DUTY_CD: active=%s | AWBaseOccupied=%s | 10d_CD: %s | 20d_Cycle: %s",
+        tostring(active_cnt), tostring(occupied), death_str, cycle_str)
+end
+
+function inspect_squad(sq_id)
+    vektor_alife_core.ensure_state_tables()
+    local id = tonumber(sq_id)
+    if not id then
+        vektor_alife_core.clog("INSPECT: invalid squad id [%s]", tostring(sq_id))
+        return
+    end
+    local sq = alife_object(id)
+    if not sq then
+        vektor_alife_core.clog("INSPECT [%s]: alife_object is NIL (squad dead/released)", tostring(id))
+        return
+    end
+    local sec = type(sq.section_name) == "function" and sq:section_name() or "?"
+    local comm = tostring(sq.player_id or "?")
+    local cnt = type(sq.npc_count) == "function" and sq:npc_count() or -1
+    local lvl = tostring(vektor_alife_core.get_obj_level_name(sq) or "?")
+    local pos = sq.position
+    local pos_s = pos and string.format("(%.1f, %.1f, %.1f)", pos.x or 0, pos.y or 0, pos.z or 0) or "(nil)"
+
+    local function sm_label(sm_id)
+        if not sm_id or sm_id == 65535 then return "none" end
+        local sm_obj = alife_object(sm_id)
+        local nm = sm_obj and type(sm_obj.name) == "function" and sm_obj:name() or "?"
+        return string.format("%s(%s)", tostring(nm), tostring(sm_id))
+    end
+
+    local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[id]
+    local ct_s = ct and string.format("tgt=%s, reason=%s, perm=%s, hold=%s",
+        tostring(ct.target), tostring(ct.reason), tostring(ct.permanent), tostring(ct.hold_sec)) or "none"
+
+    local spots_found = {}
+    if level and type(level.map_has_object_spot) == "function" then
+        local candidates = {
+            sq.spot_section,
+            "alife_presentation_squad_stalker", "alife_presentation_squad_dolg", "alife_presentation_squad_freedom",
+            "alife_presentation_squad_killer", "alife_presentation_squad_ecolog", "alife_presentation_squad_army",
+            "alife_presentation_squad_bandit", "alife_presentation_squad_csky", "alife_presentation_squad_monolith",
+            "alife_presentation_squad_greh", "alife_presentation_squad_renegade", "alife_presentation_squad_isg",
+            "alife_presentation_squad_monster",
+            "alife_presentation_stalker", "alife_presentation_dolg", "alife_presentation_freedom",
+            "alife_presentation_killer", "alife_presentation_ecolog", "alife_presentation_army",
+            "alife_presentation_bandit", "alife_presentation_csky", "alife_presentation_monolith",
+            "alife_presentation_greh", "alife_presentation_renegade", "alife_presentation_isg",
+            "alife_presentation_monster",
+            "warfare_stalker_spot", "warfare_dolg_spot", "warfare_freedom_spot", "warfare_killer_spot",
+            "warfare_ecolog_spot", "warfare_army_spot", "warfare_bandit_spot", "warfare_csky_spot",
+            "warfare_monolith_spot", "warfare_greh_spot", "warfare_renegade_spot", "warfare_isg_spot",
+            "sim_squad_scripted_spot",
+            "vektor_spot_stalker", "vektor_spot_dolg", "vektor_spot_freedom",
+            "vektor_spot_killer", "vektor_spot_ecolog", "vektor_spot_army",
+            "vektor_spot_bandit", "vektor_spot_csky", "vektor_spot_monolith",
+            "vektor_spot_greh", "vektor_spot_renegade", "vektor_spot_isg",
+            "vektor_spot_zombied", "vektor_spot_monster", "vektor_spot_default",
+        }
+        local seen_sp = {}
+        for _, sp in ipairs(candidates) do
+            if type(sp) == "string" and sp ~= "" and not seen_sp[sp] then
+                seen_sp[sp] = true
+                local ok_sp, cnt_sp = pcall(level.map_has_object_spot, id, sp)
+                if ok_sp and tonumber(cnt_sp) and tonumber(cnt_sp) > 0 then
+                    spots_found[#spots_found + 1] = string.format("%s(x%s)", sp, tostring(cnt_sp))
+                end
+            end
+        end
+    end
+    local spots_s = (#spots_found > 0) and table.concat(spots_found, ", ") or "NONE"
+
+    local members_s = {}
+    if type(sq.squad_members) == "function" then
+        for k in sq:squad_members() do
+            local se_m = k.object or (k.id and alife_object(k.id))
+            local m_sec = se_m and type(se_m.section_name) == "function" and se_m:section_name() or "?"
+            local m_rk = se_m and type(se_m.rank) == "function" and tostring(se_m:rank()) or "?"
+            members_s[#members_s + 1] = string.format("%s:%s(rk=%s)", tostring(k.id), tostring(m_sec), m_rk)
+        end
+    end
+
+    vektor_alife_core.clog("=== INSPECT SQUAD [%s] ===", tostring(id))
+    vektor_alife_core.clog("  Section: %s | Faction(player_id): %s | NPCs: %s | Online: %s", tostring(sec), comm, tostring(cnt), tostring(sq.online == true))
+    vektor_alife_core.clog("  Level: %s | Pos: %s | SmartID: %s", lvl, pos_s, sm_label(sq.smart_id))
+    vektor_alife_core.clog("  Targets: scripted=%s | assigned=%s | current=%s | action=%s",
+        tostring(sq.scripted_target), sm_label(sq.assigned_target_id), sm_label(sq.current_target_id), tostring(sq.current_action))
+    vektor_alife_core.clog("  VektorALife: [%s] | managed=%s", ct_s, tostring(sq.vektor_alife_managed))
+    vektor_alife_core.clog("  MapSpot: spot_section=%s | active_spots=[%s] | dbg_map_hud=%s",
+        tostring(sq.spot_section), spots_s, tostring(sim_squad_scripted and sim_squad_scripted.dbg_map_hud))
+    vektor_alife_core.clog("  Members (%s): %s", tostring(#members_s), table.concat(members_s, "; "))
+end
+
+function status()
+    vektor_alife_core.ensure_state_tables()
+    pcall(vektor_alife_raids.cleanup_legacy_removed_raid_squads)
+    pcall(vektor_alife_events.check_gold_rush_squad_deaths)
+    pcall(vektor_alife_raids.check_merc_bounty_deaths)
+    pcall(vektor_alife_raids.check_army_dc_and_marsh_deaths)
+    local s = vektor_alife_core.state.active_raids
+    s.duty_raids = vektor_alife_core.clean_duty_raid_list(s.duty_raids)
+
+    local exo_info = describe_squad_en(vektor_alife_core.state.exo_squad_id)
+    if vektor_alife_core.state.exo_relief_squad_id then
+        exo_info = exo_info .. " || Relief: " .. describe_squad_en(vektor_alife_core.state.exo_relief_squad_id)
+            .. string.format(" [Stg %s]", tostring(vektor_alife_core.state.exo_relief_stage or 1))
+    end
+    local dc_info      = list_squads_details(s.army_dc)
+    local mar_info     = list_squads_details(s.army_marsh)
+    local agr_u_info   = list_squads_details(s.army_agr_u_gar)
+    local duty_info    = list_squads_details(s.duty_raids)
+    if not (s.duty_raids and #s.duty_raids > 0) then
+        local d_rem = vektor_alife_core.get_timer_remaining_sec("duty_raids", vektor_alife_core.CONFIG.duty_raids_cd_sec or (10 * 86400))
+        if d_rem > 0 then
+            duty_info = duty_info .. string.format(" [CD:%.1fh / %.1fd]", d_rem / 3600.0, d_rem / 86400.0)
+        else
+            duty_info = duty_info .. " [CD:ready]"
+        end
+    end
+    local bounty_info  = describe_squad_en(s.merc_bounty[1])
+    if not (s.merc_bounty and s.merc_bounty[1]) then
+        local b_rem = vektor_alife_core.get_timer_remaining_sec("merc_bounty", vektor_alife_core.CONFIG.merc_bounty_cd_sec or (2 * 86400))
+        if b_rem > 0 then
+            bounty_info = bounty_info .. string.format(" [CD:%.1fh]", b_rem / 3600.0)
+        elseif not vektor_alife_core.is_actor_professional_or_higher() then
+            bounty_info = bounty_info .. " [Rank<Profi]"
+        else
+            bounty_info = bounty_info .. " [CD:ready]"
+        end
+    end
+    local legend_bounty_info = describe_squad_en(s.merc_legend_bounty and s.merc_legend_bounty[1])
+    if vektor_alife_core.state.merc_legend_target_name and s.merc_legend_bounty and s.merc_legend_bounty[1] then
+        legend_bounty_info = legend_bounty_info .. string.format(" [TargetLegend:%s]", tostring(vektor_alife_core.state.merc_legend_target_name))
+    elseif not (s.merc_legend_bounty and s.merc_legend_bounty[1]) then
+        local l_rem = vektor_alife_core.get_timer_remaining_sec("merc_legend_bounty", vektor_alife_core.CONFIG.merc_legend_cd_sec or (2 * 86400))
+        if l_rem > 0 then
+            legend_bounty_info = legend_bounty_info .. string.format(" [CD:%.1fh]", l_rem / 3600.0)
+        else
+            legend_bounty_info = legend_bounty_info .. " [CD:ready]"
+        end
+    end
+
+    local exile_ids = {}
+    for sq_id, _ in pairs(vektor_alife_core.state.merc_exiled_squads or {}) do
+        local m_sq = alife_object(sq_id)
+        if m_sq and m_sq.npc_count and m_sq:npc_count() > 0 and vektor_alife_core.state.custom_targets[sq_id] then
+            exile_ids[#exile_ids + 1] = sq_id
+        end
+    end
+    table.sort(exile_ids)
+    local exile_cnt = #exile_ids
+    local exile_info = (exile_cnt > 0) and list_squads_details(exile_ids) or "0 active squads"
+
+    local exo_mig_ids = {}
+    for sq_id, _ in pairs(vektor_alife_core.state.exo_migrated_squads or {}) do
+        local m_sq = alife_object(sq_id)
+        if m_sq and m_sq.npc_count and m_sq:npc_count() > 0 and vektor_alife_core.state.custom_targets[sq_id] then
+            exo_mig_ids[#exo_mig_ids + 1] = sq_id
+        end
+    end
+    table.sort(exo_mig_ids)
+    local exo_mig_cnt = #exo_mig_ids
+    local exo_mig_info = (exo_mig_cnt > 0) and list_squads_details(exo_mig_ids) or "0 active squads"
+
+    local lim_info      = list_squads_details(s.merc_lim)
+    local labs_info     = list_squads_details(s.merc_labs)
+    local duty_labs_inf = list_squads_details(s.duty_labs)
+    local isg_labs_inf  = list_squads_details(s.isg_labs)
+    local base_spy_inf  = list_squads_details(s.base_spy)
+    local dis_cnt = 0
+    for _, drec in pairs(vektor_alife_core.state.disguised_squads or {}) do
+        if type(drec) == "table" and drec.active then dis_cnt = dis_cnt + 1 end
+    end
+    local ban_amb_info  = list_squads_details(s.bandit_ambush)
+    local ban_nit_info  = (vektor_alife_raids and type(vektor_alife_raids.describe_bandit_night_status) == "function") and vektor_alife_raids.describe_bandit_night_status() or list_squads_details(s.bandit_night)
+    local free_bar_inf  = list_squads_details(s.freedom_barrier)
+    local free_int_inf  = list_squads_details(s.freedom_interc)
+    local fda = vektor_alife_core.state.freedom_duty_ambush
+    local free_dolg_inf = "CD/none"
+    if type(fda) == "table" and fda.sq_id then
+        free_dolg_inf = string.format("%s [%s->%s]",
+            describe_squad_en(fda.sq_id), tostring(fda.stage or "patrol"),
+            tostring(fda.target_sq_id and ("duty:" .. tostring(fda.target_sq_id)) or (fda.cur_smart or "l02_garbage")))
+    end
+    local aw_amb_inf = vektor_alife_core.state.freedom_aw_ambush_sq_id and describe_squad_en(vektor_alife_core.state.freedom_aw_ambush_sq_id) or "standby" 
+    local mono_info     = (vektor_alife_raids and type(vektor_alife_raids.describe_monolith_crusade_status) == "function") and vektor_alife_raids.describe_monolith_crusade_status() or list_squads_details(s.monolith_crus)
+    local mono_x19_inf  = list_squads_details(s.monolith_x19)
+    local mono_cnpp_inf = list_squads_details(s.monolith_cnpp_hunter)
+    if (not s.monolith_cnpp_hunter or #s.monolith_cnpp_hunter == 0)
+        and type(vektor_alife_core.state.monolith_cnpp_hunter_meta) == "table"
+        and vektor_alife_core.state.monolith_cnpp_hunter_meta.released_after_gr == true
+    then
+        mono_cnpp_inf = mono_cnpp_inf .. " [Released:GoldRushDone]"
+    end
+    local mono_lim_inf  = list_squads_details(s.monolith_lim)
+    local mono_rad_inf  = list_squads_details(s.monolith_radar_gar)
+
+    local sin_nit_info = list_squads_details(s.sin_night)
+    local csky_info    = list_squads_details(s.csky_x8)
+
+    local gr_stalker_info  = describe_squad_en(s.gr_stalker and s.gr_stalker[1])
+    local gr_army_info     = describe_squad_en(s.gr_army and s.gr_army[1])
+    local gr_dolg_info     = describe_squad_en(s.gr_dolg and s.gr_dolg[1])
+    local gr_freedom_info  = describe_squad_en(s.gr_freedom and s.gr_freedom[1])
+    local gr_bandit_info   = describe_squad_en(s.gr_bandit and s.gr_bandit[1])
+    local gr_renegade_info = describe_squad_en(s.gr_renegade and s.gr_renegade[1])
+    local gr_ecolog_info   = describe_squad_en(s.gr_ecolog and s.gr_ecolog[1])
+    local gr_csky_info     = describe_squad_en(s.gr_csky_ocons and s.gr_csky_ocons[1])
+    local mono_gr_info     = list_squads_details(s.monolith_gr_hunters)
+    if (not s.monolith_gr_hunters or #s.monolith_gr_hunters == 0)
+        and vektor_alife_core.state.monolith_gr_hunters_initial_done == true
+        and vektor_alife_core.is_gold_rush_all_eliminated()
+    then
+        mono_gr_info = mono_gr_info .. " [Released:GoldRushDone]"
+    end
+    local mono_sar_info    = list_squads_details(s.monolith_sar_def)
+
+    local s_scale_str = tostring(tonumber(vektor_alife_core.CONFIG.stalker_activity_scale_pct) or 100) .. "%"
+    local m_scale_str = (vektor_alife_core.CONFIG.mutants_management_enabled == false)
+        and "OFF"
+        or (tostring(tonumber(vektor_alife_core.CONFIG.mutant_activity_scale_pct) or 100) .. "%")
+    vektor_alife_core.clog("=== V.E.K.T.O.R. A-LIFE DETAILED STATUS (v1.0 %s | Scale=S:%s/M:%s | Hooks=%s | ImmortalGuard=%s) ===",
+        tostring(vektor_alife_core.BUILD_VERSION or "v277"), s_scale_str, m_scale_str,
+        tostring(vektor_alife_engine.hooks.alife_hooks_installed), tostring(vektor_alife_engine.hooks.combat_ignore_hook_installed))
+    vektor_alife_core.clog("1. Military SKAT Pro Raid (15d Shift / 5d CD after storm death, 10 NPCs): %s [Stage %s]", exo_info, tostring(vektor_alife_core.state.exo_stage))
+    vektor_alife_core.clog("2. Military (1 sq each, 5d CD after death) Dead City: %s | Marshes: %s | AgrUnderground (5 Exp, perm): %s", dc_info, mar_info, agr_u_info)
+    local d_cd_d = math.floor((tonumber(vektor_alife_core.CONFIG.duty_raids_cd_sec) or (10 * 86400)) / 86400)
+    local d_cy_d = math.floor((tonumber(vektor_alife_core.CONFIG.duty_raids_max_cycle_sec) or (20 * 86400)) / 86400)
+    vektor_alife_core.clog("3. Duty Raids (%sd CD after death / %sd max cycle, Bar -> AW Base): %s [AWBaseOccupied=%s]", tostring(d_cd_d), tostring(d_cy_d), duty_info, tostring(vektor_alife_core.state.freedom_base_occupied_by_duty == true))
+    local mls = vektor_alife_core.state.merc_lim_stealth
+    local mls_str = (type(mls) == "table" and mls.sq_id) and string.format("sq:%s->%s", tostring(mls.sq_id), tostring(mls.last_sm or "?")) or "none"
+    vektor_alife_core.clog("4. Mercs Bounty (Actor 2d after death): %s | (Legend Hunt 2d): %s | Limansk: %s (Stealth: %s) | Labs: %s", bounty_info, legend_bounty_info, lim_info, mls_str, labs_info)
+    vektor_alife_core.clog("   [Duty Labs Expeditions]: %s | [ISG Daily Labs]: %s", duty_labs_inf, isg_labs_inf)
+    vektor_alife_core.clog("   [Undercover/Disguise] (Active=%s) | Base Spy: %s", tostring(dis_cnt), base_spy_inf)
+    vektor_alife_core.clog("   [Exo North Migration] (%s): %s", tostring(exo_mig_cnt), exo_mig_info)
+    vektor_alife_core.clog("   [Merc Legend Exile] (%s): %s", tostring(exile_cnt), exile_info)
+    vektor_alife_core.clog("5. Bandits Chokepoints: %s | Night: %s", ban_amb_info, ban_nit_info)
+    local fda_cd_h = math.floor((tonumber(vektor_alife_core.CONFIG.freedom_duty_ambush_cd_sec) or (12 * 3600)) / 3600)
+    vektor_alife_core.clog("6. Freedom (Radar/Barrier): %s | (Intercept): %s | (AW Farmstead Ambush): %s", free_bar_inf, free_int_inf, aw_amb_inf)
+    vektor_alife_core.clog("   [Freedom Duty Ambush on Garbage] (%sh CD, Kills=%s): %s", tostring(fda_cd_h), tostring(tonumber(vektor_alife_core.state.freedom_duty_ambush_kills_total) or 0), free_dolg_inf)
+    local mc_cd_d = math.max(1, math.floor((tonumber(vektor_alife_core.CONFIG.monolith_crusade_cd_sec) or (10 * 86400)) / 86400))
+    local mc_sz = tonumber(vektor_alife_core.CONFIG.monolith_crusade_sq_size) or 10
+    vektor_alife_core.clog("7. Monolith Crusade (2x%s NPCs, 12h gap, %sd CD): %s | X-19 Counter (48h CD, 5 NPCs): %s | CNPP Master Hunter (5d CD, 5 Masters): %s | Limansk (2x5 Vet/Exp, 3d CD): %s | RadarGar (2x5 Profi): %s",
+        tostring(mc_sz), tostring(mc_cd_d), mono_info, mono_x19_inf, mono_cnpp_inf, mono_lim_inf, mono_rad_inf)
+    vektor_alife_core.clog("8. Sin Night Patrol: %s [MutantTruce=%s]", sin_nit_info, tostring(vektor_alife_core.CONFIG.sin_mutants_neutral == true))
+    vektor_alife_core.clog("10. Clear Sky X-8 Permanent Garrison (No shift, 5d CD en-route wipe only | Gar=%s, Entered=%s): %s",
+        tostring(vektor_alife_core.state.csky_x8_garrison_id or "none"),
+        tostring(vektor_alife_core.state.csky_x8_entered_lab_done == true),
+        csky_info)
+    vektor_alife_core.clog("11. Pripyat Gold Rush (One-time event, 5 NPCs: 3 SEVA + 2 Exo | RadarOff=%s, InitDone=%s):",
+        tostring(vektor_alife_core.is_brain_scorcher_deactivated()), tostring(vektor_alife_core.state.north_gold_rush_initial_done))
+    vektor_alife_core.clog("    - Stalker: %s | Army: %s | Duty: %s | Freedom: %s", gr_stalker_info, gr_army_info, gr_dolg_info, gr_freedom_info)
+    vektor_alife_core.clog("    - Bandit: %s | Renegade: %s | Ecolog: %s", gr_bandit_info, gr_renegade_info, gr_ecolog_info)
+    vektor_alife_core.clog("    - Clear Sky (Op. Legacy -> Sarcophagus, 12 Masters | WishGranter=%s): %s | Sarcophagus Defense (10 Masters): %s", tostring(vektor_alife_core.state.csky_wish_granter_reached == true), gr_csky_info, mono_sar_info)
+    vektor_alife_core.clog("    - Monolith Pripyat Hunters (4x5 Master/Legend): %s", mono_gr_info)
+    local prip_exp_inf = (vektor_alife_events and type(vektor_alife_events.describe_pripyat_expeditions_status) == "function")
+        and vektor_alife_events.describe_pripyat_expeditions_status() or "0"
+    vektor_alife_core.clog("    - Pripyat Stalker Expeditions (Ongoing, Central + Outskirts): %s", prip_exp_inf)
+    local bs_cent_inf = vektor_alife_events.PRIPYAT_BS.describe_level_status("l11_pripyat")
+    local bs_out_inf  = vektor_alife_events.PRIPYAT_BS.describe_level_status("pripyat")
+    vektor_alife_core.clog("13. Pripyat Bloodsucker Ambush Lairs (3.5d CD): Central %s || Outskirts %s", bs_cent_inf, bs_out_inf)
+
+    local art_inf, racket_inf, mut_inf, night_inf, trade_inf, recon_inf, art_tot, racket_tot, mut_tot, night_tot, tr_tot, recon_tot, day_inf, day_tot = "none", "none", "none", "none", "none", "none", 0, 0, 0, 0, 0, 0, "none", 0
+    if vektor_alife_routines and type(vektor_alife_routines.describe_routines_status) == "function" then
+        art_inf, racket_inf, mut_inf, night_inf, trade_inf, recon_inf, art_tot, racket_tot, mut_tot, night_tot, tr_tot, recon_tot, day_inf, day_tot = vektor_alife_routines.describe_routines_status()
+    end
+    vektor_alife_core.clog("14. NPC Routines: ArtHunt: %s || MutantHunt: %s || BanditRacket: %s", art_inf, mut_inf, racket_inf)
+    local contract_inf, c_act, c_done = "none", 0, 0
+    if vektor_alife_traders and type(vektor_alife_traders.describe_traders_status) == "function" then
+        contract_inf, c_act, c_done = vektor_alife_traders.describe_traders_status()
+    end
+    vektor_alife_core.clog("    [Recon]: %s || [DayRest]: %s || [NightRest]: %s || [NPCTrade]: %s", recon_inf, day_inf or "none", night_inf, trade_inf)
+    local rad_inf, rad_col, rad_cur = "none", 0, 0
+    if vektor_alife_tactics and type(vektor_alife_tactics.describe_rad_sickness_status) == "function" then
+        rad_inf, rad_col, rad_cur = vektor_alife_tactics.describe_rad_sickness_status()
+    end
+    local life_inf = "none"
+    if vektor_alife_life and type(vektor_alife_life.describe_life_status) == "function" then
+        life_inf = vektor_alife_life.describe_life_status()
+    end
+    vektor_alife_core.clog("    [Contracts]: %s", contract_inf)
+    vektor_alife_core.clog("    [RadSickness]: %s", rad_inf)
+    local dyn_inf = "none"
+    if vektor_alife_dynamics and type(vektor_alife_dynamics.describe_dynamics_status) == "function" then
+        dyn_inf = vektor_alife_dynamics.describe_dynamics_status()
+    end
+    vektor_alife_core.clog("    [FieldLife]: %s", life_inf)
+    vektor_alife_core.clog("    [ZoneDynamics]: %s", dyn_inf)
+
+    local pda_lines = {
+        vektor_alife_core.tr("st_vektor_stat_01", exo_info),
+        vektor_alife_core.tr("st_vektor_stat_02", dc_info, mar_info),
+        vektor_alife_core.tr("st_vektor_stat_03", duty_info),
+        vektor_alife_core.tr("st_vektor_stat_04", exile_cnt, bounty_info, legend_bounty_info, lim_info, labs_info),
+        vektor_alife_core.tr("st_vektor_stat_04b", duty_labs_inf),
+        vektor_alife_core.tr("st_vektor_stat_05", ban_amb_info, ban_nit_info),
+        vektor_alife_core.tr("st_vektor_stat_07", free_bar_inf, free_int_inf, free_dolg_inf),
+        vektor_alife_core.tr("st_vektor_stat_08", mono_info),
+        vektor_alife_core.tr("st_vektor_stat_09", sin_nit_info),
+        vektor_alife_core.tr("st_vektor_stat_10", csky_info),
+        vektor_alife_core.tr("st_vektor_stat_11", gr_stalker_info, gr_army_info, gr_dolg_info, gr_freedom_info),
+        vektor_alife_core.tr("st_vektor_stat_12", gr_bandit_info, gr_renegade_info, gr_ecolog_info),
+        vektor_alife_core.tr("st_vektor_stat_14", bs_cent_inf, bs_out_inf),
+        vektor_alife_core.tr("st_vektor_stat_15", tostring(art_tot), tostring(mut_tot), tostring(recon_tot), tostring(racket_tot), tostring(day_tot or 0), tostring(night_tot), tostring(tr_tot), tostring(c_act), tostring(c_done)),
+    }
+    if db.actor then
+        db.actor:give_game_news(vektor_alife_core.tr("st_vektor_status_title"), table.concat(pda_lines, "\n"), vektor_alife_core.FACTION_ICONS.stalker, 0, 15000)
+    end
+end
+
+function cleanup_aw()
+    vektor_alife_core.ensure_state_tables()
+    local total_removed = 0
+    local r = 0
+    local ar = vektor_alife_core.state.active_raids
+    local cfg = vektor_alife_core.CONFIG
+
+    ar.freedom_barrier, r = vektor_alife_core.trim_squad_list_to_max(ar.freedom_barrier, cfg.freedom_barrier_max_sq)
+    total_removed = total_removed + r
+
+    ar.freedom_interc, r = vektor_alife_core.trim_squad_list_to_max(ar.freedom_interc, cfg.freedom_intercept_max_sq)
+    total_removed = total_removed + r
+
+    ar.monolith_crus, r = vektor_alife_core.trim_squad_list_to_max(ar.monolith_crus, cfg.monolith_crusade_max_sq)
+    total_removed = total_removed + r
+
+    ar.sin_night, r = vektor_alife_core.trim_squad_list_to_max(ar.sin_night, cfg.sin_night_max_sq)
+    total_removed = total_removed + r
+
+    ar.duty_raids = vektor_alife_core.clean_duty_raid_list(ar.duty_raids)
+    ar.duty_raids, r = vektor_alife_core.trim_squad_list_to_max(ar.duty_raids, cfg.duty_raids_max_sq)
+    total_removed = total_removed + r
+
+    ar.army_dc, r = vektor_alife_core.trim_squad_list_to_max(ar.army_dc, cfg.army_deadcity_max_sq)
+    total_removed = total_removed + r
+
+    ar.army_marsh, r = vektor_alife_core.trim_squad_list_to_max(ar.army_marsh, cfg.army_marsh_max_sq)
+    total_removed = total_removed + r
+
+    for _, sq_id in ipairs(ar.sin_night) do
+        local sq = alife_object(sq_id)
+        if sq and tostring(sq.scripted_target) == "mil_smart_terrain_2_10" then
+            vektor_alife_core.assign_custom_target(sq, "red_smart_terrain_4_2", cfg.raid_hold_game_hours * 3600, "sin_redirect")
+        end
+    end
+
+    vektor_alife_core.clog("Optimization cleanup complete! Removed %s excess squads.", tostring(total_removed))
+    if total_removed > 0 then
+        vektor_alife_core.send_pda_tip(vektor_alife_core.tr("st_vektor_ch_cleanup"), vektor_alife_core.tr("st_vektor_msg_cleanup", tostring(total_removed)), "stalker", true)
+    end
+end
+
+function fix_bases(silent_mode)
+    if not SIMBOARD or not SIMBOARD.squads or not SIMBOARD.smarts_by_names then return end
+    vektor_alife_core.ensure_state_tables()
+
+    local returned_count = 0
+    local respawned_count = 0
+    local aw_freedom_guide_alive = false
+    local bar_medic_alive = false
+
+    local aw_sm = SIMBOARD.smarts_by_names["mil_smart_terrain_7_7"]
+    local bar_vis_sm = SIMBOARD.smarts_by_names["bar_visitors"]
+    local bar_dolg_sm = SIMBOARD.smarts_by_names["bar_dolg_general"]
+
+    for id, _ in pairs(SIMBOARD.squads) do
+        local sq = alife_object(id)
+        if sq and sq.npc_count and sq:npc_count() > 0 then
+            local sq_sec = (type(sq.section_name) == "function" and sq:section_name()) or ""
+            local sq_sec_low = sq_sec:lower()
+            local sq_comm = vektor_alife_core.normalize_faction(sq.player_id)
+            local sq_lvl = vektor_alife_core.get_obj_level_name(sq)
+
+            for _, g_sec in ipairs(AW_FREEDOM_GUIDE_SQUAD_SECTIONS) do
+                if sq_sec_low == g_sec:lower() and (not aw_sm or sq.smart_id == aw_sm.id or sq_lvl == "l07_military" or sq_sec_low:find("mil_", 1, true)) then
+                    aw_freedom_guide_alive = true
+                    break
+                end
+            end
+            if not aw_freedom_guide_alive and sq_comm == "freedom"
+                and (sq_lvl == "l07_military" or (aw_sm and sq.smart_id == aw_sm.id) or sq_sec_low:find("mil_", 1, true))
+                and squad_has_role_member(sq, is_guide_role_string)
+            then
+                aw_freedom_guide_alive = true
+            end
+
+            for _, cand in ipairs(BAR_MEDIC_SQUAD_CANDIDATES) do
+                if sq_sec_low == cand.sec:lower() and (sq_lvl == "l05_bar" or (bar_vis_sm and sq.smart_id == bar_vis_sm.id) or (bar_dolg_sm and sq.smart_id == bar_dolg_sm.id) or sq_sec_low:find("bar_", 1, true) or sq_sec_low:find("dolg_medic", 1, true)) then
+                    bar_medic_alive = true
+                    break
+                end
+            end
+            if not bar_medic_alive and (sq_comm == "stalker" or sq_comm == "dolg")
+                and (sq_lvl == "l05_bar" or (bar_vis_sm and sq.smart_id == bar_vis_sm.id) or (bar_dolg_sm and sq.smart_id == bar_dolg_sm.id) or sq_sec_low:find("bar_", 1, true))
+                and squad_has_role_member(sq, is_medic_role_string)
+            then
+                bar_medic_alive = true
+            end
+
+            if not vektor_alife_core.is_monster_faction(sq.player_id)
+                and not vektor_alife_core.is_custom_raid_squad(sq.id)
+                and not (vektor_alife_core.state.exo_migrated_squads and vektor_alife_core.state.exo_migrated_squads[sq.id])
+                and (vektor_alife_core.is_service_or_protected_squad(sq) or vektor_alife_core.has_protected_squad_member(sq))
+            then
+                local home_sm = resolve_protected_squad_home_smart(sq)
+                local home_name = home_sm and type(home_sm.name) == "function" and home_sm:name() or nil
+                local had_custom_target = false
+
+                if vektor_alife_core.state.custom_targets[sq.id] ~= nil or vektor_alife_core.state.hold_timers[sq.id] ~= nil or sq.vektor_alife_managed ~= nil then
+                    vektor_alife_core.state.custom_targets[sq.id] = nil
+                    vektor_alife_core.state.hold_timers[sq.id] = nil
+                    vektor_alife_core.runtime.squad_combat_state[sq.id] = nil
+                    sq.vektor_alife_managed = nil
+                    sq.vektor_direct_tgt = nil
+                    sq.vektor_direct_sig = nil
+                    sq.rush_to_target = nil
+                    had_custom_target = true
+                end
+
+                if home_sm and home_sm.id then
+                    local already_on_home_smart = (tonumber(sq.smart_id) == tonumber(home_sm.id))
+                    local has_foreign_script_target = (sq.scripted_target ~= nil)
+                        and (tostring(sq.scripted_target) ~= tostring(home_name))
+                        and (tonumber(sq.scripted_target) ~= tonumber(home_sm.id))
+                        and (tostring(sq.scripted_target) ~= tostring(sq.id))
+
+                    if not already_on_home_smart or had_custom_target or has_foreign_script_target then
+                        sq.rush_to_target = nil
+                        sq.scripted_target = nil
+
+                        if not already_on_home_smart then
+                            if SIMBOARD and type(SIMBOARD.assign_squad_to_smart) == "function" then
+                                pcall(SIMBOARD.assign_squad_to_smart, SIMBOARD, sq, home_sm.id)
+                            end
+                            sq.smart_id = home_sm.id
+                        end
+                        sq.assigned_target_id = home_sm.id
+                        sq.current_target_id = home_sm.id
+                        local physically_near_home = already_on_home_smart or vektor_alife_core.has_squad_reached_smart_name(sq, home_name)
+                        sq.current_action = physically_near_home and 1 or 0
+                        if not physically_near_home and not sq.action_condlist and home_name then
+                            sq.scripted_target = home_name
+                        end
+                        pcall(function() sq:update() end)
+                        returned_count = returned_count + 1
+                        vektor_alife_core.clog("fix_bases(): Returned displaced protected/service squad [%s:%s] to native base smart [%s]",
+                            tostring(sq_sec), tostring(sq.id), tostring(home_name or home_sm.id))
+                    end
+                elseif had_custom_target then
+                    sq.scripted_target = nil
+                    returned_count = returned_count + 1
+                    vektor_alife_core.clog("fix_bases(): Cleared custom target from protected squad [%s:%s]", tostring(sq_sec), tostring(sq.id))
+                end
+            end
+        end
+    end
+
+    if not aw_freedom_guide_alive and aw_sm and not aw_sm.disabled and ini_sys and type(ini_sys.section_exist) == "function" then
+        for _, sec in ipairs(AW_FREEDOM_GUIDE_SQUAD_SECTIONS) do
+            if ini_sys:section_exist(sec) then
+                local ok_sp, new_sq = pcall(function() return SIMBOARD:create_squad(aw_sm, sec) end)
+                if ok_sp and new_sq and new_sq.npc_count and new_sq:npc_count() > 0 then
+                    new_sq.scripted_target = nil
+                    new_sq.assigned_target_id = aw_sm.id
+                    new_sq.current_target_id = aw_sm.id
+                    pcall(function() new_sq:update() end)
+                    respawned_count = respawned_count + 1
+                    vektor_alife_core.clog("fix_bases(): Respawned missing Freedom Guide squad [%s:%s] at [mil_smart_terrain_7_7]", tostring(sec), tostring(new_sq.id))
+                    break
+                end
+            end
+        end
+    end
+
+    if not bar_medic_alive and ini_sys and type(ini_sys.section_exist) == "function" then
+        for _, cand in ipairs(BAR_MEDIC_SQUAD_CANDIDATES) do
+            local sec = cand.sec
+            if ini_sys:section_exist(sec) then
+                local target_sm_name = cand.smart
+                if type(ini_sys.r_string_ex) == "function" then
+                    local ok_ts, raw_ts = pcall(ini_sys.r_string_ex, ini_sys, sec, "target_smart")
+                    if ok_ts and type(raw_ts) == "string" and SIMBOARD.smarts_by_names[raw_ts] then
+                        target_sm_name = raw_ts
+                    end
+                end
+                local target_sm = SIMBOARD.smarts_by_names[target_sm_name] or bar_vis_sm or bar_dolg_sm
+                if target_sm and not target_sm.disabled then
+                    local ok_sp, new_sq = pcall(function() return SIMBOARD:create_squad(target_sm, sec) end)
+                    if ok_sp and new_sq and new_sq.npc_count and new_sq:npc_count() > 0 then
+                        new_sq.scripted_target = nil
+                        new_sq.assigned_target_id = target_sm.id
+                        new_sq.current_target_id = target_sm.id
+                        pcall(function() new_sq:update() end)
+                        respawned_count = respawned_count + 1
+                        vektor_alife_core.clog("fix_bases(): Respawned missing Bar Medic squad [%s:%s] at [%s]", tostring(sec), tostring(new_sq.id), tostring(target_sm_name))
+                        break
+                    end
+                end
+            end
+        end
+    end
+
+    vektor_alife_core.clog("fix_bases() complete: returned=%s protected squads, respawned=%s missing base service squads.", tostring(returned_count), tostring(respawned_count))
+    if not silent_mode or returned_count > 0 or respawned_count > 0 then
+        vektor_alife_core.send_pda_tip(
+            vektor_alife_core.tr("st_vektor_ch_fix_bases"),
+            vektor_alife_core.tr("st_vektor_msg_fix_bases", tostring(returned_count), tostring(respawned_count)),
+            "stalker",
+            true
+        )
+    end
+end
+
+function force_raids()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_engine.install_alife_hooks()
+    cleanup_aw()
+    local saved_post_shift = vektor_alife_core.state.timers and vektor_alife_core.state.timers["guard_post_shift"] or nil
+    local saved_squad_relief = vektor_alife_core.state.timers and vektor_alife_core.state.timers["guard_squad_relief"] or nil
+    vektor_alife_core.state.timers = {
+        ["guard_post_shift"]   = saved_post_shift,
+        ["guard_squad_relief"] = saved_squad_relief,
+    }
+    vektor_alife_core.runtime.last_ops_check       = 0
+    vektor_alife_core.runtime.ops_pipeline_idx     = 1
+    vektor_alife_core.runtime.ops_pipeline_next_ms = 0
+    vektor_alife_core.clog("All raid timers reset! Spawning optimized waves...")
+    pcall(vektor_alife_raids.manage_military_exo_raid)
+    pcall(vektor_alife_raids.manage_military_deadcity_and_marsh)
+    pcall(vektor_alife_raids.manage_duty_raids)
+    pcall(vektor_alife_raids.manage_mercenary_bounty_hunt, true)
+    pcall(vektor_alife_raids.manage_mercenary_limansk_and_labs)
+    pcall(vektor_alife_raids.manage_duty_labs, true)
+    pcall(vektor_alife_raids.manage_isg_labs, true)
+    pcall(vektor_alife_tactics.manage_exo_north_migration, true)
+    pcall(vektor_alife_raids.manage_merc_legend_exile, true)
+    pcall(vektor_alife_raids.manage_bandit_operations, true)
+    pcall(vektor_alife_raids.manage_freedom_operations)
+    pcall(vektor_alife_raids.manage_freedom_duty_ambush, true)
+    pcall(vektor_alife_events.manage_pripyat_bloodsuckers, true)
+    pcall(vektor_alife_raids.manage_monolith_crusade)
+    pcall(vektor_alife_raids.manage_monolith_cnpp_hunter, true)
+    pcall(vektor_alife_raids.manage_monolith_limansk_raid, true)
+    pcall(vektor_alife_raids.manage_sin_operations, true)
+    pcall(vektor_alife_raids.manage_csky_x8_raid, true)
+    if vektor_alife_core.is_brain_scorcher_deactivated() then
+        pcall(vektor_alife_events.manage_north_gold_rush, true)
+    end
+    pcall(vektor_alife_raids.manage_lab_descents)
+    status()
+end
+
+function force_gold_rush()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_engine.install_alife_hooks()
+    vektor_alife_core.state.north_gold_rush_initial_done = false
+    vektor_alife_core.state.north_gold_rush_timer_started = true
+    vektor_alife_core.state.csky_ocons_initial_done = false
+    vektor_alife_core.state.csky_wish_granter_reached = false
+    if vektor_alife_core.state.csky_sarcophagus_monolith_id then
+        vektor_alife_core.safe_release_squad(vektor_alife_core.state.csky_sarcophagus_monolith_id)
+    end
+    vektor_alife_core.state.csky_sarcophagus_monolith_spawned = false
+    vektor_alife_core.state.csky_sarcophagus_monolith_id = nil
+    vektor_alife_core.state.active_raids.monolith_sar_def = {}
+    vektor_alife_core.state.monolith_gr_hunters_initial_done = false
+    vektor_alife_core.state.monolith_gr_hunters_meta = {}
+    if type(vektor_alife_core.state.monolith_cnpp_hunter_meta) == "table" then
+        vektor_alife_core.state.monolith_cnpp_hunter_meta.released_after_gr = false
+    end
+    for _, f_def in ipairs(vektor_alife_core.GOLD_RUSH_FACTIONS) do
+        local r_key = f_def.raid_key
+        for _, sq_id in ipairs(vektor_alife_core.state.active_raids[r_key] or {}) do
+            vektor_alife_core.safe_release_squad(sq_id)
+        end
+        vektor_alife_core.state.active_raids[r_key] = {}
+        vektor_alife_core.state.gold_rush_waiting_cd[r_key] = false
+        vektor_alife_core.state.timers[r_key] = nil
+    end
+    for _, sq_id in ipairs(vektor_alife_core.state.active_raids.gr_csky_ocons or {}) do
+        vektor_alife_core.safe_release_squad(sq_id)
+    end
+    vektor_alife_core.state.active_raids.gr_csky_ocons = {}
+    for _, sq_id in ipairs(vektor_alife_core.state.active_raids.monolith_gr_hunters or {}) do
+        vektor_alife_core.safe_release_squad(sq_id)
+    end
+    vektor_alife_core.state.active_raids.monolith_gr_hunters = {}
+    pcall(vektor_alife_events.manage_north_gold_rush, true)
+    status()
+end
+
+function restart_raids()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_engine.install_alife_hooks()
+    local st = vektor_alife_core.state
+
+    if st.exo_squad_id then
+        vektor_alife_core.safe_release_squad(st.exo_squad_id)
+        st.exo_squad_id = nil
+        st.exo_stage = 1
+    end
+    if st.exo_relief_squad_id then
+        vektor_alife_core.safe_release_squad(st.exo_relief_squad_id)
+        st.exo_relief_squad_id = nil
+        st.exo_relief_stage = 1
+    end
+    if st.csky_x8_garrison_id then
+        vektor_alife_core.safe_release_squad(st.csky_x8_garrison_id)
+        st.csky_x8_garrison_id = nil
+    end
+    if st.csky_x8_relief_id then
+        vektor_alife_core.safe_release_squad(st.csky_x8_relief_id)
+        st.csky_x8_relief_id = nil
+    end
+    st.csky_x8_relief_retry_pending = false
+    st.csky_x8_entered_lab_done = false
+    st.csky_x8_initial_spawn_done = false
+    for r_id in pairs(st.csky_x8_retiring_squads or {}) do
+        vektor_alife_core.safe_release_squad(r_id)
+    end
+    st.csky_x8_retiring_squads = {}
+    for p_id in pairs(st.post_lab_missions or {}) do
+        vektor_alife_core.safe_release_squad(p_id)
+    end
+    st.post_lab_missions = {}
+    if type(st.freedom_duty_ambush) == "table" and st.freedom_duty_ambush.sq_id then
+        local fda_sq = alife_object(st.freedom_duty_ambush.sq_id)
+        if fda_sq and fda_sq.npc_count and fda_sq:npc_count() > 0 then
+            vektor_alife_core.release_custom_target_to_alife(fda_sq, "restart_raids")
+        end
+    end
+    st.freedom_duty_ambush = nil
+    for bsq_id in pairs(st.bandit_night_raids or {}) do
+        local bsq = alife_object(bsq_id)
+        if bsq and bsq.npc_count and bsq:npc_count() > 0 then
+            vektor_alife_core.release_custom_target_to_alife(bsq, "restart_raids")
+        end
+    end
+    st.bandit_night_raids = {}
+    if type(st.merc_dc_stealth) == "table" and st.merc_dc_stealth.sq_id then
+        local mdc_sq = alife_object(st.merc_dc_stealth.sq_id)
+        if mdc_sq and mdc_sq.npc_count and mdc_sq:npc_count() > 0 then
+            vektor_alife_core.release_custom_target_to_alife(mdc_sq, "restart_raids")
+        end
+    end
+    st.merc_dc_stealth = nil
+    if type(st.merc_lim_stealth) == "table" and st.merc_lim_stealth.sq_id then
+        local mls_sq = alife_object(st.merc_lim_stealth.sq_id)
+        if mls_sq and mls_sq.npc_count and mls_sq:npc_count() > 0 then
+            vektor_alife_core.release_custom_target_to_alife(mls_sq, "restart_raids")
+        end
+    end
+    st.merc_lim_stealth = nil
+    st.monolith_radar_gar_slots = {}
+    st.disguised_squads = {}
+    st.disguised_npcs = {}
+    if vektor_alife_core.runtime then
+        vektor_alife_core.runtime.merc_dc_stealth_npcs = {}
+        vektor_alife_core.runtime.merc_dc_stealth_alerted = {}
+        vektor_alife_core.runtime.merc_lim_stealth_npcs = {}
+        vektor_alife_core.runtime.merc_lim_stealth_alerted = {}
+        vektor_alife_core.runtime.disguise_npc_proximity = {}
+        vektor_alife_core.runtime.disguise_talk_session = nil
+    end
+    for sq_id, _ in pairs(st.lab_raids or {}) do
+        vektor_alife_core.safe_release_squad(sq_id)
+    end
+    st.lab_raids = {}
+    st.surge_shelter_active = {}
+    st.lab_completed_squads = {}
+    for k, list in pairs(st.active_raids or {}) do
+        for _, sq_id in ipairs(list) do
+            vektor_alife_core.safe_release_squad(sq_id)
+        end
+        st.active_raids[k] = {}
+    end
+    st.gold_rush_waiting_cd = {}
+
+    if st.freedom_aw_ambush_sq_id then
+        vektor_alife_core.safe_release_squad(st.freedom_aw_ambush_sq_id)
+        st.freedom_aw_ambush_sq_id = nil
+    end
+    st.freedom_aw_ambush_wave_done = false
+    for _, lvl in ipairs(vektor_alife_core.PRIPYAT_BS_LEVEL_KEYS) do
+        local slots = st.pripyat_bloodsuckers and st.pripyat_bloodsuckers[lvl] or {}
+        for _, sl in pairs(slots) do
+            if type(sl) == "table" and sl.sq_id then vektor_alife_core.safe_release_squad(sl.sq_id) end
+        end
+    end
+    st.pripyat_bloodsuckers = { l11_pripyat = {}, pripyat = {} }
+    vektor_alife_core.runtime.pripyat_bs_runtime = { monsters = {}, squad_set = {}, has_active = false, has_pending_wake = false, indoor_cache = {}, last_online_check = 0 }
+    st.north_gold_rush_initial_done = false
+    st.north_gold_rush_timer_started = false
+    st.csky_ocons_initial_done = false
+    st.csky_wish_granter_reached = false
+    if st.csky_sarcophagus_monolith_id then vektor_alife_core.safe_release_squad(st.csky_sarcophagus_monolith_id) end
+    st.csky_sarcophagus_monolith_spawned = false
+    st.csky_sarcophagus_monolith_id = nil
+    if st.army_agr_u_garrison_id then vektor_alife_core.safe_release_squad(st.army_agr_u_garrison_id) end
+    st.army_agr_u_garrison_spawned = false
+    st.army_agr_u_garrison_id = nil
+    if type(st.jupiter_plant_garrison) == "table" and st.jupiter_plant_garrison.sq_id then
+        vektor_alife_core.safe_release_squad(st.jupiter_plant_garrison.sq_id)
+    end
+    st.jupiter_plant_garrison = { sq_id = nil, fac_idx = 1, dead_t = nil, seeded_inside = false }
+    if type(st.zaton_isg_garrison) == "table" and st.zaton_isg_garrison.sq_id then
+        vektor_alife_core.safe_release_squad(st.zaton_isg_garrison.sq_id)
+    end
+    st.zaton_isg_garrison = { sq_id = nil, dead_t = nil, seeded_inside = false }
+    if type(st.zaton_vnz_bs_lair) == "table" and st.zaton_vnz_bs_lair.sq_id then
+        vektor_alife_core.safe_release_squad(st.zaton_vnz_bs_lair.sq_id)
+    end
+    st.zaton_vnz_bs_lair = { spawned = false, sq_id = nil, seeded_inside = false }
+    st.monolith_gr_hunters_initial_done = false
+    st.monolith_gr_hunters_meta = {}
+    st.monolith_cnpp_hunter_meta = {}
+    st.monolith_lim_slots = {}
+    st.greed_robber_npcs = {}
+    st.greed_robber_squads = {}
+    st.monolith_crusade_meta = { col1_id = nil, col2_id = nil, col2_pending = false, squads = {}, launches_total = 0, last_wiped = nil }
+    st.freedom_monolith_alarm_sent = false
+    st.freedom_radar_monolith_alarm_sent = false
+    st.freedom_base_occupied_by_duty = false
+    st.timers = {}
+    vektor_alife_core.runtime.last_ops_check       = 0
+    vektor_alife_core.runtime.ops_pipeline_idx     = 1
+    vektor_alife_core.runtime.ops_pipeline_next_ms = 0
+
+    local orig_bounty_rank   = vektor_alife_core.CONFIG.merc_bounty_min_rank
+    local orig_bounty_chance = vektor_alife_core.CONFIG.merc_bounty_chance
+    vektor_alife_core.CONFIG.merc_bounty_min_rank = 0
+    vektor_alife_core.CONFIG.merc_bounty_chance   = 100
+
+    st.army_dc_waiting_cd = false
+    st.army_marsh_waiting_cd = false
+    pcall(vektor_alife_raids.manage_military_exo_raid)
+    pcall(vektor_alife_raids.manage_military_deadcity_and_marsh, true)
+    pcall(vektor_alife_raids.manage_duty_raids)
+    st.merc_bounty_waiting_cd = false
+    st.merc_legend_waiting_cd = false
+    st.merc_legend_target_id = nil
+    st.merc_legend_npc_id = nil
+    st.merc_legend_target_name = nil
+    pcall(vektor_alife_raids.manage_mercenary_bounty_hunt, true)
+    pcall(vektor_alife_tactics.manage_exo_north_migration, true)
+    pcall(vektor_alife_raids.manage_merc_legend_exile, true)
+    pcall(vektor_alife_raids.manage_mercenary_limansk_and_labs)
+    pcall(vektor_alife_raids.manage_duty_labs, true)
+    pcall(vektor_alife_raids.manage_isg_labs, true)
+    pcall(vektor_alife_raids.manage_bandit_operations, true)
+    pcall(vektor_alife_raids.manage_freedom_operations)
+    pcall(vektor_alife_raids.manage_freedom_duty_ambush, true)
+    pcall(vektor_alife_events.manage_pripyat_bloodsuckers, true)
+    pcall(vektor_alife_raids.manage_monolith_crusade)
+    pcall(vektor_alife_raids.manage_monolith_cnpp_hunter, true)
+    pcall(vektor_alife_raids.manage_monolith_limansk_raid, true)
+    pcall(vektor_alife_raids.manage_sin_operations, true)
+    pcall(vektor_alife_raids.manage_csky_x8_raid, true)
+    if vektor_alife_core.is_brain_scorcher_deactivated() then
+        pcall(vektor_alife_events.manage_north_gold_rush, true)
+    end
+
+    if vektor_alife_core.CONFIG.snitch_enabled and #st.active_raids.snitch_ambush == 0 then
+        local u_m = (math.random(100) <= 45)
+        local sn_safe_r = math.max(130, vektor_alife_core.get_alife_switch_distance() + 20)
+        local a_sq = vektor_alife_core.spawn_raid_squad(
+            vektor_alife_core.find_valid_smart(u_m and vektor_alife_core.SMARTS.merc_spawns or vektor_alife_core.SMARTS.bandit_spawns, sn_safe_r),
+            u_m and vektor_alife_core.SQUAD_SECTIONS.merc_assault or vektor_alife_core.SQUAD_SECTIONS.bandit_assault,
+            "actor", 4, u_m and "merc" or "bandit", 0
+        )
+        if a_sq then
+            vektor_alife_core.update_actor_hunter_tactics(a_sq, "snitch")
+            vektor_alife_core.make_squad_personal_enemy(a_sq)
+            table.insert(st.active_raids.snitch_ambush, a_sq.id)
+        end
+    end
+
+    vektor_alife_core.CONFIG.merc_bounty_min_rank = orig_bounty_rank
+    vektor_alife_core.CONFIG.merc_bounty_chance   = orig_bounty_chance
+
+    local STATIONARY_GARRISON_REASONS = {
+        csky_x8_garrison               = true,
+        jupiter_plant_garrison         = true,
+        zaton_isg_garrison             = true,
+        monolith_radar_garrison        = true,
+        monolith_sarcophagus_defenders = true,
+        army_agr_u_garrison            = true,
+        pripyat_bloodsucker_lair       = true,
+        routine_day_rest               = true,
+        routine_night_rest             = true,
+        living_supply_run              = true,
+        living_forage_food             = true,
+        dynamics_investigate_post      = true,
+    }
+    for sq_id, info in pairs(st.custom_targets or {}) do
+        local rsn = type(info) == "table" and info.reason or nil
+        if not (rsn and STATIONARY_GARRISON_REASONS[rsn]) then
+            local sq = alife_object(sq_id)
+            if sq then
+                vektor_alife_core.force_resume_squad_march(sq, info.target)
+            end
+        end
+    end
+
+    vektor_alife_core.clog("All V.E.K.T.O.R. raids forcefully respawned and set to run!")
+    status()
+end
+
+function run_all()
+    restart_raids()
+    local woken_count = 0
+
+    if SIMBOARD and SIMBOARD.squads then
+        for id, _ in pairs(SIMBOARD.squads) do
+            local sq = alife_object(id)
+            if sq and sq.npc_count and sq:npc_count() > 0
+                and not vektor_alife_core.is_monster_faction(sq.player_id)
+                and vektor_alife_core.is_allowed_sim_squad_section(sq)
+                and not vektor_alife_core.is_actively_controlled_by_custom(sq.id)
+                and not vektor_alife_core.is_service_or_protected_squad(sq)
+                and not vektor_alife_core.is_immortal_or_service_squad_offline(sq)
+                and not vektor_alife_core.has_protected_squad_member(sq)
+                and not vektor_alife_core.is_squad_involved_in_vanilla_task(sq)
+                and not sq.random_targets
+                and not sq.action_condlist
+            then
+                if not vektor_alife_core.is_safe_base_smart(sq.smart_id)
+                    and not vektor_alife_core.is_pos_near_any_base(sq.position, vektor_alife_core.get_obj_level_name(sq))
+                then
+                    sq.rush_to_target = true
+                    sq.assigned_target_id = nil
+                    sq.current_target_id = nil
+                    sq.current_action = 0
+                    woken_count = woken_count + 1
+                end
+            end
+        end
+    end
+
+    vektor_alife_core.clog("TOTAL ZONE RUN STARTED! All V.E.K.T.O.R. raids spawned + %s simulation squads woken up!", tostring(woken_count))
+    vektor_alife_core.send_pda_tip(
+        vektor_alife_core.tr("st_vektor_ch_total_run"),
+        vektor_alife_core.tr("st_vektor_msg_total_run", tostring(woken_count)),
+        "stalker",
+        true
+    )
+end
+
+function force_labs()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_engine.install_alife_hooks()
+    local st = vektor_alife_core.state
+
+    st.active_raids.csky_x8 = vektor_alife_core.clean_squad_list(st.active_raids.csky_x8)
+    if #st.active_raids.csky_x8 == 0 then
+        st.timers["csky_x8"] = nil
+        pcall(vektor_alife_raids.manage_csky_x8_raid, true)
+    end
+
+    st.active_raids.merc_labs = vektor_alife_core.clean_squad_list(st.active_raids.merc_labs)
+    if #st.active_raids.merc_labs == 0 then
+        st.timers["merc_labs"] = nil
+        pcall(vektor_alife_raids.manage_mercenary_limansk_and_labs)
+    end
+
+    st.active_raids.duty_labs = vektor_alife_core.clean_squad_list(st.active_raids.duty_labs)
+    if #st.active_raids.duty_labs == 0 then
+        st.timers["duty_labs"] = nil
+        pcall(vektor_alife_raids.manage_duty_labs, true)
+    end
+
+    st.active_raids.isg_labs = vektor_alife_core.clean_squad_list(st.active_raids.isg_labs)
+    if #st.active_raids.isg_labs == 0 then
+        st.timers["isg_labs"] = nil
+        pcall(vektor_alife_raids.manage_isg_labs, true)
+    end
+
+    local to_descend = {}
+    for sq_id, info in pairs(st.lab_raids or {}) do
+        if info and (info.stage == "muster_at_base" or info.stage == "to_entrance" or info.stage == "to_agroprom" or info.stage == "to_yantar" or info.stage == "to_limansk" or info.stage == "to_hospital") then
+            to_descend[#to_descend + 1] = sq_id
+        end
+    end
+
+    local descended_count = 0
+    for _, sq_id in ipairs(to_descend) do
+        local sq = alife_object(sq_id)
+        local info = st.lab_raids[sq_id]
+        if sq and info then
+            if vektor_alife_raids.descend_squad_into_lab(sq, info, true) then
+                descended_count = descended_count + 1
+            end
+        end
+    end
+
+    vektor_alife_core.clog("force_labs(): Immediately descended %s expedition squads into underground labs!", tostring(descended_count))
+    status()
+end
+
+-- Удобные обёртки для всех остальных консольных команд
+function force_csky_x8_shift()
+    vektor_alife_engine.install_alife_hooks()
+    vektor_alife_raids.force_csky_x8_shift()
+    status()
+end
+
+function test_freedom_duty_ambush()
+    vektor_alife_engine.install_alife_hooks()
+    return vektor_alife_raids.test_freedom_duty_ambush()
+end
+
+function force_pripyat_bloodsuckers()
+    vektor_alife_engine.install_alife_hooks()
+    vektor_alife_events.force_pripyat_bloodsuckers()
+    status()
+end
+
+function force_jupiter_garrison()
+    vektor_alife_engine.install_alife_hooks()
+    vektor_alife_core.clog("Manual command: Forcing Jupiter Plant Interior Garrison...")
+    vektor_alife_raids.manage_jupiter_plant_garrison(true)
+end
+
+function force_zaton_isg_garrison()
+    vektor_alife_engine.install_alife_hooks()
+    vektor_alife_core.clog("Manual command: Forcing Zaton ISG Interior Garrison (zat_a23_smart_terrain)...")
+    vektor_alife_raids.manage_zaton_isg_garrison(true)
+end
+
+function force_zaton_vnz_bloodsuckers()
+    vektor_alife_engine.install_alife_hooks()
+    vektor_alife_core.clog("Manual command: Forcing Zaton VNZ Bloodsucker Lair (zat_b38u, 2 bloodsuckers)...")
+    vektor_alife_events.force_zaton_vnz_bloodsuckers()
+end
+
+function rotate_guards()
+    return vektor_alife_tactics.rotate_guards()
+end
+
+function migrate_exo()
+    return vektor_alife_tactics.migrate_exo()
+end
+
+function test_greed()
+    return vektor_alife_tactics.test_greed()
+end
+
+function force_routines()
+    vektor_alife_core.ensure_state_tables()
+    vektor_alife_core.runtime.force_night_test_until = 0
+    pcall(vektor_alife_engine.install_alife_hooks)
+    local assigned = vektor_alife_routines.manage_routines_strategic(true, false)
+    vektor_alife_core.clog("force_routines(): Assigned %s new NPC routine squads (DayRest / ArtHunt / MutantHunt / BanditRacket / Recon).", tostring(assigned or 0))
+    status()
+    return assigned
+end
+
+function force_recon()
+    vektor_alife_core.ensure_state_tables()
+    pcall(vektor_alife_engine.install_alife_hooks)
+    local recon_total, recon_per_lvl = 0, {}
+    for sq_id, rt in pairs(vektor_alife_core.state.routine_tasks or {}) do
+        if type(rt) == "table" and (rt.kind == "recon_patrol" or rt.kind == "recon_return") then
+            local sq = alife_object(sq_id)
+            if sq and sq.npc_count and sq:npc_count() > 0 then
+                recon_total = recon_total + 1
+                local l = rt.lvl or vektor_alife_core.get_obj_level_name(sq) or "unknown"
+                recon_per_lvl[l] = (recon_per_lvl[l] or 0) + 1
+            end
+        end
+    end
+    local assigned = vektor_alife_routines.dispatch_recon_squads(recon_total, recon_per_lvl, nil, true, false)
+    vektor_alife_core.clog("force_recon(): Launched %s new faction recon squad(s).", tostring(assigned or 0))
+    status()
+    return assigned
+end
+
+function force_night_rest()
+    vektor_alife_core.ensure_state_tables()
+    pcall(vektor_alife_engine.install_alife_hooks)
+    -- Включаем тестовое окно ночного режима на 5 реальных минут, чтобы можно было проверить днём
+    vektor_alife_core.runtime.force_night_test_until = (time_global and time_global() or 0) + 300000
+    local assigned = vektor_alife_routines.manage_routines_strategic(false, true)
+    vektor_alife_core.clog("force_night_rest(): Assigned %s squads to night shelters/campfires (5 min test window active).", tostring(assigned or 0))
+    status()
+    return assigned
+end
+
+function test_npc_trade()
+    vektor_alife_core.ensure_state_tables()
+    local cur_lvl = level and type(level.name) == "function" and level.name() or "unknown"
+    local now = time_global and time_global() or 0
+    local ok = vektor_alife_routines.update_npc_trade_online(now, cur_lvl, true)
+    if not ok then
+        vektor_alife_core.clog("test_npc_trade(): No eligible nearby neutral/friendly online stalker pairs with surplus items on a base at [%s] right now.", tostring(cur_lvl))
+    end
+    return ok
+end
+
+function force_trader_contract()
+    vektor_alife_core.ensure_state_tables()
+    pcall(vektor_alife_engine.install_alife_hooks)
+    local assigned = vektor_alife_traders.manage_trader_contracts_strategic(true)
+    vektor_alife_core.clog("force_trader_contract(): Assigned %s new trader contract(s).", tostring(assigned or 0))
+    status()
+    return assigned
+end
+
+function test_rad_sickness()
+    vektor_alife_core.ensure_state_tables()
+    local cur_lvl = level and type(level.name) == "function" and level.name() or "unknown"
+    local now = time_global and time_global() or 0
+    local ok = vektor_alife_tactics.update_npc_radiation_sickness_online(now, true)
+    if not ok then
+        vektor_alife_core.clog("test_rad_sickness(): No eligible unprotected online stalkers outside bases on [%s] right now.", tostring(cur_lvl))
+    end
+    return ok
+end
+
+function test_sickness()
+    return vektor_alife_life.test_sickness()
+end
+
+function test_corpse_drag()
+    vektor_alife_engine.install_alife_hooks()
+    return vektor_alife_tactics.test_campfire_corpse_drag()
+end
+
+function test_disguise(mode, count)
+    vektor_alife_engine.install_alife_hooks()
+    if type(mode) == "number" then
+        return vektor_alife_raids.test_spawn_undercover_assassin_near_actor(mode)
+    end
+    local m = tostring(mode or "assassin"):lower()
+    if m == "spy" then
+        return vektor_alife_raids.manage_base_spies(true, count)
+    end
+    return vektor_alife_raids.test_spawn_undercover_assassin_near_actor(count)
+end
+
+function diag_surge()
+    local rt = vektor_alife_core.runtime
+    local zones = vektor_alife_core.get_level_indoor_cover_zones()
+    local zcnt = (type(zones) == "table") and #zones or 0
+    vektor_alife_core.clog("diag_surge [%s]: active=%s, cover_zones=%s",
+        tostring(vektor_alife_core.BUILD_VERSION), tostring(vektor_alife_core.is_surge_active()), tostring(zcnt))
+    if not (db and db.actor and db.storage) then return false end
+    local apos = db.actor:position()
+    for nid, st in pairs(db.storage) do
+        local npc = st and st.object
+        if npc and nid > 0 and IsStalker and IsStalker(npc) and npc:alive() then
+            local ok_p, p = pcall(npc.position, npc)
+            if ok_p and p and apos and p:distance_to_sqr(apos) <= (80 * 80) then
+                local in_c = vektor_alife_core.is_pos_safe_from_surge_now(p)
+                local sc = rt and rt.surge_cover_nav and rt.surge_cover_nav[nid]
+                local cur_st = (state_mgr and type(state_mgr.get_state) == "function") and state_mgr.get_state(npc) or "-"
+                vektor_alife_core.clog("  NPC[%s]: in_cover=%s, sch=%s, st=%s, nav=%s",
+                    tostring(nid), tostring(in_c), tostring(st.active_scheme or "-"), tostring(cur_st),
+                    sc and (tostring(sc.mode) .. ":" .. tostring(sc.lvid)) or "-")
+            end
+        end
+    end
+    return true
+end
+
+function diag_disguise()
+    local st = vektor_alife_core.state
+    local found = 0
+    vektor_alife_core.clog("diag_disguise [%s]: enabled=%s",
+        tostring(vektor_alife_core.BUILD_VERSION), tostring(vektor_alife_core.CONFIG.disguise_enabled))
+    for sq_id, drec in pairs((st and st.disguised_squads) or {}) do
+        local sq = alife_object(sq_id)
+        if type(drec) == "table" and drec.active and sq and sq.npc_count and sq:npc_count() > 0 then
+            found = found + 1
+            vektor_alife_core.clog("  SQ[%s] true=%s cover=%s role=%s lvl=%s online=%s cnt=%s",
+                tostring(sq_id), tostring(drec.true_faction), tostring(drec.cover_faction),
+                tostring(drec.role), tostring(vektor_alife_core.get_obj_level_name(sq) or "?"),
+                tostring(sq.online == true), tostring(sq:npc_count()))
+        end
+    end
+    if found == 0 then
+        vektor_alife_core.clog("  No active disguised squads right now.")
+    end
+    return true
+end
+
+function set_sleep_clip(clip_name)
+    return vektor_alife_core.set_calm_sleep_clip(clip_name)
+end
+
+function diag_phantoms()
+    local cur_lvl = (level and type(level.name) == "function") and level.name() or nil
+    local apos = (db and db.actor and db.actor:position()) or nil
+    local ct_map = vektor_alife_core.state and vektor_alife_core.state.custom_targets or {}
+    local found = 0
+    vektor_alife_core.clog("diag_phantoms [%s] on [%s]:", tostring(vektor_alife_core.BUILD_VERSION), tostring(cur_lvl or "?"))
+    for sq_id, info in pairs(ct_map) do
+        local sq = alife_object(sq_id)
+        if sq and sq.npc_count and sq:npc_count() > 0 and not sq.online
+            and cur_lvl and vektor_alife_core.get_obj_level_name(sq) == cur_lvl
+        then
+            local d = (apos and sq.position) and sq.position:distance_to(apos) or -1
+            local can_on = (type(sq.can_switch_online) == "function") and select(2, pcall(sq.can_switch_online, sq)) or nil
+            found = found + 1
+            vektor_alife_core.clog("  OFFLINE SQ[%s] (%s, %s NPCs) rsn=%s d=%.0fm can_on=%s hid=%s lvid=%s",
+                tostring(sq_id), tostring(sq.player_id), tostring(sq:npc_count()),
+                tostring(info and info.reason or "?"), d, tostring(can_on), tostring(sq.hidden), tostring(sq.m_level_vertex_id))
+        end
+    end
+    if found == 0 then
+        vektor_alife_core.clog("  No offline custom squads on current level.")
+    end
+    return true
+end
+
+function diag_art()
+    local rt = vektor_alife_core.runtime
+    local st_ct = vektor_alife_core.state and vektor_alife_core.state.custom_targets or {}
+    vektor_alife_core.clog("diag_art [%s]: active_art_probe_entries=%s",
+        tostring(vektor_alife_core.BUILD_VERSION),
+        tostring(rt and rt.art_probe_nav and (function() local c=0 for _ in pairs(rt.art_probe_nav) do c=c+1 end return c end)() or 0))
+    if not (db and db.actor and db.storage) then return false end
+    local apos = db.actor:position()
+    for nid, st in pairs(db.storage) do
+        local npc = st and st.object
+        if npc and nid > 0 and IsStalker and IsStalker(npc) and npc:alive() then
+            local ok_p, p = pcall(npc.position, npc)
+            if ok_p and p and apos and p:distance_to_sqr(apos) <= (65 * 65) then
+                local ok_sq, sq = pcall(get_object_squad, npc)
+                local sq_id = (ok_sq and sq and sq.id) or nil
+                local ct = sq_id and st_ct[sq_id] or nil
+                local ap = rt and rt.art_probe_nav and rt.art_probe_nav[nid]
+                local cur_st = (state_mgr and type(state_mgr.get_state) == "function") and state_mgr.get_state(npc) or "-"
+                vektor_alife_core.clog("  NPC[%s] sq=%s rsn=%s sch=%s st=%s ap=%s det=%s",
+                    tostring(nid), tostring(sq_id or "-"), tostring(ct and ct.reason or "free"),
+                    tostring(st.active_scheme or "-"), tostring(cur_st),
+                    ap and (tostring(ap.role) .. ":" .. tostring(ap.mode) .. ":" .. tostring(ap.scan_state or "-")) or "-",
+                    tostring(vektor_alife_core.npc_has_artifact_detector(npc)))
+            end
+        end
+    end
+    return true
+end
+
+function diag_sleep()
+    local rt = vektor_alife_core.runtime
+    local hk = vektor_alife_engine.hooks
+    local lie_ok = vektor_alife_core.is_valid_state_lib_state("sleep")
+    vektor_alife_core.clog("diag_sleep [%s]: sleep_en=%s, lie_ok=%s, clip=%s, blocked_snd=%s, hooks(st_cls=%s, snd=%s, sr_light=%s)",
+        tostring(vektor_alife_core.BUILD_VERSION),
+        tostring(vektor_alife_core.CONFIG and vektor_alife_core.CONFIG.night_rest_sleep_enabled),
+        tostring(lie_ok),
+        tostring(rt and rt.calm_sleep_clip_override or "?"),
+        tostring(rt and rt.sleep_blocked_snd_cnt or 0),
+        tostring(hk and hk.state_mgr_cls_hook_installed),
+        tostring(hk and hk.sound_play_hook_installed),
+        tostring(hk and hk.sr_light_hook_installed))
+    if not (db and db.actor and db.storage) then return false end
+    local apos = db.actor:position()
+    for nid, st in pairs(db.storage) do
+        local npc = st and st.object
+        if npc and nid > 0 and IsStalker and IsStalker(npc) and npc:alive() then
+            local ok_p, p = pcall(npc.position, npc)
+            if ok_p and p and apos and p:distance_to_sqr(apos) <= (20 * 20) then
+                local dr = rt and rt.day_rest_seated_npcs and rt.day_rest_seated_npcs[nid]
+                local sl = rt and rt.night_sleeping_npcs and rt.night_sleeping_npcs[nid]
+                local mu = rt and rt.sleep_muted_npcs and rt.sleep_muted_npcs[nid] == true
+                local cur_st = (state_mgr and type(state_mgr.get_state) == "function") and state_mgr.get_state(npc) or "-"
+                local ok_sq, sq = pcall(get_object_squad, npc)
+                local safe_ok, safe_why = true, "-"
+                if vektor_alife_routines and type(vektor_alife_routines.debug_check_npc_sleep_safety) == "function" then
+                    safe_ok, safe_why = vektor_alife_routines.debug_check_npc_sleep_safety(npc, st, ok_sq and sq or nil, dr ~= nil)
+                end
+                local torch_st = "none"
+                if type(npc.object) == "function" then
+                    local ok_t, trc = pcall(npc.object, npc, "device_torch")
+                    if ok_t and trc and type(trc.attachable_item_enabled) == "function" then
+                        local ok_te, ten = pcall(trc.attachable_item_enabled, trc)
+                        torch_st = (ok_te and ten) and "on" or "off"
+                    end
+                end
+                vektor_alife_core.clog("  NPC[%s]: sch=%s, st=%s, dr=%s, sl=%s, mu=%s, torch=%s, safe=%s(%s), dng=%s",
+                    tostring(nid), tostring(st.active_scheme or "-"), tostring(cur_st),
+                    dr and (tostring(dr.mode) .. ":" .. tostring(dr.anim) .. (dr.force_lie_sleep and "/lie" or "")) or "-",
+                    sl and tostring(sl.anim) or "-", tostring(mu), tostring(torch_st),
+                    tostring(safe_ok), tostring(safe_why),
+                    tostring(vektor_alife_core.is_npc_in_danger_state(npc, st)))
+            end
+        end
+    end
+    return true
+end
+
+function test_career()
+    return vektor_alife_life.test_career()
+end
+
+function test_predator(target_actor)
+    return vektor_alife_life.test_predator(target_actor)
+end
+
+function test_controller_escort()
+    return vektor_alife_life.test_controller_escort()
+end
+
+function hotspots()
+    if vektor_alife_dynamics and type(vektor_alife_dynamics.print_hotspots_report) == "function" then
+        return vektor_alife_dynamics.print_hotspots_report()
+    end
+    return 0
+end
+
+function test_dynamics(mode)
+    if vektor_alife_dynamics and type(vektor_alife_dynamics.test_dynamics) == "function" then
+        return vektor_alife_dynamics.test_dynamics(mode)
+    end
+    return false
+end
+
+function trace(sq_id)
+    vektor_alife_core.ensure_state_tables()
+    if sq_id ~= nil then
+        local sid = tonumber(sq_id) or sq_id
+        local tr_list = vektor_alife_core.get_squad_decision_trace(sid)
+        if type(tr_list) ~= "table" or #tr_list == 0 then
+            vektor_alife_core.clog("trace(%s): No runtime decisions recorded for this squad yet.", tostring(sid))
+            return false
+        end
+        vektor_alife_core.clog("=== DECISION TRACE Squad [%s] (last %s) ===", tostring(sid), tostring(#tr_list))
+        for i = 1, #tr_list do
+            vektor_alife_core.clog("  %d) %s", i, tostring(tr_list[i]))
+        end
+        return true
+    end
+    local tmap = vektor_alife_core.runtime and vektor_alife_core.runtime.squad_decision_trace or {}
+    local shown = 0
+    vektor_alife_core.clog("=== RECENT SQUAD DECISION TRACES (pass squad ID for full 5-step log) ===")
+    for sid, list in pairs(tmap) do
+        if type(list) == "table" and #list > 0 then
+            vektor_alife_core.clog("  sq[%s]: %s", tostring(sid), tostring(list[#list]))
+            shown = shown + 1
+            if shown >= 20 then break end
+        end
+    end
+    if shown == 0 then
+        vektor_alife_core.clog("  (empty in this session)")
+    end
+    return shown
+end
+
+function test_duty_memorial()
+    return vektor_alife_routines.test_duty_memorial()
+end
+
+function test_merc_dc_stealth()
+    return vektor_alife_raids.test_merc_dc_stealth()
+end
+
+function test_merc_legend()
+    return vektor_alife_raids.test_merc_legend()
+end
+
+function test_duty_raid()
+    return vektor_alife_raids.test_duty_raid()
+end
+
+function test_pripyat_expedition()
+    return vektor_alife_events.test_pripyat_expedition()
+end
+
+function test_night_hunt()
+    return vektor_alife_routines.test_night_hunt()
+end
+
+function test_monolith_x19()
+    return vektor_alife_raids.test_monolith_x19()
+end
+
+function force_monolith_crusade(mode)
+    return vektor_alife_raids.force_monolith_crusade(mode)
+end
+
+function crusade_status()
+    return vektor_alife_raids.print_monolith_crusade_status()
+end
+
+function stop_monolith_crusade()
+    return vektor_alife_raids.stop_monolith_crusade("console_stop")
+end
+
+function test_bandit_night()
+    return vektor_alife_raids.test_bandit_night_raid()
+end
+
+function reset_mcm_defaults()
+    local mcm_mod = rawget(_G, "vektor_alife_mcm")
+    if mcm_mod and type(mcm_mod.reset_all_to_defaults) == "function" then
+        return mcm_mod.reset_all_to_defaults(true)
+    end
+    return false
+end
+
+local DIAG_LEVEL_ALIASES = {
+    esc   = "l01_escape",
+    mar   = "k00_marsh",
+    gar   = "l02_garbage",
+    ds    = "k01_darkscape",
+    agr   = "l03_agroprom",
+    val   = "l04_darkvalley",
+    bar   = "l05_bar",
+    ros   = "l06_rostok",
+    mil   = "l07_military",
+    yan   = "l08_yantar",
+    cit   = "l09_deadcity",
+    trc   = "k02_trucks_cemetery",
+    red   = "l10_red_forest",
+    rad   = "l10_radar",
+    lim   = "l10_limansk",
+    hosp  = "l11_hospital",
+    cprip = "l11_pripyat",
+    pri   = "pripyat",
+    zat   = "zaton",
+    jup   = "jupiter",
+    aes   = "l12_stancia",
+    aes2  = "l12_stancia_2",
+    gen   = "l13_generators",
+    pol   = "y04_pole",
+    x8    = "labx8",
+    x18   = "l04u_labx18",
+    x16   = "l08u_brainlab",
+    x19   = "l10u_bunker",
+    agru  = "l03u_agr_underground",
+    ug    = "jupiter_underground",
+    sar   = "l12u_sarcofag",
+    con   = "l12u_control_monolith",
+    war   = "l13u_warlab",
+}
+
+local function resolve_diag_level_name(lvl_arg)
+    if type(lvl_arg) == "string" and lvl_arg ~= "" then
+        local low = lvl_arg:lower()
+        return DIAG_LEVEL_ALIASES[low] or lvl_arg
+    end
+    if level and type(level.name) == "function" then
+        return level.name()
+    end
+    return nil
+end
+
+local function diag_printf(fmt, ...)
+    local ok, msg = pcall(string.format, fmt, ...)
+    printf("- [VEKTOR_DIAG] %s", ok and msg or tostring(fmt))
+end
+
+-- Короткая команда: run_string vektor_alife.lvl()  или  run_string vektor_alife.lvl("gar")
+function lvl(lvl_arg)
+    vektor_alife_core.ensure_state_tables()
+    if not (SIMBOARD and SIMBOARD.squads) then
+        diag_printf("SIMBOARD.squads unavailable.")
+        return false
+    end
+    local tgt_lvl = resolve_diag_level_name(lvl_arg)
+    if not tgt_lvl then
+        diag_printf("Cannot resolve level name.")
+        return false
+    end
+
+    local zone_st_sq, zone_st_npc, zone_m_sq, zone_m_npc = 0, 0, 0, 0
+    local lvl_st_sq, lvl_st_npc, lvl_st_on = 0, 0, 0
+    local lvl_m_sq, lvl_m_npc, lvl_m_on = 0, 0, 0
+    local vektor_busy, free_st_sq = 0, 0
+    local fac_sq, fac_npc, reason_cnt = {}, {}, {}
+
+    for id, _ in pairs(SIMBOARD.squads) do
+        local sq = alife_object(id)
+        local cnt = (sq and type(sq.npc_count) == "function" and sq:npc_count()) or 0
+        if sq and cnt > 0 then
+            local is_mon = vektor_alife_core.is_monster_faction(sq.player_id)
+            if is_mon then
+                zone_m_sq = zone_m_sq + 1
+                zone_m_npc = zone_m_npc + cnt
+            else
+                zone_st_sq = zone_st_sq + 1
+                zone_st_npc = zone_st_npc + cnt
+            end
+
+            if vektor_alife_core.get_obj_level_name(sq) == tgt_lvl then
+                if is_mon then
+                    lvl_m_sq = lvl_m_sq + 1
+                    lvl_m_npc = lvl_m_npc + cnt
+                    if sq.online then lvl_m_on = lvl_m_on + 1 end
+                else
+                    lvl_st_sq = lvl_st_sq + 1
+                    lvl_st_npc = lvl_st_npc + cnt
+                    if sq.online then lvl_st_on = lvl_st_on + 1 end
+                    local fk = vektor_alife_core.normalize_faction(sq.player_id) or tostring(sq.player_id or "?")
+                    fac_sq[fk] = (fac_sq[fk] or 0) + 1
+                    fac_npc[fk] = (fac_npc[fk] or 0) + cnt
+                end
+
+                local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[id]
+                if ct or vektor_alife_core.is_actively_controlled_by_custom(id) then
+                    vektor_busy = vektor_busy + 1
+                    local rk = (ct and ct.reason) and tostring(ct.reason) or "custom_managed"
+                    reason_cnt[rk] = (reason_cnt[rk] or 0) + 1
+                elseif not is_mon then
+                    free_st_sq = free_st_sq + 1
+                end
+            end
+        end
+    end
+
+    local f_parts = {}
+    for fk, sc in pairs(fac_sq) do
+        f_parts[#f_parts + 1] = string.format("%s:%d(%d)", fk, sc, fac_npc[fk] or 0)
+    end
+    table.sort(f_parts)
+
+    local r_parts = {}
+    for rk, rc in pairs(reason_cnt) do
+        r_parts[#r_parts + 1] = string.format("%s:%d", rk, rc)
+    end
+    table.sort(r_parts)
+
+    diag_printf("=== A-LIFE LEVEL [%s] (V.E.K.T.O.R. %s) ===", tostring(tgt_lvl), tostring(vektor_alife_core.BUILD_VERSION or "v277"))
+    diag_printf("Stalkers: %d squads (%d NPCs, online=%d) | Mutants: %d squads (%d mobs, online=%d)",
+        lvl_st_sq, lvl_st_npc, lvl_st_on, lvl_m_sq, lvl_m_npc, lvl_m_on)
+    diag_printf("V.E.K.T.O.R. managed: %d squads | Free vanilla stalker squads: %d", vektor_busy, free_st_sq)
+    diag_printf("Factions sq(npc): %s", (#f_parts > 0) and table.concat(f_parts, ", ") or "none")
+    if #r_parts > 0 then
+        diag_printf("V.E.K.T.O.R. tasks: %s", table.concat(r_parts, ", "))
+    end
+    diag_printf("Zone total: stalkers=%d sq (%d NPCs) | mutants=%d sq (%d mobs)",
+        zone_st_sq, zone_st_npc, zone_m_sq, zone_m_npc)
+    return true
+end
+
+function level_info(lvl_arg)
+    return lvl(lvl_arg)
+end
+
+-- Короткая команда: run_string vektor_alife.smarts("gar")  или  run_string vektor_alife.smarts()
+function smarts(lvl_arg)
+    vektor_alife_core.ensure_state_tables()
+    if not (SIMBOARD and SIMBOARD.smarts_by_names) then
+        diag_printf("SIMBOARD.smarts_by_names unavailable.")
+        return false
+    end
+    local tgt_lvl = resolve_diag_level_name(lvl_arg)
+    if not tgt_lvl then
+        diag_printf("Cannot resolve level name.")
+        return false
+    end
+
+    local occ_by_sm = {}
+    for id, _ in pairs(SIMBOARD.squads or {}) do
+        local sq = alife_object(id)
+        if sq and sq.smart_id and sq.smart_id ~= 65535 and sq.npc_count and sq:npc_count() > 0 then
+            local b = occ_by_sm[sq.smart_id]
+            if not b then
+                b = {}
+                occ_by_sm[sq.smart_id] = b
+            end
+            local fk = vektor_alife_core.is_monster_faction(sq.player_id) and "mob"
+                or (vektor_alife_core.normalize_faction(sq.player_id) or tostring(sq.player_id or "?"))
+            b[#b + 1] = string.format("%s(%d)", fk, sq:npc_count())
+        end
+    end
+
+    local list = {}
+    for name, sm in pairs(SIMBOARD.smarts_by_names) do
+        if sm and vektor_alife_core.get_obj_level_name(sm) == tgt_lvl and sm.position then
+            list[#list + 1] = { name = tostring(name), sm = sm }
+        end
+    end
+    table.sort(list, function(a, b) return a.name < b.name end)
+
+    diag_printf("=== SMARTS ON [%s] (total=%d) ===", tostring(tgt_lvl), #list)
+    for _, item in ipairs(list) do
+        local sm = item.sm
+        local p = sm.position
+        local flags = {}
+        if sm.disabled then flags[#flags + 1] = "DIS" end
+        if sm.respawn_only_smart then flags[#flags + 1] = "RESP" end
+        if vektor_alife_core.is_true_faction_base_smart_obj(sm) then flags[#flags + 1] = "BASE" end
+        if vektor_alife_core.does_smart_have_surge_hide(sm) then flags[#flags + 1] = "ROOF" end
+        local is_lair = (sm.props and tonumber(sm.props["lair"] or 0) > 0 and tonumber(sm.props["base"] or 0) == 0)
+            or item.name:find("lair", 1, true) ~= nil
+        if is_lair then flags[#flags + 1] = "LAIR" end
+        local f_str = (#flags > 0) and ("[" .. table.concat(flags, ",") .. "]") or "[-]"
+        local occ = sm.id and occ_by_sm[sm.id] or nil
+        local o_str = (occ and #occ > 0) and (" | occ=" .. table.concat(occ, ",")) or ""
+        diag_printf("%-24s | x=%6.1f y=%5.1f z=%6.1f | %-11s%s", item.name, p.x or 0, p.y or 0, p.z or 0, f_str, o_str)
+    end
+
+    if tgt_lvl == "l02_garbage" and vektor_alife_core.state and type(vektor_alife_core.state.freedom_duty_ambush) == "table" then
+        local fda = vektor_alife_core.state.freedom_duty_ambush
+        diag_printf("Freedom Duty Ambush on Garbage -> sq:[%s] stage=%s smart=[%s] target=[%s]",
+            tostring(fda.sq_id), tostring(fda.stage), tostring(fda.cur_smart or "-"), tostring(fda.target_sq_id or "-"))
+    elseif (tgt_lvl == "l11_pripyat" or tgt_lvl == "pripyat") and vektor_alife_events and vektor_alife_events.PRIPYAT_BS then
+        diag_printf("Pripyat Bloodsucker Lairs [%s]: %s", tostring(tgt_lvl), tostring(vektor_alife_events.PRIPYAT_BS.describe_level_status(tgt_lvl)))
+    end
+    return true
+end
+
+-- Короткая команда: run_string vektor_alife.squads()  или  run_string vektor_alife.squads("gar")
+function squads(lvl_arg)
+    vektor_alife_core.ensure_state_tables()
+    if not (SIMBOARD and SIMBOARD.squads) then
+        diag_printf("SIMBOARD.squads unavailable.")
+        return false
+    end
+    local tgt_lvl = resolve_diag_level_name(lvl_arg)
+    if not tgt_lvl then
+        diag_printf("Cannot resolve level name.")
+        return false
+    end
+
+    local rows = {}
+    for id, _ in pairs(SIMBOARD.squads) do
+        local sq = alife_object(id)
+        local cnt = (sq and type(sq.npc_count) == "function" and sq:npc_count()) or 0
+        if sq and cnt > 0 and vektor_alife_core.get_obj_level_name(sq) == tgt_lvl then
+            local is_mon = vektor_alife_core.is_monster_faction(sq.player_id)
+            local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[id]
+            local prio = ct and 1 or (is_mon and 3 or 2)
+            local sm_name = "roam"
+            if sq.smart_id and sq.smart_id ~= 65535 and SIMBOARD.smarts and SIMBOARD.smarts[sq.smart_id] and SIMBOARD.smarts[sq.smart_id].smrt then
+                local sm_obj = SIMBOARD.smarts[sq.smart_id].smrt
+                sm_name = (type(sm_obj.name) == "function" and sm_obj:name()) or tostring(sq.smart_id)
+            end
+            local task_str = ct and string.format("VEKTOR:%s->%s", tostring(ct.reason or "?"), tostring(ct.target or "?")) or "free_alife"
+            rows[#rows + 1] = {
+                prio = prio,
+                id = id,
+                line = string.format("[ID:%5d] %-10s (%d) [%s] @%-22s | %s",
+                    id,
+                    tostring(vektor_alife_core.normalize_faction(sq.player_id) or sq.player_id or "?"),
+                    cnt,
+                    sq.online and "ON " or "OFF",
+                    sm_name,
+                    task_str
+                ),
+            }
+        end
+    end
+    table.sort(rows, function(a, b)
+        if a.prio ~= b.prio then return a.prio < b.prio end
+        return a.id < b.id
+    end)
+
+    diag_printf("=== LIVE SQUADS ON [%s] (total=%d) ===", tostring(tgt_lvl), #rows)
+    for _, r in ipairs(rows) do
+        diag_printf("%s", r.line)
+    end
+    return true
+end
+
+function toggle_debug_map()
+    vektor_alife_core.CONFIG.debug_map_hud_enabled = not (vektor_alife_core.CONFIG.debug_map_hud_enabled == true)
+    if vektor_alife_core.CONFIG.debug_map_hud_enabled then
+        pcall(vektor_alife_engine.refresh_debug_map_hud, true)
+    else
+        pcall(vektor_alife_engine.clear_debug_map_hud)
+    end
+    vektor_alife_core.clog("Debug Map HUD: %s", vektor_alife_core.CONFIG.debug_map_hud_enabled and "ENABLED" or "DISABLED")
+    return vektor_alife_core.CONFIG.debug_map_hud_enabled
+end
+
+-- ==============================================================================
+-- ДИСПЕТЧЕР СОБЫТИЙ, ГЛАВНЫЙ ЦИКЛ, SAVE/LOAD, РЕГИСТРАЦИЯ КОЛЛБЭКОВ
+-- ==============================================================================
+
+function npc_on_before_hit_wake_unmute(npc, shit, bone_id, flags)
+    if npc and vektor_alife_core.runtime and vektor_alife_core.runtime.sleep_muted_npcs
+        and next(vektor_alife_core.runtime.sleep_muted_npcs) ~= nil
+    then
+        vektor_alife_core.sync_npc_sleep_silence(npc, false)
+    end
+    if npc and vektor_alife_core.is_npc_disguised(npc) then
+        pcall(vektor_alife_core.on_disguised_npc_before_hit, npc, shit, flags)
+    end
+    if npc and vektor_alife_core.state and (next(vektor_alife_core.state.greed_robber_npcs or {}) ~= nil or next(vektor_alife_core.state.greed_robber_squads or {}) ~= nil) then
+        pcall(vektor_alife_core.ensure_greed_robber_outlaw_before_hit, npc)
+    end
+    if npc and vektor_alife_core.state and vektor_alife_core.state.csky_x8_garrison_id then
+        pcall(vektor_alife_core.ensure_csky_x8_outlaw_before_hit, npc, shit, flags)
+    end
+    -- Монолит (а также Грех и Зомбированные) не поддаётся пси-воздействию пси-мутантов (контролёр / пси-сос / пси-пёс)
+    if npc and shit and hit and hit.telepatic and shit.type == hit.telepatic then
+        local draftsman = shit.draftsman
+        if draftsman and vektor_alife_core.is_alive_monster(draftsman) then
+            local nf = nil
+            if type(npc.character_community) == "function" then
+                local ok_c, cc = pcall(npc.character_community, npc)
+                if ok_c and type(cc) == "string" then
+                    nf = vektor_alife_core.normalize_faction(cc)
+                end
+            end
+            if not nf then
+                local ok_sq, nsq = pcall(get_object_squad, npc)
+                if ok_sq and nsq and nsq.player_id then
+                    nf = vektor_alife_core.normalize_faction(nsq.player_id)
+                end
+            end
+            if nf == "monolith" or nf == "greh" or nf == "zombied" then
+                shit.power = 0
+                if type(flags) == "table" then
+                    flags.ret_value = false
+                end
+                return
+            end
+        end
+    end
+end
+
+function npc_on_hit_actor_claim(npc, amount, local_direction, who, bone_index)
+    local npc_id = npc and ((type(npc.id) == "function" and npc:id()) or npc.id) or nil
+    if npc and npc_id then
+        local rt = vektor_alife_core.runtime
+        if rt then
+            if rt.stalker_camp_acts then rt.stalker_camp_acts[npc_id] = nil end
+            if rt.trader_delivery_nav then rt.trader_delivery_nav[npc_id] = nil end
+            if (rt.night_sleeping_npcs and rt.night_sleeping_npcs[npc_id])
+                or (rt.day_rest_seated_npcs and rt.day_rest_seated_npcs[npc_id])
+                or (rt.camp_corpse_drag and rt.camp_corpse_drag[npc_id])
+            then
+                vektor_alife_core.queue_deferred_npc_wake(npc_id, "hit")
+            end
+        end
+        vektor_alife_core.sync_npc_sleep_silence(npc, false)
+    end
+    if not npc or not who then return end
+    local who_id = type(who.id) == "function" and who:id() or who.id
+    if not npc_id or not who_id then return end
+    local ac_id = AC_ID or (db.actor and db.actor:id()) or 0
+    if who_id == ac_id or vektor_alife_core.is_actor_companion_npc(who, nil) then
+        vektor_alife_core.runtime.actor_hit_memory[npc_id] = time_global()
+        if (vektor_alife_core.state.greed_robber_npcs and vektor_alife_core.state.greed_robber_npcs[npc_id])
+            or (vektor_alife_core.runtime.csky_x8_garrison_npcs and vektor_alife_core.runtime.csky_x8_garrison_npcs[npc_id])
+        then
+            vektor_alife_core.restore_guarded_goodwill()
+        end
+    end
+    if amount and amount > 0 then
+        pcall(vektor_alife_tactics.queue_post_guard_alert, npc, who)
+        pcall(vektor_alife_raids.on_merc_dc_stealth_combat_hit, npc, who)
+        pcall(vektor_alife_raids.on_merc_lim_stealth_combat_hit, npc, who)
+        pcall(vektor_alife_raids.on_freedom_radar_monolith_combat_hit, npc, who)
+        pcall(vektor_alife_life.on_stalker_hit_predator_check, npc, who)
+    end
+end
+
+function npc_on_death_vultures(victim, who)
+    vektor_alife_core.restore_guarded_goodwill()
+    vektor_alife_core.ensure_state_tables()
+    local dying_id = victim and (type(victim.id) == "function" and victim:id() or victim.id) or nil
+    local who_id = who and (type(who.id) == "function" and who:id() or who.id) or nil
+    local ac_id = AC_ID or (db.actor and db.actor:id()) or 0
+    local now = time_global()
+
+    local killed_by_actor = false
+    if who_id and (who_id == ac_id or vektor_alife_core.is_actor_companion_npc(who, nil)) then
+        killed_by_actor = true
+    elseif dying_id and vektor_alife_core.runtime.actor_hit_memory[dying_id]
+        and (now - vektor_alife_core.runtime.actor_hit_memory[dying_id]) <= 180000
+    then
+        killed_by_actor = true
+    end
+
+    if dying_id then
+        vektor_alife_core.runtime.immortal_npc_cache[dying_id] = nil
+        if vektor_alife_core.runtime.evaluated_squads then
+            vektor_alife_core.runtime.evaluated_squads["exo_npc_" .. tostring(dying_id)] = nil
+        end
+        if vektor_alife_core.runtime.exo_npc_cache then
+            vektor_alife_core.runtime.exo_npc_cache[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.npc_sq_fast_cache then
+            vektor_alife_core.runtime.npc_sq_fast_cache[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.sweeping_npcs then
+            vektor_alife_core.runtime.sweeping_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.merc_dc_stealth_npcs then
+            vektor_alife_core.runtime.merc_dc_stealth_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.merc_dc_stealth_alerted then
+            vektor_alife_core.runtime.merc_dc_stealth_alerted[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.merc_lim_stealth_npcs then
+            vektor_alife_core.runtime.merc_lim_stealth_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.merc_lim_stealth_alerted then
+            vektor_alife_core.runtime.merc_lim_stealth_alerted[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.npc_trade_cd then
+            vektor_alife_core.runtime.npc_trade_cd[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.probe_det_spawn_cd then
+            vektor_alife_core.runtime.probe_det_spawn_cd[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.csky_x8_garrison_npcs then
+            vektor_alife_core.runtime.csky_x8_garrison_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.controller_escort_npcs then
+            vektor_alife_core.runtime.controller_escort_npcs[dying_id] = nil
+        end
+        vektor_alife_core.runtime.actor_hit_memory[dying_id] = nil
+        if vektor_alife_core.runtime.night_sleeping_npcs then
+            vektor_alife_core.runtime.night_sleeping_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.sleep_muted_npcs then
+            vektor_alife_core.runtime.sleep_muted_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.sleep_torch_off_npcs then
+            vektor_alife_core.runtime.sleep_torch_off_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.npc_loot_cleanup_cd then
+            vektor_alife_core.runtime.npc_loot_cleanup_cd[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.surge_cover_nav then
+            vektor_alife_core.runtime.surge_cover_nav[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.surge_outside_since then
+            vektor_alife_core.runtime.surge_outside_since[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.day_rest_seated_npcs then
+            vektor_alife_core.runtime.day_rest_seated_npcs[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.stalker_camp_acts then
+            vektor_alife_core.runtime.stalker_camp_acts[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.stalker_act_cd then
+            vektor_alife_core.runtime.stalker_act_cd[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.stalker_combat_mem then
+            vektor_alife_core.runtime.stalker_combat_mem[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.camp_corpse_drag then
+            vektor_alife_core.runtime.camp_corpse_drag[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.sos_medic_rescuers then
+            vektor_alife_core.runtime.sos_medic_rescuers[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.online_hunt_pursuit then
+            vektor_alife_core.runtime.online_hunt_pursuit[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.art_probe_nav then
+            vektor_alife_core.runtime.art_probe_nav[dying_id] = nil
+        end
+        pcall(vektor_alife_core.queue_temp_probe_detector_reclaim, dying_id, "npc_death")
+        if vektor_alife_core.runtime.investigator_nav then
+            vektor_alife_core.runtime.investigator_nav[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.jupiter_garrison_nav then
+            vektor_alife_core.runtime.jupiter_garrison_nav[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.merc_exile_nav then
+            vektor_alife_core.runtime.merc_exile_nav[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.trader_delivery_nav then
+            vektor_alife_core.runtime.trader_delivery_nav[dying_id] = nil
+        end
+        if vektor_alife_core.runtime.rad_sickness_data then
+            vektor_alife_core.runtime.rad_sickness_data[dying_id] = nil
+        end
+        pcall(vektor_alife_tactics.clear_rad_sos_map_spot, dying_id)
+        if vektor_alife_core.runtime.rad_gear_cache then
+            vektor_alife_core.runtime.rad_gear_cache[dying_id] = nil
+        end
+        pcall(vektor_alife_life.on_npc_death, dying_id)
+        if vektor_alife_core.runtime.disguise_npc_proximity then
+            vektor_alife_core.runtime.disguise_npc_proximity[dying_id] = nil
+        end
+        if type(vektor_alife_core.runtime.disguise_talk_session) == "table"
+            and tonumber(vektor_alife_core.runtime.disguise_talk_session.npc_id) == tonumber(dying_id)
+        then
+            vektor_alife_core.runtime.disguise_talk_session = nil
+        end
+        if vektor_alife_core.state.disguised_npcs and vektor_alife_core.state.disguised_npcs[dying_id] then
+            vektor_alife_core.state.disguised_npcs[dying_id] = nil
+            vektor_alife_core.restore_guarded_goodwill()
+        end
+        if vektor_alife_core.state.greed_robber_npcs and vektor_alife_core.state.greed_robber_npcs[dying_id] then
+            vektor_alife_core.state.greed_robber_npcs[dying_id] = nil
+            vektor_alife_core.restore_guarded_goodwill()
+        end
+        if killed_by_actor and vektor_alife_core.CONFIG.protect_actor_loot then
+            vektor_alife_core.state.actor_claimed_corpses[dying_id] = true
+        end
+    end
+
+    pcall(vektor_alife_events.check_gold_rush_squad_deaths)
+    pcall(vektor_alife_raids.check_merc_bounty_deaths)
+    pcall(vektor_alife_raids.check_army_dc_and_marsh_deaths)
+    pcall(vektor_alife_dynamics.on_online_death_hotspot, victim, who, killed_by_actor)
+
+    if killed_by_actor and vektor_alife_core.CONFIG.protect_actor_loot then return end
+    if not vektor_alife_core.CONFIG.vultures_enabled or not victim or not db.actor or vektor_alife_core.is_surge_active() then return end
+    if now < vektor_alife_core.runtime.last_vulture_time or (IsMonster and IsMonster(victim)) then return end
+    local v_pos = victim:position()
+    if not v_pos then return end
+    local cur_lvl = level and level.name and level.name() or nil
+    if not cur_lvl then return end
+    -- Не дёргаем assign_custom_target / detach_squad_from_any_smart прямо внутри C++ Die():
+    -- передаём координаты события Стервятников на ближайший кадр actor_on_update!
+    vektor_alife_core.runtime.pending_vulture_event = {
+        pos = vector():set(v_pos.x, v_pos.y, v_pos.z),
+        lvl = cur_lvl,
+    }
+end
+
+local function process_pending_vulture_event(now)
+    local rt = vektor_alife_core.runtime
+    local ev = rt and rt.pending_vulture_event or nil
+    if not ev then return end
+    rt.pending_vulture_event = nil
+    if not vektor_alife_core.CONFIG.vultures_enabled or not db.actor or vektor_alife_core.is_surge_active() then return end
+    if now < (rt.last_vulture_time or 0) then return end
+    local cur_lvl = level and level.name and level.name() or nil
+    if not (cur_lvl and ev.lvl == cur_lvl and ev.pos and SIMBOARD and SIMBOARD.squads) then return end
+
+    local v_cands = {}
+    local on_sq = vektor_alife_core.get_current_level_squads(now, true)
+    for si = 1, #on_sq do
+        local sq = on_sq[si].sq
+        local sq_fn = sq and vektor_alife_core.normalize_faction(sq.player_id) or nil
+        if sq and sq.online and sq.position and (sq_fn == "stalker" or sq_fn == "bandit")
+            and vektor_alife_core.can_take_squad_for_dynamic_task(sq)
+        then
+            local d2 = sq.position:distance_to_sqr(ev.pos)
+            if d2 >= (35 * 35) and d2 <= (220 * 220) then
+                v_cands[#v_cands + 1] = sq
+            end
+        end
+    end
+    local ordered_v = vektor_alife_core.order_candidates_by_squad_size(v_cands)
+    for vi = 1, #ordered_v do
+        local sq = ordered_v[vi]
+        local n_sm_name = vektor_alife_core.find_nearest_smart_on_level(ev.pos, cur_lvl, 95, sq)
+        if n_sm_name and not (vektor_alife_core.STORYLINE_SENSITIVE_SMARTS and vektor_alife_core.STORYLINE_SENSITIVE_SMARTS[n_sm_name]) then
+            local sq_f = vektor_alife_core.normalize_faction(sq.player_id) or sq.player_id
+            if not vektor_alife_core.is_faction_hostile_to_base_smart(sq_f, n_sm_name) then
+                if vektor_alife_core.assign_custom_target(sq, n_sm_name, (vektor_alife_core.CONFIG.dynamic_hold_game_mins or 20) * 60, "vultures_loot") then
+                    vektor_alife_core.force_resume_squad_march(sq, n_sm_name)
+                    rt.last_vulture_time = now + vektor_alife_core.CONFIG.vultures_cooldown_ms
+                    if math.random(100) <= 50 then
+                        vektor_alife_core.send_pda_tip(vektor_alife_core.tr("st_vektor_ch_general"), vektor_alife_core.tr("st_vektor_msg_vultures"), sq_f)
+                    end
+                    return
+                end
+            end
+        end
+    end
+end
+
+function actor_on_update()
+    local now = time_global()
+    local rt_u = vektor_alife_core.runtime
+    local hk = vektor_alife_engine.hooks
+    local hooks_missing = (not hk.alife_hooks_installed)
+        or (not hk.online_march_hooks_installed)
+        or (not hk.combat_ignore_hook_installed)
+        or ((not hk.offline_combat_hook_installed) and (now >= (hk.offline_combat_checked_ms or 0)))
+    local nhv = (rt_u and rt_u.next_hook_verify_ms) or 0
+    if hooks_missing or now >= nhv or (nhv - now) > 5000 then
+        if rt_u then rt_u.next_hook_verify_ms = now + 2000 end
+        local sq_cls = sim_squad_scripted and sim_squad_scripted.sim_squad_scripted or rawget(_G, "sim_squad_scripted")
+        if not hk.alife_hooks_installed
+            or (sq_cls and type(sq_cls.get_script_target) == "function" and sq_cls.get_script_target ~= hk.wrapped_get_script_target_fn)
+            or (sq_cls and type(sq_cls.specific_update) == "function" and sq_cls.specific_update ~= hk.wrapped_specific_update_fn)
+        then
+            pcall(vektor_alife_engine.install_alife_hooks)
+        end
+        local need_off_retry = (not hk.offline_combat_hook_installed)
+            and (now >= (hk.offline_combat_checked_ms or 0))
+        if not hk.online_march_hooks_installed
+            or not hk.combat_ignore_hook_installed
+            or need_off_retry
+            or (xr_combat_ignore and xr_combat_ignore.is_enemy ~= hk.wrapped_is_enemy_fn)
+        then
+            pcall(vektor_alife_engine.install_online_march_hooks)
+        end
+    end
+
+    if not vektor_alife_core.runtime.first_log_done then
+        vektor_alife_core.runtime.first_log_done = true
+        vektor_alife_core.ensure_state_tables()
+        if vektor_alife_mcm and type(vektor_alife_mcm.apply_mcm_settings) == "function" then
+            pcall(vektor_alife_mcm.apply_mcm_settings)
+        end
+        pcall(vektor_alife_engine.install_online_march_hooks)
+        pcall(vektor_alife_engine.install_disguise_dialog_hooks)
+        pcall(vektor_alife_engine.install_raid_guide_block_hooks)
+        pcall(vektor_alife_core.resync_all_disguised_squads_factions)
+        pcall(vektor_alife_core.precache_all_custom_raid_squads)
+        pcall(vektor_alife_engine.update_zone_transit_routes)
+        pcall(vektor_alife_engine.manage_completed_custom_targets)
+        vektor_alife_core.state.active_raids.duty_raids = vektor_alife_core.clean_duty_raid_list(vektor_alife_core.state.active_raids.duty_raids)
+        pcall(vektor_alife_raids.manage_military_exo_raid)
+        pcall(vektor_alife_tactics.manage_exo_north_migration, false)
+        pcall(vektor_alife_raids.manage_merc_legend_exile, false)
+        pcall(vektor_alife_raids.manage_lab_descents)
+        pcall(vektor_alife_events.PRIPYAT_BS.rebuild_squad_set)
+        -- Разносим стартовые фазы онлайн-сканеров, чтобы они не схлопывались в один кадр после загрузки сейва
+        local rt_st = vektor_alife_core.runtime
+        rt_st.last_online_march_check       = now + 250
+        rt_st.last_greed_check              = now + 550
+        rt_st.last_urban_check              = now + 850
+        rt_st.last_dynamic_check            = now + 1150
+        rt_st.last_rad_sickness_check       = now + 1450
+        rt_st.last_routine_online_check     = now + 1750
+        rt_st.last_contract_online_check    = now + 2050
+        rt_st.last_life_online_check        = now + 2350
+        rt_st.last_predator_online_check    = now + 2650
+        rt_st.last_mutant_eco_online_check  = now + 2950
+        rt_st.last_living_stalkers_chk      = now + 3250
+        rt_st.last_debug_map_update         = now + 3550
+        rt_st.ops_pipeline_idx              = 1
+        rt_st.ops_pipeline_next_ms          = now + 1800
+        vektor_alife_core.clog("V.E.K.T.O.R. A-LIFE v1.0 Modular active! (100%% Standalone, MCM-Ready)")
+    end
+
+    if vektor_alife_core.state.greed_goodwill_guard and next(vektor_alife_core.state.greed_goodwill_guard) ~= nil then
+        if now >= (vektor_alife_core.runtime.last_goodwill_guard_check or 0) then
+            vektor_alife_core.runtime.last_goodwill_guard_check = now + 250
+            pcall(vektor_alife_core.restore_guarded_goodwill)
+        end
+    end
+
+    local close_t = vektor_alife_core.runtime.disguise_close_talk_until or 0
+    if close_t > 0 then
+        if now <= close_t and (close_t - now) <= 2000 then
+            if db and db.actor and type(db.actor.is_talking) == "function" and db.actor:is_talking() and type(db.actor.stop_talk) == "function" then
+                pcall(db.actor.stop_talk, db.actor)
+                vektor_alife_core.runtime.disguise_close_talk_until = 0
+            end
+        else
+            vektor_alife_core.runtime.disguise_close_talk_until = 0
+        end
+    end
+
+    -- 1. Мгновенные покадровые очереди и активные интерактивные сессии (нулевая задержка реакции!)
+    pcall(vektor_alife_core.process_deferred_hot_callback_queues)
+    if rt_u.pending_vulture_event then
+        pcall(process_pending_vulture_event, now)
+    end
+    if rt_u.pending_post_guard_alerts and next(rt_u.pending_post_guard_alerts) ~= nil then
+        pcall(vektor_alife_tactics.process_pending_post_guard_alerts)
+    end
+    if (rt_u.session_start_ms or 0) <= 0 or (rt_u.pda_tip_queue and #rt_u.pda_tip_queue > 0) then
+        pcall(vektor_alife_core.process_pda_tip_queue, now)
+    end
+    if rt_u.disguise_talk_session then
+        pcall(vektor_alife_raids.tick_disguise_talk_session, now)
+    end
+    local corpse_drag_active_now = (rt_u.camp_corpse_drag and next(rt_u.camp_corpse_drag) ~= nil) or false
+    if corpse_drag_active_now then
+        pcall(vektor_alife_tactics.tick_campfire_corpse_drag_online, now)
+    end
+    if rt_u.pending_merc_dc_ambush_why then
+        pcall(vektor_alife_raids.update_merc_dc_stealth_online, now)
+    end
+    if rt_u.pending_merc_lim_ambush_why then
+        pcall(vektor_alife_raids.update_merc_lim_stealth_online, now)
+    end
+    if rt_u.pending_freedom_radar_alarm then
+        pcall(vektor_alife_raids.update_freedom_radar_monolith_contact_online, now)
+    end
+    if rt_u.pripyat_bs_runtime and rt_u.pripyat_bs_runtime.has_pending_wake then
+        pcall(vektor_alife_events.update_pripyat_bloodsuckers_online, now)
+    end
+    pcall(vektor_alife_life.tick_psi_sickness_frame, now)
+    local cur_lvl_u = (level and type(level.name) == "function") and level.name() or nil
+    if cur_lvl_u == "jupiter" then
+        pcall(vektor_alife_raids.update_jupiter_plant_garrison_online, now)
+    elseif cur_lvl_u == "zaton" then
+        pcall(vektor_alife_raids.update_zaton_isg_garrison_online, now)
+    elseif rt_u.jupiter_garrison_nav and next(rt_u.jupiter_garrison_nav) ~= nil then
+        rt_u.jupiter_garrison_nav = {}
+    end
+    if cur_lvl_u == "pripyat" then
+        pcall(vektor_alife_raids.update_merc_exile_indoor_online, now)
+    elseif rt_u.merc_exile_nav and next(rt_u.merc_exile_nav) ~= nil then
+        rt_u.merc_exile_nav = {}
+    end
+
+    -- 2. Плановые онлайн-сканеры (у каждого внутри свой таймер 0.45–10 сек): тикаем раз в 200 мс вместо 60 раз/сек!
+    local nt200 = rt_u.next_online_200ms_tick or 0
+    if now >= nt200 or (nt200 - now) > 5000 then
+        rt_u.next_online_200ms_tick = now + 200
+        pcall(vektor_alife_engine.update_raid_spawn_musters, now)
+        pcall(vektor_alife_engine.update_online_custom_squads_march, now)
+        pcall(vektor_alife_engine.update_debug_map_hud, now, false)
+        pcall(vektor_alife_tactics.update_loner_greed, now)
+        pcall(vektor_alife_tactics.update_urban_building_sweep, now)
+        pcall(vektor_alife_events.update_pripyat_bloodsuckers_online, now)
+        pcall(vektor_alife_events.update_monolith_gold_rush_hunters_online, now)
+        pcall(vektor_alife_tactics.update_dynamic_stalker_interactions, now)
+        pcall(vektor_alife_tactics.update_npc_radiation_sickness_online, now, false)
+        pcall(vektor_alife_tactics.update_rad_sos_map_spots_blink, now)
+        if not corpse_drag_active_now then
+            pcall(vektor_alife_tactics.tick_campfire_corpse_drag_online, now)
+        end
+        pcall(vektor_alife_raids.update_freedom_snipers, now)
+        pcall(vektor_alife_raids.update_freedom_radar_monolith_contact_online, now)
+        pcall(vektor_alife_raids.update_merc_dc_stealth_online, now)
+        pcall(vektor_alife_raids.update_merc_lim_stealth_online, now)
+        pcall(vektor_alife_raids.update_disguised_squads_online, now)
+        pcall(vektor_alife_raids.update_csky_x8_muster_online, now)
+        pcall(vektor_alife_raids.update_csky_x8_garrison_online, now)
+        pcall(vektor_alife_raids.update_monolith_cnpp_hunter_online, now)
+        pcall(vektor_alife_routines.update_routines_online, now)
+        pcall(vektor_alife_traders.update_trader_contracts_online, now)
+        pcall(vektor_alife_life.update_life_online, now)
+        pcall(vektor_alife_life.update_predator_hunts_online, now)
+        pcall(vektor_alife_life.update_mutant_prey_flee_online, now)
+        pcall(vektor_alife_life.update_controller_escorts_online, now)
+        pcall(vektor_alife_dynamics.update_investigations_online, now)
+        pcall(vektor_alife_dynamics.update_living_stalkers_online, now)
+    end
+
+    -- Конвейер стратегических менеджеров (16 лёгких слотов x 950 мс = полный цикл ~15.2 сек без залпового пика ЦП в один кадр!)
+    local rt_ops = vektor_alife_core.runtime
+    if now >= (rt_ops.ops_pipeline_next_ms or 0) then
+        rt_ops.ops_pipeline_next_ms = now + 950
+        local slot = tonumber(rt_ops.ops_pipeline_idx) or 1
+        rt_ops.ops_pipeline_idx = (slot >= 16) and 1 or (slot + 1)
+        vektor_alife_core.ensure_state_tables()
+
+        if slot == 1 then
+            pcall(vektor_alife_core.cleanup_stale_temp_probe_detectors)
+            pcall(vektor_alife_core.restore_guarded_goodwill)
+            pcall(vektor_alife_engine.update_zone_transit_routes)
+            pcall(vektor_alife_engine.manage_completed_custom_targets)
+        elseif slot == 2 then
+            pcall(vektor_alife_engine.update_custom_raids_offline_combat, now)
+        elseif slot == 3 then
+            pcall(vektor_alife_raids.manage_military_exo_raid)
+            pcall(vektor_alife_raids.manage_military_deadcity_and_marsh)
+            pcall(vektor_alife_raids.manage_army_agr_underground_garrison, false)
+        elseif slot == 4 then
+            pcall(vektor_alife_raids.manage_jupiter_plant_garrison, false)
+            pcall(vektor_alife_raids.manage_zaton_isg_garrison, false)
+            pcall(vektor_alife_raids.manage_merc_deadcity_stealth_response, false)
+        elseif slot == 5 then
+            pcall(vektor_alife_raids.manage_duty_raids)
+            pcall(vektor_alife_raids.manage_duty_labs, false)
+        elseif slot == 6 then
+            pcall(vektor_alife_raids.manage_mercenary_bounty_hunt)
+            pcall(vektor_alife_raids.manage_mercenary_limansk_and_labs)
+        elseif slot == 7 then
+            pcall(vektor_alife_engine.update_custom_raids_offline_combat, now)
+            pcall(vektor_alife_raids.manage_isg_labs, false)
+            pcall(vektor_alife_raids.manage_base_spies, false)
+            pcall(vektor_alife_raids.manage_bandit_operations, false)
+        elseif slot == 8 then
+            pcall(vektor_alife_raids.manage_freedom_operations)
+        elseif slot == 9 then
+            pcall(vektor_alife_raids.manage_monolith_crusade)
+        elseif slot == 10 then
+            pcall(vektor_alife_raids.manage_monolith_x19_counterattack, false)
+            pcall(vektor_alife_raids.manage_monolith_radar_garrison, false)
+            pcall(vektor_alife_raids.manage_monolith_cnpp_hunter, false)
+            pcall(vektor_alife_raids.manage_monolith_limansk_raid, false)
+        elseif slot == 11 then
+            pcall(vektor_alife_raids.manage_sin_operations, false)
+            pcall(vektor_alife_raids.manage_csky_x8_raid, false)
+            pcall(vektor_alife_raids.manage_lab_descents)
+        elseif slot == 12 then
+            pcall(vektor_alife_engine.update_custom_raids_offline_combat, now)
+            pcall(vektor_alife_events.manage_north_gold_rush, false)
+            pcall(vektor_alife_events.manage_pripyat_stalker_expeditions, false)
+            pcall(vektor_alife_events.manage_pripyat_bloodsuckers, false)
+            pcall(vektor_alife_events.manage_zaton_vnz_bloodsuckers, false)
+        elseif slot == 13 then
+            pcall(vektor_alife_tactics.manage_base_guard_rotation, false)
+            pcall(vektor_alife_tactics.manage_exo_north_migration, false)
+            pcall(vektor_alife_raids.manage_merc_legend_exile, false)
+        elseif slot == 14 then
+            pcall(vektor_alife_routines.manage_routines_strategic, false)
+        elseif slot == 15 then
+            pcall(vektor_alife_traders.manage_trader_contracts_strategic, false)
+            pcall(vektor_alife_life.manage_offline_career_progression, false)
+        elseif slot == 16 then
+            pcall(vektor_alife_life.manage_predator_hunts_strategic, false, false)
+            pcall(vektor_alife_life.manage_controller_escorts_strategic, false)
+            pcall(vektor_alife_dynamics.manage_zone_dynamics_strategic, false)
+            rt_ops.last_ops_check = now + 15000
+        end
+    end
+end
+
+function save_state(m_data)
+    pcall(vektor_alife_core.process_deferred_hot_callback_queues)
+    pcall(vektor_alife_core.restore_all_forced_online_nudges)
+    m_data.vektor_alife_state = vektor_alife_core.state
+end
+
+function load_state(m_data)
+    pcall(vektor_alife_engine.clear_debug_map_hud)
+    pcall(vektor_alife_life.clear_all_psi_sos_map_spots)
+    pcall(vektor_alife_tactics.clear_all_rad_sos_map_spots)
+    vektor_alife_core.reset_runtime_caches(true)
+    vektor_alife_core.runtime.first_log_done    = false
+    vektor_alife_core.runtime.npc_trade_session = 0
+    if type(m_data.vektor_alife_state) == "table" then
+        vektor_alife_core.replace_state_in_place(m_data.vektor_alife_state)
+    else
+        vektor_alife_core.replace_state_in_place({})
+    end
+    vektor_alife_core.sanitize_session_ms_timers(true)
+    if vektor_alife_mcm and type(vektor_alife_mcm.apply_mcm_settings) == "function" then
+        pcall(vektor_alife_mcm.apply_mcm_settings)
+    end
+    pcall(vektor_alife_events.PRIPYAT_BS.rebuild_squad_set)
+end
+
+function on_npc_use_reclaim_probe_detector(npc, who)
+    if not npc then return end
+    pcall(vektor_alife_engine.install_disguise_dialog_hooks)
+    pcall(vektor_alife_engine.install_raid_guide_block_hooks)
+    local nid = (type(npc.id) == "function" and npc:id()) or npc.id
+    if nid and vektor_alife_core.runtime and vektor_alife_core.runtime.art_probe_nav then
+        vektor_alife_core.runtime.art_probe_nav[nid] = nil
+    end
+    pcall(vektor_alife_core.reclaim_temp_probe_detector, npc, "actor_use")
+end
+
+function on_level_changing()
+    pcall(vektor_alife_core.process_deferred_hot_callback_queues)
+    pcall(vektor_alife_core.reclaim_all_temp_probe_detectors, "level_change")
+    pcall(vektor_alife_core.restore_all_forced_online_nudges)
+    pcall(vektor_alife_engine.clear_debug_map_hud)
+    pcall(vektor_alife_life.clear_all_psi_sos_map_spots)
+    pcall(vektor_alife_tactics.clear_all_rad_sos_map_spots)
+    vektor_alife_core.reset_runtime_caches(false)
+    vektor_alife_core.sanitize_session_ms_timers(false)
+    pcall(vektor_alife_events.PRIPYAT_BS.rebuild_squad_set)
+    pcall(vektor_alife_core.precache_all_custom_raid_squads)
+end
+
+function on_game_start()
+    RegisterScriptCallback("npc_on_update", vektor_alife_engine.fix_phantom_danger_on_loot)
+    RegisterScriptCallback("npc_on_use", on_npc_use_reclaim_probe_detector)
+    RegisterScriptCallback("npc_on_use", vektor_alife_life.on_npc_use_psi_aid)
+    RegisterScriptCallback("npc_on_use", vektor_alife_raids.on_npc_use_disguise_check)
+    RegisterScriptCallback("on_key_press", vektor_alife_life.on_key_press_psi_aid)
+    RegisterScriptCallback("on_key_press", vektor_alife_raids.on_key_press_disguise_talk)
+    RegisterScriptCallback("npc_on_before_hit", npc_on_before_hit_wake_unmute)
+    RegisterScriptCallback("npc_on_hit_callback", npc_on_hit_actor_claim)
+    pcall(vektor_alife_engine.install_alife_hooks)
+    RegisterScriptCallback("on_enemy_eval", vektor_alife_engine.on_enemy_eval_immortal_guard)
+    RegisterScriptCallback("actor_on_info_callback", vektor_alife_events.on_actor_info_callback)
+    RegisterScriptCallback("actor_on_update", actor_on_update)
+    RegisterScriptCallback("npc_on_death_callback", npc_on_death_vultures)
+    RegisterScriptCallback("monster_on_update", vektor_alife_engine.on_monster_update_sin_truce)
+    RegisterScriptCallback("monster_on_before_hit", vektor_alife_events.on_pripyat_bs_before_hit)
+    RegisterScriptCallback("monster_on_hit_callback", vektor_alife_events.on_pripyat_bs_hit)
+    RegisterScriptCallback("monster_on_hit_callback", vektor_alife_life.on_predator_mob_hit)
+    RegisterScriptCallback("monster_on_death_callback", vektor_alife_events.on_pripyat_bs_death)
+    RegisterScriptCallback("monster_on_death_callback", vektor_alife_life.on_predator_mob_death)
+    RegisterScriptCallback("monster_on_death_callback", vektor_alife_dynamics.on_online_death_hotspot)
+    RegisterScriptCallback("save_state", save_state)
+    RegisterScriptCallback("load_state", load_state)
+    RegisterScriptCallback("on_before_level_changing", on_level_changing)
+end

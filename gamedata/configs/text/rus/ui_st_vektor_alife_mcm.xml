@@ -1,0 +1,1429 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <!-- V.E.K.T.O.R. A-LIFE v1.0 MCM (Russian Localization) -->
+    <string id="ui_mcm_menu_vektor_alife">
+        <text>V.E.K.T.O.R. A-LIFE</text>
+    </string>
+    <string id="ui_mcm_menu_va_general">
+        <text>Общие настройки</text>
+    </string>
+    <string id="ui_mcm_menu_va_raids">
+        <text>Рейды и Фракции</text>
+    </string>
+    <string id="ui_mcm_menu_va_tactics">
+        <text>Тактика и Выживание</text>
+    </string>
+    <string id="ui_mcm_menu_va_routines">
+        <text>Рутины НПС</text>
+    </string>
+    <string id="ui_mcm_menu_va_mutants">
+        <text>Мутанты</text>
+    </string>
+    <string id="ui_mcm_menu_va_traders">
+        <text>Торговцы и Контракты</text>
+    </string>
+    <string id="ui_mcm_menu_va_events">
+        <text>Крупные События</text>
+    </string>
+
+    <!-- === Общие настройки (va_general) === -->
+    <string id="ui_mcm_vektor_alife_title_gen_core">
+        <text>Основные параметры V.E.K.T.O.R. A-LIFE</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_console_log_enabled">
+        <text>Логирование в консоль</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_console_log_enabled_desc">
+        <text>Выводит подробные служебные сообщения V.E.K.T.O.R. A-LIFE в игровую консоль (~). Полезно для отслеживания рейдов, рутин и отладки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_enabled">
+        <text>Отладочный HUD на карте КПК</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_enabled_desc">
+        <text>Показывает маркеры активных отрядов V.E.K.T.O.R. на карте КПК с подробной подсказкой при наведении (фракция, ID, задача, цель, онлайн/оффлайн). Независимые маркеры, не сохраняются в сейвы.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_mutants">
+        <text>Показывать на карте КПК мутантов V.E.K.T.O.R.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_mutants_desc">
+        <text>Если выключено, на карте КПК скрываются метки мутантов под управлением мода (охотящиеся стаи хищников и свиты контролёров). Логова припятских кровососов скрыты с карты всегда.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_isg">
+        <text>Показывать на карте КПК бойцов ИИГ</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_isg_desc">
+        <text>Если выключено (по умолчанию), отряды и патрули ИИГ под управлением V.E.K.T.O.R. не отображаются на карте КПК, сохраняя секретность их операций.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_raid_news_enabled">
+        <text>Сообщения о рейдах и событиях в ПДА</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_raid_news_enabled_desc">
+        <text>Включает атмосферные радиоперехваты, донесения группировок и уведомления о крупных операциях в общем канале ПДА.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_news_filter">
+        <text>Фильтр сообщений ПДА по фракциям</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_news_filter_desc">
+        <text>Определяет, от каких группировок приходят новости и донесения V.E.K.T.O.R. в ПДА: от всех вообще, от своей фракции, союзников и нейтралов (враги скрыты), или только от своей фракции. Личные сообщения (угрозы грабителей, предупреждения сканера КПК, награды игроку) приходят всегда.</text>
+    </string>
+    <string id="ui_mcm_lst_va_news_all">
+        <text>От всех вообще</text>
+    </string>
+    <string id="ui_mcm_lst_va_news_friendly">
+        <text>Своя фракция, союзники и нейтралы</text>
+    </string>
+    <string id="ui_mcm_lst_va_news_own">
+        <text>Только своя фракция</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_gen_alife">
+        <text>Симуляция рейдов, оффлайн-бой и выброс</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_raid_hold_game_hours">
+        <text>Удержание цели рейда (игровых часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_raid_hold_game_hours_desc">
+        <text>Сколько игровых часов рейдовый отряд удерживает захваченную точку перед переходом в свободный A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_hold_game_mins">
+        <text>Удержание точки SOS / Стервятниками (игр. мин.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_hold_game_mins_desc">
+        <text>Сколько игровых минут отряды Стервятников и группы поддержки SOS задерживаются на месте стычки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_raid_combat">
+        <text>Оффлайн-бой для рейдовых отрядов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_raid_combat_desc">
+        <text>Разрешает рейдовым отрядам V.E.K.T.O.R. вступать в симуляционный бой с врагами в оффлайне на соседних локациях (бессмертные и сервисные НПС защищены). Автоматически отключается, если в настройках игры выключена симуляция оффлайн-боёв.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_combat_dist">
+        <text>Дистанция сближения в оффлайн-бое (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_combat_dist_desc">
+        <text>Максимальная дистанция между враждебными отрядами на одной локации для запуска оффлайн-стычки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_surge_shelter_enabled">
+        <text>Укрытие от выброса и пси-шторма</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_surge_shelter_enabled_desc">
+        <text>При первой сирене выброса или пси-шторма рейдовые и рутинные отряды временно уходят в ближайшее безопасное укрытие (surge_hide), а после волны продолжают марш.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_multi_squad_chance">
+        <text>Шанс выбора отряда от 2+ чел. вместо одиночки (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_multi_squad_chance_desc">
+        <text>Распределение при выдаче новых рутин, контрактов торговцев, SOS, живых потребностей и мародёров: по умолчанию 70% шанс взять отряд от 2+ бойцов и 30% — одиночку. При 100% одиночки строго исключаются; уже выданные ранее задачи не сбрасываются.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_gen_scale">
+        <text>Общая активность и нагрузка (сталкеры и мутанты)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_stalker_activity_scale_pct">
+        <text>Масштаб активности сталкеров V.E.K.T.O.R. (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_stalker_activity_scale_pct_desc">
+        <text>Единый множитель лимитов сталкерских отрядов под управлением V.E.K.T.O.R. (рутины: поиск артефактов, рэкет, охота на мутантов, разведка, дневные и ночные привалы, ночная охота; контракты торговцев, экспедиции в Припять, следователи, живой быт и ночные налёты бандитов). 25–50% — минимум нагрузки для слабых ПК; 100% — стандартный баланс; 150–250% — максимум живой Зоны для мощных ПК.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_mutant_activity_scale_pct">
+        <text>Масштаб активности мутантов V.E.K.T.O.R. (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_mutant_activity_scale_pct_desc">
+        <text>Единый множитель лимитов мутантов под управлением V.E.K.T.O.R. (выслеживание добычи хищниками, свиты контролёров, бегство слабых стай от альфа-хищников, лимит пси-болезни и логова припятских кровососов). 25–50% — минимум нагрузки для слабых ПК; 100% — стандартный баланс; 150–250% — максимум активности мутантов. Если на вкладке «Мутанты» выключен тумблер «Управлять мутантами V.E.K.T.O.R. A-LIFE», этот ползунок автоматически перестаёт работать.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_gen_maintenance">
+        <text>Обновление и сброс настроек</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_reset_all_to_defaults">
+        <text>Сбросить все 7 вкладок V.E.K.T.O.R. к актуальным дефолтам</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_reset_all_to_defaults_desc">
+        <text>Одноразовая кнопка: поставьте галочку и нажмите «Применить», чтобы разом обновить и сбросить все параметры на всех 7 вкладках V.E.K.T.O.R. A-LIFE к актуальным значениям по умолчанию. После нажатия галочка автоматически снимется (переоткройте меню MCM, чтобы обновить отображение ползунков). При обычных обновлениях мода изменённые дефолты также подтягиваются автоматически без потери ваших ручных настроек.</text>
+    </string>
+
+    <!-- === Рейды и Фракции (va_raids) === -->
+    <string id="ui_mcm_vektor_alife_title_raids_army">
+        <text>Военные (спецгруппа СКАТ на ЧАЭС, Мёртвый город и Болота)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_enabled">
+        <text>Вахта военных в СКАТ на ЧАЭС (Агропром -&gt; Радар -&gt; Припять -&gt; ЧАЭС)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_enabled_desc">
+        <text>Элитная штурмовая рота военных профи в СКАТ прорывается на ЧАЭС и сменяется по вахте.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_cd_days">
+        <text>Военные СКАТ: перезарядка после гибели (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_cd_days_desc">
+        <text>Через сколько игровых дней после полной гибели отряда на ЧАЭС выдвигается новая группа.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_shift_days">
+        <text>Военные СКАТ: интервал смены вахты (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_shift_days_desc">
+        <text>Как часто с Агропрома выходит сменный отряд на ЧАЭС, отпуская старый отряд в свободный A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_size">
+        <text>Военные СКАТ: численность отряда (чел.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_size_desc">
+        <text>Количество бойцов профи в штурмовой группе военных в СКАТ.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_force_skat_vis">
+        <text>Военные СКАТ: принудительные визуалы СКАТ-9М</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_force_skat_vis_desc">
+        <text>Заменяет модели экзоскелетов в штурмовом отряде военных на бронекостюмы СКАТ-9М для сохранения лора.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_enabled">
+        <text>Штурмы военных в Мёртвый город</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_enabled_desc">
+        <text>Регулярный рейд армейского спецназа против наёмников в Мёртвом городе.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_cd_days">
+        <text>Военные в Мёртвый город: откат после гибели (дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_cd_days_desc">
+        <text>Интервал перезапуска рейда военных в Мёртвый город после уничтожения предыдущего отряда.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_sq_size">
+        <text>Военные в Мёртвый город: размер отряда (чел.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_sq_size_desc">
+        <text>Число военных в штурмовой группе на Мёртвый город.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_enabled">
+        <text>Рейды военных на Болота</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_enabled_desc">
+        <text>Вылазки армейских патрулей с Кордона и Агропрома на территорию Болот.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_cd_days">
+        <text>Военные на Болота: откат после гибели (дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_cd_days_desc">
+        <text>Интервал перезапуска рейда военных на Болота после гибели прошлого отряда.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_sq_size">
+        <text>Военные на Болота: размер отряда (чел.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_sq_size_desc">
+        <text>Число бойцов в рейдовой группе военных на Болотах.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_raids_duty_freedom">
+        <text>Долг и Свобода (Армейские Склады, Барьер и Снайперы)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_enabled">
+        <text>Штурмы Долга на базу Свободы (АС)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_enabled_desc">
+        <text>Ударная колонна Долга (по умолчанию 2x6 = 12 бойцов) выходит строго из Бара на штурм и удержание базы Свободы на Армейских Складах.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_cd_days">
+        <text>Рейды Долга: откат после гибели (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_cd_days_desc">
+        <text>Через сколько игровых дней после гибели штурмовых отрядов Долга начинается новый марш.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_cycle_days">
+        <text>Рейды Долга: гарантированный цикл (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_cycle_days_desc">
+        <text>Максимальный срок до перезапуска штурма, даже если часть старого отряда выжила и разбрелась.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_sq">
+        <text>Рейды Долга: число отрядов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_sq_desc">
+        <text>Количество одновременно отправляемых ударных отрядов Долга на АС.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_sq_size">
+        <text>Рейды Долга: бойцов в отряде</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_sq_size_desc">
+        <text>Численность каждого штурмового отряда Долга.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_counter_cd_hours">
+        <text>Контратака Свободы на АС: интервал (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_counter_cd_hours_desc">
+        <text>Как часто Свобода отправляет резервы на освобождение своей базы при её захвате Долгом.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_enabled">
+        <text>Операции Свободы (Барьер и перехват)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_enabled_desc">
+        <text>Подкрепления Свободы на Барьер и мобильные группы перехвата в Рыжем Лесу и на АС.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_cd_days">
+        <text>Операции Свободы: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_cd_days_desc">
+        <text>Интервал перезапуска групп Свободы на Барьере и перехвате.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_enabled">
+        <text>Свобода: задача «Засада на Долг» (Свалка)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_enabled_desc">
+        <text>Свободный отряд Свободы (без искусственного спавна) выходит в обход Бара на Свалку и выискивает отряды Долга на основных смартах (блокпост у Бара, Депо, Барахолка, остановка).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_cd_hours">
+        <text>Засада на Долг (Свалка): откат (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_cd_hours_desc">
+        <text>Интервал между вылазками свободных отрядов Свободы на Свалку для охоты на Долг (по умолчанию 12 игровых часов).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_aw_ambush_enabled">
+        <text>Засада снайперов Свободы на хуторе АС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_aw_ambush_enabled_desc">
+        <text>Упреждающая засада снайперов на хуторе при приближении штурма Долга к Армейским Складам.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_raids_mercs">
+        <text>Синдикат Наёмников (Контракты, Легенды, Лиманск)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_enabled">
+        <text>Охота Синдиката на игрока</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_enabled_desc">
+        <text>Отправка группы ликвидаторов Синдиката за главным героем при достижении требуемого ранга.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_min_rank">
+        <text>Охота на игрока: минимальный ранг ГГ</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_min_rank_desc">
+        <text>Минимальный ранг главного героя, начиная с которого Синдикат может выдать заказ на его голову.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_cd_days">
+        <text>Охота на игрока: откат после гибели киллеров (дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_cd_days_desc">
+        <text>Интервал до нового заказа Синдиката после уничтожения предыдущего отряда охотников.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_chance">
+        <text>Охота на игрока: шанс запуска (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_chance_desc">
+        <text>Вероятность срабатывания контракта при готовом таймере.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_sq_size">
+        <text>Охота на игрока: размер отряда киллеров</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_sq_size_desc">
+        <text>Число бойцов Синдиката в группе охотников за игроком.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_hunt_enabled">
+        <text>Охота Синдиката на НПС ранга «Легенда»</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_hunt_enabled_desc">
+        <text>Синдикат выслеживает симуляционных сталкеров ранга Легенда (а беглые Легенды наёмников скрываются в зданиях Припяти).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_cd_days">
+        <text>Охота на НПС-Легенд: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_cd_days_desc">
+        <text>Интервал между контрактами Синдиката на сталкеров ранга Легенда.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_exile_max_sq">
+        <text>Максимум беглых Легенд в Припяти (отрядов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_exile_max_sq_desc">
+        <text>Жёсткий лимит числа отрядов беглых Легенд наёмников в безопасных зданиях Окраин Припяти.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_enabled">
+        <text>Штурмы Лиманска наёмниками</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_enabled_desc">
+        <text>Боевые рейды Синдиката из Мёртвого города в Лиманск.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_cd_days">
+        <text>Наёмники в Лиманск: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_cd_days_desc">
+        <text>Частота отправки штурмовых групп наёмников в Лиманск.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_raids_labs">
+        <text>Подземные лаборатории (Долг, Наёмники, ИИГ и ЧН X-8)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_descent_enabled">
+        <text>Реальный спуск отрядов внутрь лабораторий</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_descent_enabled_desc">
+        <text>Отряды Долга, Наёмников, ИИГ и ЧН реально спускаются в подземные уровни, работают внутри, поднимаются на поверхность (из Путепровода «Припять-1» — сквозным выходом в Окраины Припяти) и при необходимости отходят к ближайшему медику.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_inside_hold_hours">
+        <text>Время работы внутри лаборатории (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_inside_hold_hours_desc">
+        <text>Сколько игровых часов экспедиция работает и патрулирует внутри подземки до подъёма на поверхность (независимо от того, остались ли внутри враги).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_raids_max_cycle_days">
+        <text>Рейды в лаборатории: гарантированный цикл (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_raids_max_cycle_days_desc">
+        <text>Гарантированный (независящий от смерти) срок до запуска нового рейда в лаборатории для Долга и Наёмников (по умолчанию 12 игр. суток), даже если прошлый отряд ещё жив.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_enabled">
+        <text>Спуски Наёмников в лаборатории</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_enabled_desc">
+        <text>Спецгруппы Синдиката спускаются в случайные лаборатории Зоны за документацией.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_cd_days">
+        <text>Лаборатории Наёмников: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_cd_days_desc">
+        <text>Интервал между спусками спецгрупп Наёмников после гибели прошлого отряда.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_enabled">
+        <text>Спуски Долга в лаборатории и Путепровод</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_enabled_desc">
+        <text>Две штурмовые группы Долга (случайная лаборатория + Путепровод «Припять-1»).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_cd_days">
+        <text>Лаборатории Долга: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_cd_days_desc">
+        <text>Интервал перезапуска подземных зачисток Долга.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_enabled">
+        <text>Ежедневные вылазки ИИГ в лаборатории и Путепровод</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_enabled_desc">
+        <text>Раз в сутки стабильно спавнится отряд ИИГ (2–5 бойцов) под случайной маскировкой 50/50 учёных или одиночек (независимо от наличия ИИГ на карте) и направляется в случайную лабораторию (вкл. X-16 и Путепровод) либо на полный обход завода «Юпитер».</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_cd_days">
+        <text>Лаборатории ИИГ: интервал вылазок (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_cd_days_desc">
+        <text>Как часто спавнится скрытная группа ИИГ (2–5 бойцов под прикрытием учёных или одиночек) для рейда в случайную лабораторию, Путепровод или на завод «Юпитер» (по умолчанию 1 игр. сутки).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_enabled">
+        <text>Операция ЧН «Наследие» (Лаборатория X-8)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_enabled_desc">
+        <text>Ударный отряд Чистого Неба выдвигается с Болот в лабораторию X-8 в Припяти.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_cd_days">
+        <text>Операция ЧН X-8: повторный выход при гибели в пути (дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_cd_days_desc">
+        <text>Откат повторного выхода с Болот (по умолчанию 5 игровых суток), если отряд погиб по дороге, не дойдя до X-8.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_raids_other">
+        <text>Бандиты, Монолит и Грех</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ops_enabled">
+        <text>Бандиты: засады у переходов и ночные налёты</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ops_enabled_desc">
+        <text>Бандитские группы устраивают засады на ключевых дорогах, а ночью (21:00–04:00) живые отряды бандитов из мира (от 3 человек, без искусственного спавна) выходят в налёты на ближайшие стоянки и поселения.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ambush_cd_days">
+        <text>Бандитские засады: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ambush_cd_days_desc">
+        <text>Интервал формирования засадных групп бандитов у переходов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_cd_hours">
+        <text>Ночные налёты бандитов: откат (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_cd_hours_desc">
+        <text>Интервал между ночными вылазками живых отрядов бандитов (от 3 чел.) на поселения (по умолчанию 18 часов — налёты почти каждую ночь; слоты освобождаются сразу по завершении рейда или на рассвете).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_max_sq">
+        <text>Ночные налёты бандитов: макс. отрядов за ночь</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_max_sq_desc">
+        <text>Сколько живых отрядов бандитов (от 3 чел.) могут одновременно атаковать разные стоянки и поселения ночью (по умолчанию 2).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_enabled">
+        <text>Редкий крестовый поход Монолита</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_enabled_desc">
+        <text>Две параллельные ударные колонны фанатиков Монолита с зазором 12 игровых часов из Ц. Припяти через всю Зону: Западная (до Болот) и Центральная (через Базу Свободы и Бар до Кордона).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_cd_days">
+        <text>Поход Монолита: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_cd_days_desc">
+        <text>Через сколько игровых дней после гибели прошлого отряда Монолит собирает новый поход.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_sq_size">
+        <text>Поход Монолита: численность отряда</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_sq_size_desc">
+        <text>Количество фанатиков в крестовом походе Монолита.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_enabled">
+        <text>Гарнизон Монолита на проходе к «Выжигателю» (Радар)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_enabled_desc">
+        <text>Два стационарных отряда по 5 бойцов Монолита ранга Профи, жёстко удерживающих проход к «Выжигателю» на Радаре (не уводятся ни V.E.K.T.O.R., ни базовым A-Life).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_cd_days">
+        <text>Гарнизон «Выжигателя»: откат респавна (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_cd_days_desc">
+        <text>Через сколько игровых дней после гибели отряда гарнизона Монолит восполняет охрану на проходе к «Выжигателю» (по умолчанию 3 игровых дня).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_enabled">
+        <text>Элитный охотничий отряд Монолита на ЧАЭС (5 Мастеров)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_enabled_desc">
+        <text>Отряд из 5 бойцов Монолита строго ранга Мастер на ЧАЭС-1 и ЧАЭС-2. Выслеживает врагов на станции (в приоритете — экзоскелетчики); после гибели всех групп «Золотой лихорадки» отпускается в свободный A-Life и перестаёт возрождаться.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_cd_days">
+        <text>Охотники Монолита на ЧАЭС: откат респавна (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_cd_days_desc">
+        <text>Через сколько игровых суток после полной гибели элитной пятёрки Монолита на ЧАЭС выходит новый отряд (по умолчанию 5 игровых дней).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_enabled">
+        <text>Рейд Монолита в Лиманске (2x5 Ветеран/Эксперт)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_enabled_desc">
+        <text>Две ударные группы Монолита по 5 бойцов ранга Ветеран/Эксперт удерживают и патрулируют кварталы Лиманска для баланса против рейдов Наёмников.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_cd_days">
+        <text>Рейд Монолита в Лиманске: откат респавна (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_cd_days_desc">
+        <text>Через сколько игровых суток после гибели группы Монолита в Лиманске выходит подкрепление на этот слот (по умолчанию 3 игровых дня).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_ops_enabled">
+        <text>Грех: ночные вылазки</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_ops_enabled_desc">
+        <text>Ночные скрытные рейды бойцов Греха из Рыжего Леса и Лиманска.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_night_cd_days">
+        <text>Ночные вылазки Греха: откат (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_night_cd_days_desc">
+        <text>Интервал перезапуска ночных рейдов Греха.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_psi_sin">
+        <text>Пси-мутанты и взаимодействие с фракциями</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_enabled">
+        <text>Свита контролёра: 2 вооружённых зомбированных</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_enabled_desc">
+        <text>В оффлайне (вне видимости игрока) к контролёрам с заданным шансом один раз прикрепляется охрана из 2 вооружённых зомбированных сталкеров, которые ходят вместе с ним и прикрывают в бою.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_chance">
+        <text>Свита контролёра: шанс сопровождения (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_chance_desc">
+        <text>Вероятность (%), с которой контролёр в оффлайне получит эскорт из 2 вооружённых зомбированных (по умолчанию 30%).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sin_mutants_neutral">
+        <text>Грех: двусторонний нейтралитет с мутантами</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sin_mutants_neutral_desc">
+        <text>Мутанты и бойцы Греха взаимно не атакуют друг друга ни в онлайне, ни в оффлайне (игрока не затрагивает).</text>
+    </string>
+
+    <!-- === Тактика и Выживание (va_tactics) === -->
+    <string id="ui_mcm_vektor_alife_title_tac_greed">
+        <text>Жадность одиночек (ограбления без свидетелей)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_enabled">
+        <text>Включить ограбления одиночками без свидетелей</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_enabled_desc">
+        <text>Одиночки вдали от баз и без свидетелей могут решиться на разбойное нападение ради хабара и рублей (с защитой репутации ГГ при самообороне).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_npc_vs_npc_enabled">
+        <text>Ограбления НПС против других НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_npc_vs_npc_enabled_desc">
+        <text>Разрешает одиночкам-мародёрам нападать без свидетелей не только на игрока, но и на другие нейтральные отряды НПС.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_chance">
+        <text>Базовый шанс нападения (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_chance_desc">
+        <text>Базовая вероятность, что одиночка без свидетелей решится на ограбление.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_min_money">
+        <text>Мин. сумма у игрока для интереса грабителей (RU)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_min_money_desc">
+        <text>Количество рублей у игрока, начиная с которого он становится привлекательной целью (или при наличии артефактов).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_witness_radius">
+        <text>Радиус проверки свидетелей (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_witness_radius_desc">
+        <text>Если в этом радиусе есть посторонние сталкеры, грабитель не станет нападать.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_safe_radius">
+        <text>Безопасная зона вокруг баз (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_safe_radius_desc">
+        <text>Радиус вокруг баз группировок, внутри которого ограбления полностью запрещены.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_send_pda_warning">
+        <text>Сообщение грабителя в ПДА перед нападением</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_send_pda_warning_desc">
+        <text>Выводит в ПДА реплику-угрозу от нападающего одиночки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_live">
+        <text>Живой A-Life: Стервятники, Лут, SOS, Охрана и Информаторы</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_urban_sweep_enabled">
+        <text>Прочёсывание зданий (Припять, Лиманск, МГ, Завод «Юпитер»)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_urban_sweep_enabled_desc">
+        <text>Отряды в городских локациях активнее осматривают и занимают здания вместо бесцельного хождения по дорогам.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_vultures_enabled">
+        <text>Стервятники на месте свежих перестрелок</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_vultures_enabled_desc">
+        <text>Ближайшие свободные отряды и мутанты могут стягиваться к месту недавней крупной стычки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot">
+        <text>Защита добычи игрока от союзников и нейтралов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot_desc">
+        <text>Запрещает дружественным и нейтральным НПС обшаривать трупы, убитые игроком или его напарниками (врагам обыск разрешён).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot_dist">
+        <text>Радиус защиты добычи игрока (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot_dist_desc">
+        <text>Пока игрок ближе этой дистанции, союзники и нейтралы не трогают его трофеи. Ушёл дальше — могут подобрать остатки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_allied_sos_enabled">
+        <text>Союзные сигналы SOS и подкрепления</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_allied_sos_enabled_desc">
+        <text>Атакованные отряды запрашивают помощь, и ближайшие союзники могут выдвинуться на выручку.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_sos_only_actor_faction">
+        <text>Выводить SOS в ПДА только от фракции ГГ</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_sos_only_actor_faction_desc">
+        <text>Фильтрует текстовые SOS-сообщения в ПДА, оставляя только запросы помощи от вашей текущей группировки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_enabled">
+        <text>Оповещение соседних часовых поста при атаке</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_enabled_desc">
+        <text>При нападении на часового ближайшие охранники поста в пределах прямой видимости или ближнего боя получают сигнал тревоги и вступают в бой.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_dist">
+        <text>Радиус оповещения поста (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_dist_desc">
+        <text>Дистанция, на которой часовые передают тревогу соседям (не срывает дальние заставы на другом конце базы).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_enabled">
+        <text>Информаторы бандитов/наёмников о богатом ГГ</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_enabled_desc">
+        <text>В людных местах доносчик может сдать координаты богатого игрока засаде.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_min_money">
+        <text>Информаторы: порог богатства игрока (RU)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_min_money_desc">
+        <text>Минимальный капитал игрока, при котором им интересуются информаторы.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_chance">
+        <text>Информаторы: шанс доноса (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_chance_desc">
+        <text>Вероятность срабатывания наводки при посещении людного лагеря.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_rotation_rad">
+        <text>Ротация караулов, Миграция Экзо и Облучение НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_rotation_enabled">
+        <text>Смена караула и ротация охраны баз</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_rotation_enabled_desc">
+        <text>Часовые на постах регулярно меняются с отдыхающими у костра, а караульные отряды чередуют заставы и короткие патрули.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_post_shift_hours">
+        <text>Смена часовых Пост &lt;-&gt; Костёр (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_post_shift_hours_desc">
+        <text>Как часто часовые внутри базы меняются местами с бойцами у костра.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_squad_relief_hours">
+        <text>Ротация караульных отрядов (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_squad_relief_hours_desc">
+        <text>Как часто сменяются отряды на заставах и блокпостах баз.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_exo_north_migration_enabled">
+        <text>Миграция экзоскелетчиков на Глубокий Север</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_exo_north_migration_enabled_desc">
+        <text>Сталкеры в полноценных экзоскелетах и «Носорогах» (без учёта лёгких экзобронежилетов и протоэкзо) выселяются с Юга и Центра (включая Бар, ДТ, АС, Янтарь и Мёртвый Город) на Глубокий Север — в Лиманск, Рыжий лес, Юпитер, Затон, Припять и к ЧАЭС.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_enabled">
+        <text>Облучение неподготовленных НПС (только онлайн)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_enabled_desc">
+        <text>НПС в тряпичных масках, куртках и без противогаза копят фон Севера (Радар, ЧАЭС, Генераторы, Рыжий Лес, Припять, Лиманск, Янтарь); средняя броня с противогазом держит фон, но облучается в горячих очагах радиации (Кордон, Болота, Бар и сюжетные НПС исключены).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_threshold">
+        <text>Порог дозы облучения (усл. ед.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_threshold_desc">
+        <text>Чем выше значение, тем дольше незащищённый сталкер может находиться в опасной зоне до расхода антирада или падения.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_recovery_cd_mins">
+        <text>Иммунитет после антирада / лечения (реальн. мин.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_recovery_cd_mins_desc">
+        <text>Сколько реальных минут НПС не может снова упасть от радиации после приёма антирада или лечения игроком.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_pda_news">
+        <text>SOS-сообщения в ПДА от облучённых НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_pda_news_desc">
+        <text>Редкие просьбы о помощи в ПДА от сталкеров, свалившихся от лучевой болезни без антирада.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_dynamics">
+        <text>Динамика Зоны: Память боёв, Волны и Импровизация</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_enabled">
+        <text>Включить Динамику Зоны (мастер-тумблер)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_enabled_desc">
+        <text>Общий выключатель системы памяти горячих точек, пост-выбросных волн и импровизации отрядов. Выключите на время глубокой отладки, чтобы вернуть строго предсказуемое поведение.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspots_enabled">
+        <text>Память Зоны (карта горячих точек боёв)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspots_enabled_desc">
+        <text>Запоминает места недавних онлайн- и оффлайн-боёв: туда охотнее тянутся охотники, бандиты, хищники и контракты торговцев, а новички стараются обходить опасные сектора.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspot_ttl_hours">
+        <text>Срок памяти горячей точки (игровых часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspot_ttl_hours_desc">
+        <text>Через сколько игровых часов затишья точка недавнего боя остывает и удаляется из памяти Зоны.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_waves_enabled">
+        <text>Волны активности после Выброса / Пси-шторма</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_waves_enabled_desc">
+        <text>Сразу после окончания Выброса временно расширяет квоты артефактников, бандитских засад, контрактов и хищников, создавая живой контраст между затишьем и всплеском активности.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_wave_hours">
+        <text>Длительность пост-выбросной волны (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_wave_hours_desc">
+        <text>Сколько игровых часов длится волна охоты за свежими артефактами после Выброса.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_enabled">
+        <text>Отступление отрядов на базу при тяжёлых потерях</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_enabled_desc">
+        <text>Если полевой отряд на рутине или контракте потерял половину и более бойцов, он сворачивает задачу и отходит к ближайшей безопасной базе или в укрытие (явно подписано на отладочной карте КПК).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_chance">
+        <text>Шанс отступления отряда при тяжёлых потерях (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_chance_desc">
+        <text>Вероятность того, что отряд после потери половины и более бойцов свернёт задачу и отойдёт в безопасное место (по умолчанию 30% — остальные 70% сохраняют боевой дух и идут до конца).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_base_max_npcs">
+        <text>Лимит сталкеров на базе для отступления (увод в укрытия)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_base_max_npcs_desc">
+        <text>Если на любой базе уже находится указанное число сталкеров или больше (включая уже идущих туда отступающих), новые потрёпанные отряды уводятся в ближайшие небазовые здания и укрытия, чтобы базы не переполнялись и не вызывали фризов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_enabled">
+        <text>Следователи (поисковые группы на место гибели своих)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_enabled_desc">
+        <text>После гибели отряда поисковая группа выходит строго с ближайшей базы своей группировки (не более 1 закреплённого отряда на фракцию до его гибели), осматривает следы боя, докладывает в КПК о причине гибели и удерживает сектор ещё 1 игровой час (кроме бандитов, ренегатов, наёмников, ИИГ и Греха).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_max_squads">
+        <text>Макс. групп «Следователей» по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_max_squads_desc">
+        <text>Сколько фракций могут одновременно вести расследование гибели отрядов по всей Зоне (1–7, по умолчанию 3; строго 1 закреплённый отряд на фракцию до его гибели). Отряды в часовом удержании после доклада квоту не занимают.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_pda_news">
+        <text>Радиореплики в КПК о волнах и отступлениях</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_pda_news_desc">
+        <text>Редкие атмосферные сообщения в КПК после Выброса и при отходе потрёпанных отрядов на базу.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_living">
+        <text>Живой быт, припасы и локальные реакции сталкеров</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_stalkers_enabled">
+        <text>Включить живой быт и реакции сталкеров</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_stalkers_enabled_desc">
+        <text>Мастер-тумблер живого поведения сталкеров: приёмы пищи на привалах, бинокль дозорного, передышка после боя, походы за провизией и локальные тактические реакции на угрозы рядом.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_camp_acts_enabled">
+        <text>Бытовые штрихи на стоянках и после боя</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_camp_acts_enabled_desc">
+        <text>На привалах сталкеры реально достают еду или напиток из своего рюкзака, свободные бойцы на краю стоянки осматривают окрестности в бинокль, а после перестрелки пару секунд переводят дух и перевязываются.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_supply_run_enabled">
+        <text>Голод и походы за провизией к базам</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_supply_run_enabled_desc">
+        <text>Если у свободного полевого отряда закончилась готовая еда и вода, бойцы идут к своему/нейтральному торговцу провизией на локации (бункеры учёных — только для учёных, Янов закрыт для Долга). Если торговца нет — 20% шанс пойти на «Скадовск» (если Затон соседняя локация), иначе отряд получает голодную задачу «Поиск пищи» (обход окраин без телепатии и жарка добытого мяса у костра). Если сырое мясо уже в рюкзаке — сразу идут жарить к костру.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_medic_evac_enabled">
+        <text>Отход раненых к медику</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_medic_evac_enabled_desc">
+        <text>Если после боя ранен весь свободный полевой отряд (здоровье у всех ниже 50 % и ни у кого нет аптечек), отряд уходит к ближайшему дружественному или нейтральному медику на этой же локации (включая физический подход к медику на базе, без ограничения по переполнению базы), восстанавливает здоровье и берёт 1 аптечку при пустых запасах.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_danger_evade_enabled">
+        <text>Самосохранение новичков от угроз рядом</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_danger_evade_enabled_desc">
+        <text>Слабые группы новичков, оказавшиеся в 22–95 м от химеры, псевдогиганта, кровососа или тяжёлой перестрелки, оттягиваются в безопасный сектор и иногда предупреждают сталкеров в КПК.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_combat_assist_enabled">
+        <text>Инициатива ветеранов и Долга на звуки боя</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_combat_assist_enabled_desc">
+        <text>Свободные отряды ветеранов и Долга в радиусе 45–110 м выдвигаются на звуки стрельбы дружественных фракций против мутантов или общих врагов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_disguise">
+        <text>Маскировка и Шпионаж НПС (Ликвидаторы, ИИГ и Агенты у баз)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_enabled">
+        <text>Включить систему маскировки НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_enabled_desc">
+        <text>Разрешает спецгруппам Синдиката и ИИГ действовать под прикрытием в реальных комбезах нужной фракции (с родной нашивкой в рюкзаке как уликой и защитой репутации ГГ при упреждающем выстреле).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_merc_bounty_chance">
+        <text>Ликвидатор игрока под видом своей фракции (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_merc_bounty_chance_desc">
+        <text>Шанс, что ликвидаторы Синдиката по душу игрока выйдут в комбезах и под видом текущей фракции самого игрока (по умолчанию 100%). Для охоты на остальных НПС-Легенд действует расклад 50/50 (нейтралы или открытые наёмники).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_isg_labs_enabled">
+        <text>Маскировка групп ИИГ по пути к лабораториям</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_isg_labs_enabled_desc">
+        <text>Ежедневные отряды ИИГ (2–5 бойцов) просачиваются к цели под случайной маскировкой 50/50 Учёных или Одиночек (с нашивкой ИИГ как уликой). Перед спуском в подземную лабу прикрытие снимается, а после обхода завода «Юпитер» группа уходит в стоковый A-Life прямо в маскировке.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_enabled">
+        <text>Редкие шпионы-наводчики у крупных баз</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_enabled_desc">
+        <text>Агент или разведгруппа (1–3 бойца) Синдиката или ИИГ в чужих комбезах заходит в район крупной враждебной базы, собирает разведданные и отходит на свою базу (если их не раскусят часовые или игрок).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_cd_days">
+        <text>Шпион у базы: интервал вылазок (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_cd_days_desc">
+        <text>Минимальный интервал между вылазками шпионов-наводчиков у крупных баз Зоны (по умолчанию 4 игр. суток).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_guard_detect_enabled">
+        <text>Разоблачение шпионов Мастерами/Легендами при тесном контакте</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_guard_detect_enabled_desc">
+        <text>Раскусить ряженого агента могут только бодрствующие НПС ранга Мастер и выше (не спящие) при долгом тесном контакте: если агент стоит или сидит в пределах 2 м от них дольше 10 игровых минут.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_pda_news_enabled">
+        <text>Сводки в КПК о разоблачении шпионов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_pda_news_enabled_desc">
+        <text>Выводит сообщения в общий канал КПК, если часовые раскусили ряженого агента, а также радиоперехваты при уходе шпиона с данными.</text>
+    </string>
+
+    <!-- === Рутины НПС (va_routines) === -->
+    <string id="ui_mcm_vektor_alife_title_rt_art">
+        <text>Поиск артефактов и Рэкет бандитов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_enabled">
+        <text>Поиск артефактов в аномальных полях</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_enabled_desc">
+        <text>Сталкеры (кроме бандитов, ренегатов, военных, Монолита и Греха) выходят в аномальные поля, ищут артефакты и относят хабар на базу.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_squads">
+        <text>Макс. отрядов-артефактников по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_squads_desc">
+        <text>Общий лимит одновременно ищущих артефакты отрядов по всей Зоне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_per_level">
+        <text>Макс. артефактников на одной локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_per_level_desc">
+        <text>Ограничение числа отрядов-артефактников на одном уровне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_find_chance">
+        <text>Шанс находки артефакта при обходе поля (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_find_chance_desc">
+        <text>Базовый шанс успешной находки после сканирования поля (+5% для Мастеров и Легенд; сбалансировано под игровую экономику).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_actor_safe_dist">
+        <text>Защита артефактов рядом с игроком (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_actor_safe_dist_desc">
+        <text>НПС не подбирают реальные артефакты с земли, если игрок находится ближе этой дистанции.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_squad_cd_hours">
+        <text>Откат отряда после похода за артами (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_squad_cd_hours_desc">
+        <text>Пауза на отдых перед тем, как этот же отряд сможет взять новую рутину.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_issue_detector">
+        <text>Выдавать детектор командиру артефактников</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_issue_detector_desc">
+        <text>Если у командира артефактников нет своего детектора, на время сканирования аномалии ему временно выдаётся служебный «Отклик» для анимации работы, который мгновенно удаляется при гибели, торговле или уходе с поля (не попадает в лут и не влияет на экономику).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_pda_news">
+        <text>ПДА-сообщения о находках артефактов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_pda_news_desc">
+        <text>Редкие атмосферные сообщения в общий канал ПДА об удачных находках сталкеров.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_enabled">
+        <text>Рэкет и засады бандитов/ренегатов на тропах</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_enabled_desc">
+        <text>Вместо поиска артефактов бандиты и ренегаты устраивают засады на подходах к аномальным полям и тропам.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_max_squads">
+        <text>Макс. отрядов рэкетиров по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_max_squads_desc">
+        <text>Максимальное число бандитских/ренегатских засадных групп одновременно.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_rt_mutant">
+        <text>Охота на мутантов (кроме Монолита и Греха)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_enabled">
+        <text>Целенаправленная охота отрядов на мутантов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_enabled_desc">
+        <text>Отряды НПС выходят на зачистку стай мутантов, подобранных строго по рангу и силе отряда, и срезают трофеи.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_squads">
+        <text>Макс. охотничьих отрядов по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_squads_desc">
+        <text>Общий лимит одновременно охотящихся на мутантов отрядов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_per_level">
+        <text>Макс. охотников на одной локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_per_level_desc">
+        <text>Ограничение числа охотников на одном уровне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_trophy_chance">
+        <text>Шанс срезать трофей после зачистки (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_trophy_chance_desc">
+        <text>Вероятность получения части мутанта командиром отряда после уничтожения стаи.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_squad_cd_hours">
+        <text>Откат отряда после охоты (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_squad_cd_hours_desc">
+        <text>Пауза на отдых перед следующей рутиной этого отряда.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_pda_news">
+        <text>ПДА-сообщения об охоте на мутантов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_pda_news_desc">
+        <text>Редкие отчёты в ПДА за крупную добычу (химера, псевдогигант, бюрер, контролёр), а для Долга — также рапорты о зачистке любых логов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_rt_recon">
+        <text>Разведка (для ВСЕХ сталкерских фракций)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_enabled">
+        <text>Включить разведвыходы для всех фракций</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_enabled_desc">
+        <text>Отряды всех 12 группировок (включая Монолит и Грех) обходят 2-3 точки наблюдения, сканируют врагов и мутантов, передают зашифрованный радиодоклад и переходят в свободный A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_squads">
+        <text>Макс. разведгрупп по всей Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_squads_desc">
+        <text>Общий лимит одновременно действующих разведгрупп.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_per_level">
+        <text>Макс. разведгрупп на одной локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_per_level_desc">
+        <text>Ограничение числа разведгрупп на одном уровне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_min">
+        <text>Мин. контрольных точек маршрута</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_min_desc">
+        <text>Минимальное количество точек наблюдения в одном разведвыходе.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_max">
+        <text>Макс. контрольных точек маршрута</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_max_desc">
+        <text>Максимальное количество точек наблюдения в одном разведвыходе.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_point_hold_mins">
+        <text>Наблюдение на каждой точке (игр. мин.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_point_hold_mins_desc">
+        <text>Сколько игровых минут разведгруппа скрытно наблюдает за сектором на точке.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_scan_radius">
+        <text>Радиус обнаружения целей разведкой (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_scan_radius_desc">
+        <text>Дистанция, на которой разведчики фиксируют вражеские отряды и стаи мутантов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_squad_cd_hours">
+        <text>Откат отряда после разведки (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_squad_cd_hours_desc">
+        <text>Пауза на отдых перед следующей рутиной (после отката отряд сможет пойти в охоту, за артами или снова в разведку).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_pda_news">
+        <text>Радиодонесения разведки в ПДА</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_pda_news_desc">
+        <text>Зашифрованные радиодонесения разведки в ПДА — игрок получает сводки строго от своей группировки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_rt_night_trade">
+        <text>Ночной режим и Живая торговля между НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_enabled">
+        <text>Ночной режим (поиск укрытий и привал у костров)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_enabled_desc">
+        <text>В ночные часы обычные отряды сворачивают полевые вылазки и уходят к кострам/в укрытия (кроме Монолита, Греха и ночных бандитов-налётчиков; дневной привал сохранён).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_start_hour">
+        <text>Час начала ночного режима (0-23)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_start_hour_desc">
+        <text>Во сколько часов вечера сталкеры начинают уходить на ночлег.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_end_hour">
+        <text>Час рассвета и подъёма (0-23)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_end_hour_desc">
+        <text>Во сколько часов утра сталкеры просыпаются и возвращаются к дневным делам.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_max_squads">
+        <text>Макс. ночующих отрядов по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_max_squads_desc">
+        <text>Общий лимит отрядов, переводимых на ночной привал.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_sleep_enabled">
+        <text>Анимация сна у костра и под крышей</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_sleep_enabled_desc">
+        <text>Часть отряда спит/дремлет (минимум 1 дежурный бодрствует); при любой тревоге или выстреле все мгновенно просыпаются.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_ambient_sleep">
+        <text>Фоновый сон мирных сталкеров у костров (kamp)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_ambient_sleep_desc">
+        <text>Позволяет части обычных сталкеров, мирно сидящих у костров после начала ночи, также дремать.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_light_campfire">
+        <text>Разжигать потухшие костры на привале</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_light_campfire_desc">
+        <text>Ночующие отряды автоматически поджигают ближайший потухший костёр по прибытии на стоянку.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_enabled">
+        <text>Ночная охота (23:00–06:00: Одиночки, Долг, Свобода, Учёные, Наёмники)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_enabled_desc">
+        <text>Исключение из ночного привала: опытные отряды Одиночек, Долга («Истребление ночной нечисти»), Свободы, Учёных и Наёмников выходят ночью на пси-кровососов, кровососов, карликов, химер и бюреров.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_max_squads">
+        <text>Макс. отрядов ночных охотников по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_max_squads_desc">
+        <text>Общее число отрядов ночных охотников (квота равномерно распределяется между Одиночками, Долгом, Свободой, Учёными и Наёмниками).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_enabled">
+        <text>Дневной привал у костров (перекур)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_enabled_desc">
+        <text>В дневное время свободные отряды периодически заходят на привал к пустым и малолюдным кострам (перекур и посиделки без сна), чтобы стоянки не пустели.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_squads">
+        <text>Макс. отрядов на дневном привале по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_squads_desc">
+        <text>Общий лимит отрядов, одновременно отдыхающих на дневных привалах по всей Зоне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_per_level">
+        <text>Макс. отрядов на привале на одной локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_per_level_desc">
+        <text>Сколько отрядов одновременно могут устроить дневной привал у костров на одной локации.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_hold_mins">
+        <text>Длительность дневного привала (игр. мин.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_hold_mins_desc">
+        <text>Сколько игровых минут отряд сидит у костра на привале перед выходом обратно в путь.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_squad_cd_hours">
+        <text>Откат дневного привала для отряда (игр. ч.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_squad_cd_hours_desc">
+        <text>Через сколько игровых часов тот же отряд снова сможет уйти на дневной привал.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_light_campfire">
+        <text>Разжигать потухшие костры на дневном привале</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_light_campfire_desc">
+        <text>Отряды на дневном привале автоматически разжигают ближайший потухший костёр.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_camp_corpse_drag_enabled">
+        <text>Оттаскивание трупов от костров (только онлайн)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_camp_corpse_drag_enabled_desc">
+        <text>Свободные сталкеры у костров в онлайне аккуратно оттаскивают лежащие рядом трупы людей в сторону (8–12 м), не трогая добычу игрока под защитой лута. Максимум 1 тело одновременно; при застревании или тревоге тело сразу отпускается.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_enabled">
+        <text>Торговля и бартер между НПС (нулевая инфляция)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_enabled_desc">
+        <text>Строго в онлайне и на базах: нейтральные и дружественные НПС рядом периодически обмениваются излишками еды, медицины, трофеев и лишних патронов без спавна предметов и денег из воздуха.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_max_dist">
+        <text>Макс. дистанция сделки между НПС (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_max_dist_desc">
+        <text>На каком расстоянии два сталкера из разных отрядов могут провести бартер или продажу излишка.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_chance">
+        <text>Шанс сделки при встрече (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_chance_desc">
+        <text>Вероятность заключения бартера/покупки между подходящей парой.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_npc_cd_hours">
+        <text>Откат НПС между сделками (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_npc_cd_hours_desc">
+        <text>Как часто один и тот же сталкер может торговать с другими НПС.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_pda_news">
+        <text>Слухи о сделках НПС в ПДА</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_pda_news_desc">
+        <text>Выводит редкие сообщения о бартере сталкеров в ПДА (отключено по умолчанию, чтобы не перегружать ленту новостей).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_loot_cleanup_enabled">
+        <text>Авторазгрузка переполненных рюкзаков НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_loot_cleanup_enabled_desc">
+        <text>Периодически разгружает накопившийся хлам у НПС: на дружественных базах бойцы сдают лишние трофеи, чужие/непригодные патроны, дубликаты оружия и брони торговцу за рубли, а в поле (дальше 50 м от игрока) при сильном перегрузе сбрасывают балласт. Никогда не удаляет артефакты, КПК, нашивки, детекторы, квестовые предметы, 2 лучших ствола и свои патроны.</text>
+    </string>
+
+    <!-- === Торговцы и Контракты (va_traders) === -->
+    <string id="ui_mcm_vektor_alife_title_tr_contracts">
+        <text>Контракты НПС от торговцев (убийство / артефакт / мясо мутанта)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contracts_enabled">
+        <text>Включить выдачу контрактов НПС у торговцев</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contracts_enabled_desc">
+        <text>Свободные отряды берут заказы у торговцев и лидеров фракций (Сидорович, Бармен, Воронин, Петренко, Лукаш, Скряга, Локи, Кузнецов, Сахаров, Холод, Душман, Султан и др.) с учётом фракционной субординации и возвращаются за наградой.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_squads">
+        <text>Макс. активных контрактов по всей Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_squads_desc">
+        <text>Общий потолок одновременно выполняемых контрактных отрядов по всей Зоне (1–25, по умолчанию 8).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_per_level">
+        <text>Макс. контрактных отрядов на одной локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_per_level_desc">
+        <text>Ограничение числа заказных отрядов на одном уровне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_online_priority">
+        <text>Приоритет локации игрока</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_online_priority_desc">
+        <text>В первую очередь выдаёт новые контракты у торговца на текущей локации игрока, чтобы видеть работу отрядов вживую.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_allow_offline">
+        <text>Фоновая работа контрактов в оффлайне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_allow_offline_desc">
+        <text>Позволяет контрактам выдаваться и корректно завершаться на других локациях, чтобы отряды не зависали при переходах.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_art_chance">
+        <text>Шанс найти заказанный артефакт (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_art_chance_desc">
+        <text>Базовая вероятность нахождения нужного артефакта в аномальном поле при обходе точки по контракту.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_dur_hours">
+        <text>Тайм-аут выполнения контракта (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_dur_hours_desc">
+        <text>Защитный лимит времени на выполнение цели (на обратную дорогу с выполненным заказом даётся дополнительный запас +3 часа).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_squad_cd_hours">
+        <text>Откат отряда между контрактами (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_squad_cd_hours_desc">
+        <text>Интервал отдыха отряда после завершения или отмены контракта.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_pda_news">
+        <text>ПДА-сообщения о сданных контрактах</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_pda_news_desc">
+        <text>Редкие сообщения сталкеров в ПДА об успешно закрытых заказах торговцев.</text>
+    </string>
+
+    <!-- === Крупные События (va_events) === -->
+    <string id="ui_mcm_vektor_alife_title_ev_goldrush">
+        <text>Прорыв южных группировок в Припять (после Выжигателя)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_enabled">
+        <text>Включить прорыв 7 группировок в Припять</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_enabled_desc">
+        <text>Одноразовая акция без респавна: после отключения Выжигателя 7 фракций идут в обе Припяти, Чистое Небо прорывается в Саркофаг («Исполнитель желаний»), а в Припяти их встречают 4 элитных отряда Монолита (Мастер/Легенда).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_delay_hours">
+        <text>Задержка старта после Выжигателя (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_delay_hours_desc">
+        <text>Через сколько игровых часов после отключения Выжигателя стартует одноразовый прорыв.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_sq_size">
+        <text>Численность отряда прорыва (чел.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_sq_size_desc">
+        <text>Общее количество бойцов в каждой из 7 групп прорыва.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_seva_cnt">
+        <text>Число бойцов в СЕВА / ССП-99М (остальные — Экзо)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_seva_cnt_desc">
+        <text>Сколько человек в отряде экипируются в замкнутый цикл СЕВА; остальные получают экзоскелеты.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_ev_pripyat_exp">
+        <text>Сталкерские экспедиции в обе Припяти</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_enabled">
+        <text>Включить постоянные экспедиции сталкеров в Припять</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_enabled_desc">
+        <text>Живые свободные отряды (Одиночки, Долг, Свобода, Чистое Небо, Учёные, Наёмники и Военные) стабильно выходят в Центральную Припять и Окраины Припяти для прочёсывания зданий без искусственного спавна (в Центральную Припять допускаются только Эксперты, Ветераны, Мастера и Легенды).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_max_sq">
+        <text>Макс. одновременно активных экспедиций в Припять</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_max_sq_desc">
+        <text>Общий лимит сталкерских экспедиций, равномерно распределяемых между Центральной Припятью и Окраинами Припяти (по умолчанию 4).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_cd_hours">
+        <text>Интервал отправки новых экспедиций (игр. часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_cd_hours_desc">
+        <text>Минимальная пауза между отправкой следующей сталкерской экспедиции в Припять при наличии свободных слотов.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_bloodsuckers">
+        <text>Тихие засадчики-кровососы в зданиях Припяти</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_enabled">
+        <text>Включить логова кровососов-засадчиков в Припяти</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_enabled_desc">
+        <text>Скрытные кровососы прячутся в зданиях Центральной Припяти и Окраин, переходя в засадную атаку при приближении цели.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_central">
+        <text>Логов в Центральной Припяти</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_central_desc">
+        <text>Максимальное число активных засадных логов в Центральной Припяти.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_outskirts">
+        <text>Логов на Окраинах Припяти</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_outskirts_desc">
+        <text>Максимальное число активных засадных логов на Окраинах Припяти.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_respawn_cd_days">
+        <text>Респавн зачищенного логова (игр. дней)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_respawn_cd_days_desc">
+        <text>Через сколько игровых дней зачищенное логово снова заселяется кровососами.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_wake_dist">
+        <text>Дистанция срыва засады снаружи (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_wake_dist_desc">
+        <text>Расстояние, на котором спящий в тени кровосос срывается в атаку на открытой местности.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_indoor_wake_dist">
+        <text>Дистанция срыва засады внутри здания (м)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_indoor_wake_dist_desc">
+        <text>Расстояние реакции кровососа, если цель зашла под крышу в то же здание.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_rt_life">
+        <text>Оффлайн-карьера и рост ранга НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_enabled">
+        <text>Пси-болезнь сталкеров (пси-кровосос и контролёр)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_enabled_desc">
+        <text>При столкновении с пси-кровососом или контролёром каждые 10 сек очередной боец падает на колени в головокружении, схватившись за голову (psy_pain, ~40 сек), затем валится на землю в тяжёлой агонии (wounded_heavy, ~50 сек) и без помощи погибает за 90 сек (без суицида). Подаёт SOS с меткой на карте; спасается вплотную клавишей F (пси-блокада, кофеин или аптечка).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_psi_combat_sec">
+        <text>Пси-болезнь: интервал пси-удара в бою (реальн. сек.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_psi_combat_sec_desc">
+        <text>Через сколько реальных секунд боя с контролёром или пси-кровососом очередной сталкер из отряда падает на колени от пси-удара (по умолчанию 10 сек).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_max_active">
+        <text>Пси-болезнь: макс. пострадавших на локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_max_active_desc">
+        <text>Максимальное число одновременно поражённых пси-болезнью сталкеров на текущей локации.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_pda_news">
+        <text>Просьбы пострадавших от пси-фона НПС в ПДА</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_pda_news_desc">
+        <text>Отправлять сообщения в ПДА, когда дружественный/нейтральный сталкер с пси-мигренью находится рядом с игроком.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_enabled">
+        <text>Оффлайн-карьера и рост ранга НПС</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_enabled_desc">
+        <text>Сталкеры, успешно сдающие контракты, артефакты и трофеи, в оффлайне нативно повышают свой ранг (усиливая боеспособность и рейтинг в КПК) без подмены и удаления НПС.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_points_needed">
+        <text>Карьера НПС: очков заслуг для повышения</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_points_needed_desc">
+        <text>Сколько очков заслуг нужно накопить отряду для одного шага роста ранга +850..+1450 (контракт/ночная охота = 2 очка, артефакт или дневная охота = 1 очко; по умолчанию 12).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_daily_cap">
+        <text>Карьера НПС: макс. повышений в игровые сутки</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_daily_cap_desc">
+        <text>Ограничение на количество карьерных повышений НПС по всей Зоне за 24 игровых часа.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_north_push">
+        <text>Продвижение окрепших ветеранов на Север</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_north_push_desc">
+        <text>При достижении ранга ветерана (6500+) на южных локациях отряд мягко направляется по маршруту к более северным базам.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_pda_news">
+        <text>Новости ПДА о карьерном росте сталкеров</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_pda_news_desc">
+        <text>Редкие атмосферные сообщения в общий канал о сталкерах, поднявших ранг на заказах и ушедших на север.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_master">
+        <text>Общее управление мутантами</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutants_management_enabled">
+        <text>Управлять мутантами V.E.K.T.O.R. A-LIFE</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutants_management_enabled_desc">
+        <text>Единый мастер-тумблер управления мутантами в V.E.K.T.O.R. A-LIFE (выслеживание хищниками, логова припятских кровососов, свиты контролёра, пси-удар и перемирие с Грехом). При отключении все взятые под контроль стаи мутантов сразу возвращаются под стандартный A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_predators">
+        <text>Охота хищных мутантов (живые стаи)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_enabled">
+        <text>Включить выслеживание жертв хищниками</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_enabled_desc">
+        <text>Существующие на локации живые хищники (кровосос, химера, кот, луркер, псевдособаки, снорки, контролёр, пси-сос) выслеживают ближайшую добычу среди сталкеров и игрока вне баз без искусственного спавна. В приоритете берутся стаи от 2 особей и мощные одиночки (химера, пси-кровосос).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_enabled">
+        <text>Разрешить хищникам выслеживать игрока</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_enabled_desc">
+        <text>Игрок вне баз участвует в едином отборе добычи наравне с отрядами НПС: хищник атакует того, кто ближе, а при сопоставимом расстоянии — того, кто сильнее ранен.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_squads">
+        <text>Макс. активных охот хищников по Зоне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_squads_desc">
+        <text>Максимальное количество отрядов мутантов, одновременно выслеживающих сталкеров или игрока по всей Зоне.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_per_level">
+        <text>Макс. охот хищников на одной локации</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_per_level_desc">
+        <text>Сколько хищных стай могут одновременно вести скрытную охоту на одной карте.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_cd_hours">
+        <text>Откат выслеживания игрока (игровых часов)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_cd_hours_desc">
+        <text>Минимальный перерыв между выслеживаниями самого игрока живыми хищниками (по умолчанию 0 — без отката; при желании можно задать паузу до 24 часов).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_pda_news">
+        <text>Крики в КПК при засадах хищников</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_pda_news_desc">
+        <text>Редкие панические радиосообщения от сталкеров, переживших внезапный бросок хищника.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_ecosystem">
+        <text>Экосистема и пищевая цепь мутантов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_ecosystem_enabled">
+        <text>Включить пищевую цепь мутантов</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_ecosystem_enabled_desc">
+        <text>Мастер-тумблер живой экосистемы мутантов: охота хищников на дикую добычу, фаза кормёжки/сытости после убийства, бегство слабых видов от альфа-хищников и фоновые территориальные стычки.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_food_chain_hunt_enabled">
+        <text>Охота хищников на мутантов-добычу</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_food_chain_hunt_enabled_desc">
+        <text>Химеры, кровососы, пси-сосы, коты, луркеры, псевдособаки, снорки и стаи псов выслеживают не только людей, но и естественную добычу (плотей, кабанов, тушканов, слепых псов).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_prey_flee_enabled">
+        <text>Бегство слабых видов от альфа-хищников</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_prey_flee_enabled_desc">
+        <text>При приближении химеры, псевдогиганта, кровососа или другого крупного хищника стаи плотей, кабанов, тушканов и собак в панике срываются с места и бегут в соседний безопасный сектор.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_satiety_hold_mins">
+        <text>Время кормёжки после удачной охоты (игр. мин.)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_satiety_hold_mins_desc">
+        <text>Сколько игровых минут хищник остаётся у добычи после убийства, прежде чем уйти с усиленным откатом сытости (1.5x). Если его атаковать — мгновенно отбивается.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_offline_clash_enabled">
+        <text>Территориальные стычки мутантов в оффлайне</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_offline_clash_enabled_desc">
+        <text>Разрешает редкие фоновые стычки между враждебными видами мутантов на оффлайн-локациях (не чаще одного столкновения на локацию в 25 реальных минут, чтобы фауна Зоны не вымирала).</text>
+    </string>
+</string_table>

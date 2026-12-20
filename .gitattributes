@@ -1,0 +1,24 @@
+# V.E.K.T.O.R. A-LIFE — Git Attributes (X-Ray / S.T.A.L.K.E.R. Anomaly)
+# gamedata/ scripts & XML are stored natively in Windows-1251 (cp1251) without BOM.
+
+# Root documentation & GitHub metadata (UTF-8, LF)
+*.md            text eol=lf
+*.yml           text eol=lf
+LICENSE         text eol=lf
+.gitattributes  text eol=lf
+.gitignore      text eol=lf
+
+# X-Ray Engine text assets (native cp1251, preserve CRLF)
+gamedata/**/*.script  text eol=crlf linguist-language=Lua
+gamedata/**/*.xml     text eol=crlf
+gamedata/**/*.ltx     text eol=crlf
+
+# Binary assets
+*.dds           binary
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.webp          binary
+*.ogg           binary
+*.zip           binary
+*.7z            binary

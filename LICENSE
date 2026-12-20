@@ -1,0 +1,57 @@
+V.E.K.T.O.R. A-LIFE — License and Terms of Use
+
+Copyright (c) 2026 SAILOR0708. All Rights Reserved.
+
+This license governs all original files created by the Author for the
+"V.E.K.T.O.R. A-LIFE" modification, including Lua scripts, XML
+localization files, and custom DDS textures ("the Mod").
+
+1. PERMITTED USES (No prior permission required)
+- Personal Use: Players may freely download, install, and use the Mod for
+  personal, non-commercial gameplay on their own computers.
+- Video & Streaming: Content creators may record videos, screenshots,
+  reviews, and livestreams featuring the Mod (including monetized
+  channels), provided the Mod is credited where appropriate.
+- Standalone Translations: Community members may create and publish
+  standalone translation files (e.g., gamedata/configs/text/<lang>/*.xml)
+  provided they credit the Author, link to the official release page, and
+  do not redistribute the Mod's core scripts or textures.
+- Standalone Compatibility Patches: Modders may publish standalone
+  compatibility patches (such as monkey-patches or config patches) that
+  require users to download the original Mod separately and do not
+  redistribute the Mod's core files.
+- Linking: Anyone may share direct links to the official release pages.
+
+2. PROHIBITED USES (Strictly forbidden without prior written permission)
+- Modpacks & Compilations: Including, bundling, repackaging, or adding the
+  Mod to any modpack, compilation, torrent, or automated modlist/installer
+  requires explicit prior written permission from the Author.
+- Re-uploading & Mirroring: Re-uploading or mirroring the Mod's archives
+  or files on third-party websites, file hostings, channels, servers, or
+  other platforms is prohibited.
+- Derivative Works & Code Reuse: Modifying, forking for public release,
+  extracting, or reusing the Mod's Lua scripts, logic, or custom textures
+  in other mods or projects requires explicit prior written permission
+  from the Author.
+- Third-Party Commercial Use: Any commercial distribution, sale, or
+  placement of the Mod (standalone or inside any modpack/compilation)
+  behind paywalls, paid subscriptions, or paid access tiers by third
+  parties is strictly prohibited.
+
+3. REQUESTING PERMISSION
+To request written permission for modpack inclusion, code reuse, or
+derivative works, contact the Author via:
+- GitHub Issues: https://github.com/SAILOR0708/VEKTOR-ALIFE/issues
+
+Permission is valid only when explicitly granted in writing by the Author
+and applies solely to the specific project requested.
+
+4. DISCLAIMER & THIRD-PARTY RIGHTS
+This Mod is provided "AS IS", without warranty of any kind, express or
+implied. In no event shall the Author be liable for any claim, damages, or
+other liability arising from the use of this Mod.
+
+This is an unofficial fan-made modification. All third-party trademarks
+and original game assets remain the property of their respective owners.
+The Author claims copyright solely over original code, text, and visual
+assets created for V.E.K.T.O.R. A-LIFE.

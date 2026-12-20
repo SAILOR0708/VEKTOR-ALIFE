@@ -1,0 +1,1920 @@
+-- ==============================================================================
+-- V.E.K.T.O.R. A-LIFE v1.0 (Modular, Standalone Anomaly 1.5.3)
+-- MODULE 1E: vektor_alife_traders.script (Контракты НПС от торговцев)
+--   Контракты НПС от торговцев и лидеров фракций (Сидорович, Бармен, Холод,
+--   Сахаров, Петренко, Воронин, Лукаш, Скряга, Локи, Душман, Султан, Мясник,
+--   Борода, Гаваец, Герман, Озёрский, Кузнецов и др.) —
+--   убийство НПС, поиск конкретного артефакта, добыча мяса мутанта (онлайн + лёгкий оффлайн).
+-- Зависимость: строго Layer 0 (vektor_alife_core). Без кэширования CONFIG/state в local.
+-- ==============================================================================
+
+local function get_now_ct()
+    if game and type(game.get_game_time) == "function" then
+        return game.get_game_time()
+    end
+    return nil
+end
+
+local function translate_item_name(sec)
+    if type(sec) ~= "string" or sec == "" then return vektor_alife_core.tr("st_vektor_word_item") end
+    if ini_sys and type(ini_sys.r_string_ex) == "function" then
+        local inv_name = ini_sys:r_string_ex(sec, "inv_name")
+        if inv_name and inv_name ~= "" and game and type(game.translate_string) == "function" then
+            local tr = game.translate_string(inv_name)
+            if tr and tr ~= "" and tr ~= inv_name then
+                return tr
+            end
+        end
+    end
+    return sec
+end
+
+-- ==============================================================================
+-- ЭТАП 2: КОНТРАКТЫ НПС ОТ ТОРГОВЦЕВ (kill_npc / find_art / mutant_meat)
+-- ==============================================================================
+
+local CONTRACT_EXCLUDED_FACTIONS = {
+    ["monolith"] = true,
+    ["greh"]     = true,
+    ["zombied"]  = true,
+    ["trader"]   = true,
+    ["monster"]  = true,
+}
+
+-- Фракции, не берущие контракты на поиск артефактов (бандиты/ренегаты, военные, монолит и грех)
+local ART_CONTRACT_EXCLUDED_FACTIONS = {
+    ["bandit"]   = true,
+    ["renegade"] = true,
+    ["army"]     = true,
+    ["monolith"] = true,
+    ["greh"]     = true,
+    ["zombied"]  = true,
+    ["trader"]   = true,
+    ["monster"]  = true,
+}
+
+-- Явные лорные исключения из оси Юг -> Север для соседних подконтрольных зон торговцев:
+-- Бармен / Петренко / Воронин — Свалка (l02_garbage), Султан — Тёмная Лощина (k01_darkscape),
+-- Лукаш / Скряга — Кладбище техники (k02_trucks_cemetery), Душман — Янтарь (l08_yantar).
+local HUB_SOUTH_AXIS_EXCEPTIONS = {
+    barman    = { ["l02_garbage"]         = true },
+    petrenko  = { ["l02_garbage"]         = true },
+    voronin   = { ["l02_garbage"]         = true },
+    sultan    = { ["k01_darkscape"]       = true },
+    skinflint = { ["k02_trucks_cemetery"] = true },
+    lukash    = { ["k02_trucks_cemetery"] = true },
+    dushman   = { ["l08_yantar"]          = true },
+}
+
+local function is_contract_target_lvl_allowed_for_hub(target_lvl, hub_key, hub_lvl)
+    if not (target_lvl and hub_lvl) then return false end
+    if vektor_alife_core.is_level_at_or_north_of(target_lvl, hub_lvl) then
+        return true
+    end
+    local ex = hub_key and HUB_SOUTH_AXIS_EXCEPTIONS[hub_key] or nil
+    return (ex ~= nil and ex[target_lvl] == true)
+end
+
+-- Именованные торговые узлы Зоны (заказчики контрактов):
+-- Каждый заказчик выдаёт цели на своей оси координат или севернее (+ Свалка у Бара/Долга, Тёмная Лощина у Султана, КТ у Лукаша/Скряги, Янтарь у Душмана).
+local TRADER_CONTRACT_HUBS = {
+    { key = "sidorovich", name_ru = "Сидорович",     smart = "esc_smart_terrain_2_12", lvl = "l01_escape",     faction = "stalker",
+      types = { "kill_npc", "find_art", "mutant_meat" },
+      target_lvls = { "l01_escape", "k00_marsh", "k01_darkscape", "l02_garbage" } },
+    { key = "cold",       name_ru = "Холод",         smart = "mar_smart_terrain_base", lvl = "k00_marsh",      faction = "csky",
+      types = { "kill_npc", "find_art" },
+      target_lvls = { "k00_marsh", "l01_escape", "l03_agroprom" } },
+    { key = "librarian",  name_ru = "Библиотекарь",  smart = "mar_smart_terrain_base", lvl = "k00_marsh",      faction = "csky",
+      types = { "mutant_meat" },
+      target_lvls = { "k00_marsh", "l01_escape", "l03_agroprom" } },
+    { key = "butcher",    name_ru = "Мясник",        smart = "gar_smart_terrain_3_5",  lvl = "l02_garbage",    faction = "stalker",
+      types = { "mutant_meat", "mutant_meat", "kill_npc", "find_art" },
+      target_lvls = { "l02_garbage", "l03_agroprom", "l04_darkvalley", "k02_trucks_cemetery" } },
+    { key = "barman",     name_ru = "Бармен",        smart = "bar_visitors",           lvl = "l05_bar",        faction = "stalker",
+      types = { "find_art", "mutant_meat", "kill_npc" },
+      target_lvls = { "l02_garbage", "l06_rostok", "k02_trucks_cemetery", "l07_military", "l10_radar", "pripyat", "l11_pripyat" } },
+    { key = "petrenko",   name_ru = "Петренко",      smart = "bar_dolg_general",       lvl = "l05_bar",        faction = "dolg",
+      types = { "mutant_meat", "kill_npc", "find_art" },
+      target_lvls = { "l02_garbage", "l06_rostok", "k02_trucks_cemetery", "l07_military", "l10_radar", "pripyat", "l11_pripyat" } },
+    { key = "voronin",    name_ru = "Воронин",       smart = "bar_dolg_general",       lvl = "l05_bar",        faction = "dolg",
+      types = { "mutant_meat", "kill_npc" },
+      target_lvls = { "l02_garbage", "l06_rostok", "k02_trucks_cemetery", "l07_military", "l10_radar", "pripyat", "l11_pripyat" } },
+    { key = "sultan",     name_ru = "Султан",        smart = "val_smart_terrain_7_3",  lvl = "l04_darkvalley", faction = "bandit",
+      types = { "kill_npc", "mutant_meat" },
+      target_lvls = { "l04_darkvalley", "l02_garbage", "k02_trucks_cemetery", "k01_darkscape" } },
+    { key = "sakharov",   name_ru = "Сахаров",       smart = "yan_smart_terrain_6_4",  lvl = "l08_yantar",     faction = "ecolog",
+      types = { "find_art", "mutant_meat", "kill_npc" },
+      target_lvls = { "l08_yantar", "l06_rostok", "l09_deadcity", "l07_military", "pripyat", "l11_pripyat" } },
+    { key = "skinflint",  name_ru = "Скряга",        smart = "mil_smart_terrain_7_7",  lvl = "l07_military",   faction = "freedom",
+      types = { "kill_npc", "find_art", "mutant_meat" },
+      target_lvls = { "l07_military", "k02_trucks_cemetery", "l09_deadcity", "l10_red_forest", "l10_radar", "pripyat", "l11_pripyat" } },
+    { key = "lukash",     name_ru = "Лукаш",         smart = "mil_smart_terrain_7_7",  lvl = "l07_military",   faction = "freedom",
+      types = { "kill_npc", "kill_npc", "mutant_meat" },
+      target_lvls = { "l07_military", "k02_trucks_cemetery", "l09_deadcity", "l10_red_forest", "l10_radar", "pripyat", "l11_pripyat" } },
+    { key = "dushman",    name_ru = "Душман",        smart = "cit_killers",            lvl = "l09_deadcity",   faction = "killer",
+      types = { "kill_npc", "kill_npc", "find_art", "mutant_meat" },
+      target_lvls = { "l09_deadcity", "l08_yantar", "l07_military", "l10_limansk", "l10_red_forest", "jupiter", "zaton", "pripyat", "l11_pripyat" } },
+    { key = "kuznetsov",  name_ru = "Кузнецов",      smart = "agr_smart_terrain_1_6",  lvl = "l03_agroprom",   faction = "army",
+      types = { "kill_npc", "kill_npc", "kill_npc", "mutant_meat" },
+      target_lvls = { "l03_agroprom", "l02_garbage", "l04_darkvalley", "l06_rostok", "l08_yantar", "k02_trucks_cemetery", "l07_military", "l10_red_forest", "l10_radar", "jupiter", "zaton", "pripyat", "l11_pripyat", "l12_stancia", "l12_stancia_2" },
+      meat_target_lvls = { "l03_agroprom", "l02_garbage", "l08_yantar" } },
+    { key = "cordon_cmd", name_ru = "Командир блокпоста", smart = "esc_smart_terrain_3_16", lvl = "l01_escape", faction = "army",
+      types = { "kill_npc", "kill_npc", "mutant_meat" },
+      target_lvls = { "l01_escape", "k00_marsh", "k01_darkscape", "l02_garbage" } },
+    { key = "hawaiian",   name_ru = "Гаваец",        smart = "jup_a6",                 lvl = "jupiter",        faction = "stalker",
+      types = { "kill_npc", "find_art", "mutant_meat" },
+      target_lvls = { "jupiter", "zaton", "pripyat", "l11_pripyat" } },
+    { key = "loki",       name_ru = "Локи",          smart = "jup_a6",                 lvl = "jupiter",        faction = "freedom",
+      types = { "kill_npc", "find_art", "mutant_meat" },
+      target_lvls = { "jupiter", "zaton", "pripyat", "l11_pripyat", "l12_stancia", "l12_stancia_2" } },
+    { key = "hermann",    name_ru = "Герман",        smart = "jup_b41",                lvl = "jupiter",        faction = "ecolog",
+      types = { "find_art", "mutant_meat", "kill_npc" },
+      target_lvls = { "jupiter", "zaton", "pripyat", "l11_pripyat" } },
+    { key = "ozersky",    name_ru = "Озёрский",      smart = "jup_b41",                lvl = "jupiter",        faction = "ecolog",
+      types = { "find_art", "mutant_meat", "kill_npc" },
+      target_lvls = { "jupiter", "zaton", "pripyat", "l11_pripyat" } },
+    { key = "beard",      name_ru = "Борода",        smart = "zat_stalker_base_smart", lvl = "zaton",          faction = "stalker",
+      types = { "kill_npc", "find_art", "mutant_meat" },
+      target_lvls = { "zaton", "jupiter", "pripyat", "l11_pripyat" } },
+}
+
+-- Целевые мутанты для контрактов на добычу/трофеи и их тиры угрозы (в ПДА идут только сводки по крупной добыче: химера, псевдогигант, бюрер, контролёр)
+local MEAT_MUTANT_RULES = {
+    { pat = "gigant",      key = "gigant",      tier = 4, ru = "трофей псевдогиганта" },
+    { pat = "giant",       key = "gigant",      tier = 4, ru = "трофей псевдогиганта" },
+    { pat = "chimera",     key = "chimera",     tier = 4, ru = "трофей химеры" },
+    { pat = "controller",  key = "controller",  tier = 3, ru = "трофей контролёра" },
+    { pat = "kontroller",  key = "controller",  tier = 3, ru = "трофей контролёра" },
+    { pat = "burer",       key = "burer",       tier = 3, ru = "трофей бюрера" },
+    { pat = "psysucker",   key = "psysucker",   tier = 3, ru = "мясо пси-соса" },
+    { pat = "bloodsucker", key = "bloodsucker", tier = 3, ru = "мясо кровососа" },
+    { pat = "krovosos",    key = "bloodsucker", tier = 3, ru = "мясо кровососа" },
+    { pat = "psy_dog",     key = "pseudodog",   tier = 3, ru = "мясо псевдособаки" },
+    { pat = "psydog",      key = "pseudodog",   tier = 3, ru = "мясо псевдособаки" },
+    { pat = "pseudodog",   key = "pseudodog",   tier = 2, ru = "мясо псевдособаки" },
+    { pat = "psevdodog",   key = "pseudodog",   tier = 2, ru = "мясо псевдособаки" },
+    { pat = "snork",       key = "snork",       tier = 2, ru = "мясо снорка" },
+    { pat = "lurker",      key = "lurker",      tier = 2, ru = "мясо луркера" },
+    { pat = "boar",        key = "boar",        tier = 1, ru = "кабанье мясо" },
+    { pat = "flesh",       key = "flesh",       tier = 1, ru = "мясо плоти" },
+    { pat = "cat",         key = "cat",         tier = 1, ru = "мясо кота" },
+    { pat = "dog",         key = "dog",         tier = 1, ru = "собачье мясо" },
+    { pat = "tushkano",    key = "tushkano",    tier = 1, ru = "мясо тушкана" },
+}
+
+-- Жаргонные обозначения фракции ликвидированной цели для публичных сообщений в КПК
+local KILL_TARGET_SLANG_KEYS = {
+    ["bandit"]   = { "st_vektor_slang_bandit_1" },
+    ["killer"]   = { "st_vektor_slang_killer_1" },
+    ["renegade"] = { "st_vektor_slang_renegade_1" },
+    ["dolg"]     = { "st_vektor_slang_dolg_1", "st_vektor_slang_dolg_2" },
+    ["freedom"]  = { "st_vektor_slang_freedom_1", "st_vektor_slang_freedom_2" },
+    ["stalker"]  = { "st_vektor_slang_stalker_1", "st_vektor_slang_stalker_2", "st_vektor_slang_stalker_3" },
+    ["monolith"] = { "st_vektor_slang_monolith_1" },
+    ["isg"]      = { "st_vektor_slang_isg_1" },
+    ["ecolog"]   = { "st_vektor_slang_ecolog_1" },
+    ["army"]     = { "st_vektor_slang_army_1" },
+    ["csky"]     = { "st_vektor_slang_csky_1", "st_vektor_slang_csky_2" },
+    ["greh"]     = { "st_vektor_slang_greh_1" },
+}
+
+local function get_kill_target_faction_slang(faction_key)
+    local norm = faction_key and vektor_alife_core.normalize_faction(faction_key) or nil
+    local keys = norm and KILL_TARGET_SLANG_KEYS[norm] or nil
+    if type(keys) == "table" and #keys > 0 then
+        return vektor_alife_core.tr(keys[math.random(#keys)])
+    end
+    return nil
+end
+
+local function is_squad_on_contract_cd(sq_id, cd_sec)
+    if not sq_id or not cd_sec or cd_sec <= 0 then return false end
+    local rec = vektor_alife_core.state.trader_contract_cd and vektor_alife_core.state.trader_contract_cd[sq_id]
+    if not rec then return false end
+    local now_ct = get_now_ct()
+    if not now_ct then return false end
+    local ok, diff = pcall(function() return now_ct:diffSec(vektor_alife_core.t_to_ctime(rec)) end)
+    if ok and diff and diff < cd_sec then
+        return true
+    end
+    vektor_alife_core.state.trader_contract_cd[sq_id] = nil
+    return false
+end
+
+local function stamp_squad_contract_cd(sq_id)
+    if not sq_id then return end
+    local now_ct = get_now_ct()
+    if now_ct then
+        vektor_alife_core.state.trader_contract_cd[sq_id] = vektor_alife_core.ctime_to_t(now_ct)
+    end
+end
+
+local function cleanup_stale_contract_cds()
+    local cds = vektor_alife_core.state.trader_contract_cd
+    if type(cds) ~= "table" then return end
+    local cd_sec = tonumber(vektor_alife_core.CONFIG.trader_contract_squad_cd_sec) or (8 * 3600)
+    local now_ct = get_now_ct()
+    for sq_id, t_val in pairs(cds) do
+        local sq = alife_object(sq_id)
+        if not sq or not sq.npc_count or sq:npc_count() == 0 then
+            cds[sq_id] = nil
+        elseif now_ct and type(t_val) == "table" then
+            local ok, diff = pcall(function() return now_ct:diffSec(vektor_alife_core.t_to_ctime(t_val)) end)
+            if ok and diff and diff >= cd_sec then
+                cds[sq_id] = nil
+            end
+        end
+    end
+end
+
+local function get_contract_squad_leader_se(sq)
+    if not sq then return nil, nil end
+    local cmd_id = type(sq.commander_id) == "function" and sq:commander_id() or nil
+    if cmd_id then
+        local se_cmd = alife_object(cmd_id)
+        if se_cmd and (type(se_cmd.alive) ~= "function" or se_cmd:alive()) then
+            return se_cmd, cmd_id
+        end
+    end
+    if type(sq.squad_members) == "function" then
+        for k in sq:squad_members() do
+            local se_m = k.object or (k.id and alife_object(k.id))
+            if se_m and (type(se_m.alive) ~= "function" or se_m:alive()) then
+                return se_m, k.id
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function get_se_rank_safe(se_m)
+    if not se_m or type(se_m.rank) ~= "function" then return 0 end
+    local ok, r = pcall(se_m.rank, se_m)
+    return (ok and type(r) == "number") and r or 0
+end
+
+local function evaluate_contract_squad_power(sq)
+    if not sq or type(sq.squad_members) ~= "function" then return 0, 0, 0 end
+    local cnt, sum_rk, max_rk = 0, 0, 0
+    for k in sq:squad_members() do
+        local se_m = k.object or (k.id and alife_object(k.id))
+        if se_m and (type(se_m.alive) ~= "function" or se_m:alive()) then
+            cnt = cnt + 1
+            local rk = get_se_rank_safe(se_m)
+            sum_rk = sum_rk + rk
+            if rk > max_rk then max_rk = rk end
+        end
+    end
+    if cnt <= 0 then return 0, 0, 0 end
+    local avg_rk = sum_rk / cnt
+    local max_tier = 1
+    if (cnt >= 3 and max_rk >= 18000) or (cnt >= 2 and max_rk >= 25000) then
+        max_tier = 4
+    elseif (cnt >= 2 and max_rk >= 11000) or (cnt >= 3 and avg_rk >= 7500) or (max_rk >= 18000) then
+        max_tier = 3
+    elseif (cnt >= 2 and max_rk >= 4000) or (cnt >= 3 and avg_rk >= 2200) or (max_rk >= 7000) then
+        max_tier = 2
+    end
+    return cnt, max_rk, max_tier
+end
+
+local function pick_valid_contract_artifact(lvl)
+    if not ini_sys or type(ini_sys.section_exist) ~= "function" then return nil end
+    local tier = (lvl and vektor_alife_core.LEVEL_ARTIFACT_TIER and vektor_alife_core.LEVEL_ARTIFACT_TIER[lvl]) or "south"
+    local list = (vektor_alife_core.ARTIFACT_TIERS and vektor_alife_core.ARTIFACT_TIERS[tier]) or {}
+    local valid = {}
+    for _, sec in ipairs(list) do
+        if ini_sys:section_exist(sec) then valid[#valid + 1] = sec end
+    end
+    if #valid == 0 and tier ~= "south" then
+        for _, sec in ipairs((vektor_alife_core.ARTIFACT_TIERS and vektor_alife_core.ARTIFACT_TIERS.south) or {}) do
+            if ini_sys:section_exist(sec) then valid[#valid + 1] = sec end
+        end
+    end
+    return (#valid > 0) and valid[math.random(#valid)] or nil
+end
+
+local function pick_valid_contract_meat(m_key, prefer_trophy)
+    if not ini_sys or type(ini_sys.section_exist) ~= "function" then return nil end
+    if prefer_trophy then
+        local t_tbl = vektor_alife_core.MUTANT_TROPHY_SECTIONS
+        if type(t_tbl) == "table" then
+            local t_list = t_tbl[m_key] or t_tbl.generic or {}
+            for _, sec in ipairs(t_list) do
+                if ini_sys:section_exist(sec) then
+                    return sec
+                end
+            end
+        end
+    end
+    local tbl = vektor_alife_core.MUTANT_MEAT_SECTIONS
+    if type(tbl) ~= "table" then return nil end
+    local list = tbl[m_key] or tbl.generic or {}
+    for _, sec in ipairs(list) do
+        if ini_sys:section_exist(sec) then
+            return sec
+        end
+    end
+    for _, sec in ipairs(tbl.generic or {}) do
+        if ini_sys:section_exist(sec) then
+            return sec
+        end
+    end
+    return nil
+end
+
+local function classify_meat_mutant_squad(m_sq)
+    if not m_sq then return nil, 99, nil end
+    local cnt = (m_sq.npc_count and m_sq:npc_count()) or 1
+    local function match_rules(text)
+        if type(text) ~= "string" or text == "" then return nil, 99, nil end
+        for _, rule in ipairs(MEAT_MUTANT_RULES) do
+            if text:find(rule.pat, 1, true) ~= nil then
+                local tier = rule.tier
+                if cnt >= 7 and tier < 4 then tier = tier + 1 end
+                return rule.key, tier, rule.ru
+            end
+        end
+        return nil, 99, nil
+    end
+
+    -- Сначала проверяем реальные живые особи в стае (для смешанных стай вроде simulation_mix_boar_flesh)
+    if type(m_sq.squad_members) == "function" then
+        local m_parts = {}
+        local c = 0
+        for k in m_sq:squad_members() do
+            local se_m = k.object or (k.id and alife_object(k.id))
+            if se_m and (type(se_m.alive) ~= "function" or se_m:alive()) and type(se_m.section_name) == "function" then
+                local ms = se_m:section_name()
+                if type(ms) == "string" and ms ~= "" then
+                    m_parts[#m_parts + 1] = ms:lower()
+                    c = c + 1
+                    if c >= 3 then break end
+                end
+            end
+        end
+        local k1, t1, r1 = match_rules(table.concat(m_parts, " "))
+        if k1 then return k1, t1, r1 end
+    end
+
+    if type(m_sq.section_name) == "function" then
+        local s = m_sq:section_name()
+        if type(s) == "string" then
+            return match_rules(s:lower())
+        end
+    end
+    return nil, 99, nil
+end
+
+local function count_friendly_squads_at_smart(sm, ref_faction)
+    if not (sm and sm.id and SIMBOARD and SIMBOARD.smarts and SIMBOARD.smarts[sm.id]) then return 0 end
+    local entry = SIMBOARD.smarts[sm.id]
+    if type(entry.squads) ~= "table" then return 0 end
+    local n = 0
+    for sq_id in pairs(entry.squads) do
+        local osq = alife_object(sq_id)
+        if osq and osq.npc_count and osq:npc_count() > 0 and not vektor_alife_core.is_monster_faction(osq.player_id) then
+            local ofac = vektor_alife_core.normalize_faction(osq.player_id)
+            if ofac and not vektor_alife_core.are_factions_enemies(ref_faction, ofac) then
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+
+local function is_cross_faction_allied_contract(sq_f, hub_f)
+    if not (sq_f and hub_f) or sq_f == hub_f then return false end
+    -- Бандиты могут брать контракты у начальников Свободы (Лукаш, Скряга, Локи) и Наёмников (Душман)
+    if sq_f == "bandit" and (hub_f == "freedom" or hub_f == "killer") then
+        return true
+    end
+    -- Свобода и Наёмники могут взаимно брать контракты у начальников друг друга
+    if (sq_f == "freedom" and hub_f == "killer") or (sq_f == "killer" and hub_f == "freedom") then
+        return true
+    end
+    -- Наёмники работают по контрактам учёных (Сахаров, Герман, Озёрский) — в т.ч. с соседних локаций (МГ, Затон, Рыжий лес)
+    if sq_f == "killer" and hub_f == "ecolog" then
+        return true
+    end
+    return false
+end
+
+local function enforce_contract_personal_hostility(hunter_sq, target_sq)
+    if not (hunter_sq and target_sq) then return end
+    if type(hunter_sq.squad_members) ~= "function" or type(target_sq.squad_members) ~= "function" then return end
+    for k1 in hunter_sq:squad_members() do
+        local st1  = db and db.storage and db.storage[k1.id]
+        local npc1 = st1 and st1.object or nil
+        local se1  = k1.object or (k1.id and alife_object(k1.id))
+        for k2 in target_sq:squad_members() do
+            local st2  = db and db.storage and db.storage[k2.id]
+            local npc2 = st2 and st2.object or nil
+            local se2  = k2.object or (k2.id and alife_object(k2.id))
+            if se1 and se2 and type(se1.force_set_goodwill) == "function" then
+                pcall(se1.force_set_goodwill, se1, -30000, se2.id)
+                pcall(se2.force_set_goodwill, se2, -30000, se1.id)
+            end
+            if vektor_alife_core.is_alive_stalker(npc1) and vektor_alife_core.is_alive_stalker(npc2) then
+                pcall(function()
+                    if type(npc1.force_set_goodwill) == "function" then npc1:force_set_goodwill(-30000, npc2) end
+                    if type(npc2.force_set_goodwill) == "function" then npc2:force_set_goodwill(-30000, npc1) end
+                end)
+                if st1 then
+                    st1.combat_ignore = nil
+                    if st1.overrides then st1.overrides.combat_ignore = nil end
+                end
+                if st2 then
+                    st2.combat_ignore = nil
+                    if st2.overrides then st2.overrides.combat_ignore = nil end
+                end
+            end
+        end
+    end
+end
+
+local ARMY_REMOTE_RADIO_LVLS = {
+    ["k00_marsh"]           = true,
+    ["l02_garbage"]         = true,
+    ["l04_darkvalley"]      = true,
+    ["l06_rostok"]          = true,
+    ["l08_yantar"]          = true,
+    ["k02_trucks_cemetery"] = true,
+    ["l07_military"]        = true,
+    ["l10_red_forest"]      = true,
+    ["l10_radar"]           = true,
+    ["jupiter"]             = true,
+    ["zaton"]               = true,
+    ["pripyat"]             = true,
+    ["l11_pripyat"]         = true,
+    ["l12_stancia"]         = true,
+    ["l12_stancia_2"]       = true,
+}
+
+local ARMY_CORDON_RADIO_LVLS = {
+    ["k00_marsh"]     = true,
+    ["k01_darkscape"] = true,
+    ["l02_garbage"]   = true,
+}
+
+local ARMY_DEEP_NORTH_LVLS = {
+    ["l07_military"]   = true,
+    ["l10_red_forest"] = true,
+    ["l10_radar"]      = true,
+    ["jupiter"]        = true,
+    ["zaton"]          = true,
+    ["pripyat"]        = true,
+    ["l11_pripyat"]    = true,
+    ["l12_stancia"]    = true,
+    ["l12_stancia_2"]  = true,
+}
+
+local function build_weighted_contract_types(sq_f, hub, sq_lvl)
+    local is_army_remote = (sq_f == "army" and hub and hub.faction == "army" and sq_lvl and hub.lvl and sq_lvl ~= hub.lvl)
+    local base_counts = {}
+    for _, t in ipairs((hub and hub.types) or { "kill_npc", "find_art", "mutant_meat" }) do
+        local allowed_t = not (t == "find_art" and ART_CONTRACT_EXCLUDED_FACTIONS[sq_f])
+        -- Контракты на ликвидацию у учёных (Сахаров, Герман, Озёрский) выдаются ТОЛЬКО наёмникам (сами учёные и прочие фракции их не берут)
+        if t == "kill_npc" and (sq_f == "ecolog" or (hub and hub.faction == "ecolog" and sq_f ~= "killer")) then
+            allowed_t = false
+        end
+        -- Наёмники не берут заказы на добычу мяса мутантов у торговцев чужих фракций (Свобода, Учёные и др.) — только у своих (Душман)
+        if t == "mutant_meat" and sq_f == "killer" and hub and hub.faction ~= "killer" then
+            allowed_t = false
+        end
+        -- Удалённые отряды военных по радиоприказу Кузнецова/Кордона получают строго боевую ликвидацию (без беготни с мясом назад на Агропром)
+        if t == "mutant_meat" and is_army_remote then
+            allowed_t = false
+        end
+        if allowed_t then
+            base_counts[t] = (base_counts[t] or 0) + 1
+        end
+    end
+
+    local weights = {}
+    for t, cnt in pairs(base_counts) do
+        local w = cnt * 20
+        if sq_f == "army" then
+            -- Военные: приоритет боевой ликвидации целей (80% kill_npc / 20% зачистка мутантов)
+            if t == "kill_npc" then w = 80
+            elseif t == "mutant_meat" then w = 20 end
+        elseif sq_f == "bandit" then
+            -- Бандиты: 70% «ликвидация цели» / «макруха», 30% охота за мясом
+            if t == "kill_npc" then w = 70
+            elseif t == "mutant_meat" then w = 30 end
+        elseif sq_f == "ecolog" then
+            -- Учёные: упор на артефакты (55%) и научные образцы (45%), ликвидация цели запрещена
+            if t == "find_art" then w = 55
+            elseif t == "mutant_meat" then w = 45 end
+        elseif sq_f == "dolg" then
+            -- Долг: сильный акцент на «Истребление порождений Зоны» (65–75%)
+            if t == "mutant_meat" then
+                w = (base_counts.find_art and base_counts.kill_npc) and 65 or (base_counts.find_art and 65 or 75)
+            elseif t == "kill_npc" then
+                w = base_counts.find_art and 20 or 25
+            elseif t == "find_art" then
+                w = base_counts.kill_npc and 15 or 35
+            end
+        elseif sq_f == "killer" and hub and hub.faction == "ecolog" then
+            -- Наёмники у учёных: артефакты (50%) и ликвидация врагов учёных (50%), без охоты за мясом
+            if t == "find_art" then w = 50
+            elseif t == "kill_npc" then w = 50 end
+        elseif sq_f == "killer" and hub and hub.faction == "freedom" then
+            -- Наёмники у Свободы (Лукаш, Скряга, Локи): ликвидация целей (65%) и редкие артефакты (35%), без охоты за мясом
+            if t == "kill_npc" then w = 65
+            elseif t == "find_art" then w = 35 end
+        end
+        weights[#weights + 1] = { ctype = t, w = math.max(1, w) }
+    end
+
+    local ordered = {}
+    while #weights > 0 do
+        local total_w = 0
+        for i = 1, #weights do total_w = total_w + weights[i].w end
+        local roll = math.random(total_w)
+        local acc, pick_idx = 0, #weights
+        for i = 1, #weights do
+            acc = acc + weights[i].w
+            if roll <= acc then
+                pick_idx = i
+                break
+            end
+        end
+        ordered[#ordered + 1] = weights[pick_idx].ctype
+        table.remove(weights, pick_idx)
+    end
+    return ordered
+end
+
+-- Специализированный безопасный отбор отряда для контракта у торговца:
+-- разрешает брать свободный отряд, отдыхающий на базе торговца (оставляя минимум 1 другой дружественный отряд на базе и не трогая часовых/сервис/сюжет!)
+local function can_take_squad_for_trader_contract(sq, hub)
+    if not sq or not sq.id or not hub then return false end
+    if vektor_alife_core.is_monster_faction(sq.player_id) then return false end
+    local sq_f = vektor_alife_core.normalize_faction(sq.player_id)
+    if not sq_f or CONTRACT_EXCLUDED_FACTIONS[sq_f] then return false end
+    -- Жёсткая субординация заказчиков по фракциям:
+    -- * Учёные: только свои руководители (Сахаров, Герман, Озёрский)
+    -- * Военные: только свои начальники (Кузнецов на Агропроме, Командир блокпоста на Кордоне)
+    -- * Долг: только свои начальники (Воронин, Петренко), военные и Бармен (мясо/артефакты)
+    -- * Бандиты: свои (Султан), начальники Свободы (Лукаш, Скряга, Локи) и Наёмников (Душман)
+    -- * Свобода: свои (Лукаш, Скряга, Локи), начальники Наёмников (Душман) и нейтральные торговцы (без ЧН и Султана)
+    -- * Наёмники: свои (Душман), начальники Свободы (Лукаш, Скряга, Локи) и учёные (без Султана)
+    if sq_f == "ecolog" and hub.faction ~= "ecolog" then return false end
+    if sq_f == "army" and hub.faction ~= "army" then return false end
+    if sq_f == "dolg" and hub.faction ~= "dolg" and hub.faction ~= "army" and hub.key ~= "barman" then return false end
+    if sq_f == "bandit" and hub.faction ~= "bandit" and hub.faction ~= "freedom" and hub.faction ~= "killer" then return false end
+    if sq_f == "renegade" and hub.faction ~= "bandit" then return false end
+    if sq_f == "freedom" and (hub.faction == "csky" or hub.faction == "bandit") then return false end
+    if sq_f == "killer" and hub.faction ~= "killer" and hub.faction ~= "freedom" and hub.faction ~= "ecolog" then return false end
+    if vektor_alife_core.are_factions_enemies(sq_f, hub.faction) then return false end
+
+    if sq.random_targets or sq.action_condlist or sq.scripted_target then return false end
+    if vektor_alife_core.is_custom_raid_squad(sq.id) then return false end
+    if vektor_alife_core.is_actively_controlled_by_custom(sq.id) then return false end
+    if vektor_alife_core.is_squad_disguised(sq.id) then return false end
+    if vektor_alife_core.state.merc_exiled_squads and vektor_alife_core.state.merc_exiled_squads[sq.id] then return false end
+    if vektor_alife_core.is_squad_actor_companion(sq) then return false end
+
+    local sq_lvl = vektor_alife_core.get_obj_level_name(sq)
+    local is_allied_cross = is_cross_faction_allied_contract(sq_f, hub.faction)
+    if sq_lvl ~= hub.lvl then
+        local dushman_bandit_kt = (hub.key == "dushman" and sq_f == "bandit" and sq_lvl == "k02_trucks_cemetery")
+        local army_radio_ok = (sq_f == "army" and sq_lvl ~= nil) and (
+            (hub.key == "kuznetsov" and ARMY_REMOTE_RADIO_LVLS[sq_lvl] == true)
+            or (hub.key == "cordon_cmd" and ARMY_CORDON_RADIO_LVLS[sq_lvl] == true)
+        )
+        local allied_neighbor_ok = is_allied_cross and sq_lvl
+            and vektor_alife_core.is_valid_zone_edge(sq_lvl, hub.lvl)
+            and is_contract_target_lvl_allowed_for_hub(sq_lvl, hub.key, hub.lvl)
+        if not (allied_neighbor_ok or dushman_bandit_kt or army_radio_ok) then
+            return false
+        end
+    end
+
+    if not vektor_alife_core.is_allowed_sim_squad_section(sq) then return false end
+    if vektor_alife_core.is_guard_squad_section(sq) then return false end
+    if vektor_alife_core.is_service_or_protected_squad(sq) then return false end
+    if vektor_alife_core.is_squad_involved_in_vanilla_task(sq) then return false end
+
+    local hub_sm = SIMBOARD and SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[hub.smart] or nil
+    if not hub_sm or hub_sm.disabled or not hub_sm.position then return false end
+
+    -- Не сдёргиваем часовых на боевых постах и спящих НПС в онлайне
+    if sq.online and db and db.storage then
+        for k in sq:squad_members() do
+            local st = db.storage[k.id]
+            local npc = st and st.object
+            if vektor_alife_core.is_alive_stalker(npc) then
+                if npc:best_enemy() or npc:is_talking() or (IsWounded and IsWounded(npc)) then return false end
+                if vektor_alife_core.is_npc_actively_sleeping(k.id) then return false end
+                local act = (type(st.active_section) == "string" and st.active_section:lower()) or ""
+                if act:find("guard", 1, true) or act:find("sniper", 1, true) or act:find("camper", 1, true) or act:find("zastava", 1, true) then
+                    return false
+                end
+            end
+        end
+    end
+
+    -- Если отряд стоит на смарте базы торговца ИЛИ на другой дружественной базе своей фракции
+    -- (например, Ферма Кордона для Сидоровича или база Наймов/Свободы для союзного контракта) —
+    -- разрешаем взять его, всегда оставляя минимум 1 другой дружественный отряд на охране базы
+    if sq.smart_id and sq.smart_id ~= 65535 then
+        local cur_sm = SIMBOARD.smarts and SIMBOARD.smarts[sq.smart_id] and SIMBOARD.smarts[sq.smart_id].smrt
+        if cur_sm and cur_sm.id == hub_sm.id then
+            if count_friendly_squads_at_smart(hub_sm, hub.faction) < 2 then
+                return false
+            end
+            return true
+        elseif cur_sm and vektor_alife_core.is_true_faction_base_smart_obj(cur_sm) then
+            local ref_base_f = is_allied_cross and sq_f or hub.faction
+            if (sq_f == hub.faction or is_allied_cross)
+                and not vektor_alife_core.is_smart_occupied_by_hostiles_or_quest(cur_sm, ref_base_f)
+                and count_friendly_squads_at_smart(cur_sm, ref_base_f) >= 2
+            then
+                return true
+            end
+            return false
+        end
+    end
+
+    -- Отряд на локации торговца в радиусе 180 м от базы (или любой свободный полевой отряд на той же/соседней союзной локации)
+    if sq_lvl == hub.lvl and sq.position and sq.position:distance_to_sqr(hub_sm.position) <= (180 * 180) then
+        return true
+    end
+    return not (sq.position and vektor_alife_core.is_pos_near_any_base(sq.position, sq_lvl))
+end
+
+local function collect_contract_anomaly_smarts(lvl, sq_faction)
+    return vektor_alife_core.get_verified_anomaly_smarts_for_level(lvl, sq_faction)
+end
+
+local function is_pripyat_contract_lvl(l)
+    return (l == "pripyat" or l == "l11_pripyat")
+end
+
+local function is_scorcher_gated_contract_lvl(l)
+    return (l == "pripyat" or l == "l11_pripyat" or l == "l12_stancia" or l == "l12_stancia_2")
+end
+
+local function find_contract_kill_target(hunter_sq, hunter_fac, hub, claimed_targets)
+    if not (SIMBOARD and SIMBOARD.squads and hub) then return nil end
+    local h_cnt, h_max_rk = evaluate_contract_squad_power(hunter_sq)
+    if h_cnt <= 0 then return nil end
+
+    local hub_tier = (hub.lvl and vektor_alife_core.LEVEL_ARTIFACT_TIER and vektor_alife_core.LEVEL_ARTIFACT_TIER[hub.lvl]) or "south"
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    local h_lvl = vektor_alife_core.get_obj_level_name(hunter_sq)
+
+    local lvl_order = {}
+    for idx, l in ipairs(hub.target_lvls or {}) do lvl_order[l] = idx end
+    local restrict_same_lvl = (hunter_sq.online == true) and (cur_lvl ~= nil) and (h_lvl == cur_lvl) and (lvl_order[cur_lvl] ~= nil)
+
+    local cands = {}
+    local pripyat_cands = {}
+    local army_north_cands = {}
+    local is_kuz_army = (hub.key == "kuznetsov" and hunter_fac == "army")
+    local army_north_capable = is_kuz_army and ((h_cnt >= 2 and h_max_rk >= 2500) or h_max_rk >= 6000)
+    for tid, _ in pairs(SIMBOARD.squads) do
+        if tid ~= hunter_sq.id and not (claimed_targets and claimed_targets[tid]) then
+            local t_sq = alife_object(tid)
+            if t_sq and t_sq.id and t_sq.npc_count and t_sq:npc_count() > 0
+                and not vektor_alife_core.is_monster_faction(t_sq.player_id)
+            then
+                local t_f = vektor_alife_core.normalize_faction(t_sq.player_id)
+                local t_lvl = vektor_alife_core.get_obj_level_name(t_sq)
+                local l_pri = t_lvl and lvl_order[t_lvl] or nil
+                -- Наёмники, работающие по заказу учёных (Сахаров/Герман/Озёрский), принимают контракты на цели ВРАЖДЕБНЫХ УЧЁНЫМ фракций
+                -- (бандиты, ренегаты, монолит, грех и т.п. — но никогда не против своих наймов и не против друзей учёных!)
+                local merc_for_eco = (hunter_fac == "killer" and hub.faction == "ecolog")
+                local hostile_to_client = vektor_alife_core.are_factions_enemies(hub.faction, t_f)
+                local valid_enemy_pair = hostile_to_client and (t_f ~= hunter_fac) and (
+                    vektor_alife_core.are_factions_enemies(hunter_fac, t_f)
+                    or merc_for_eco
+                )
+                local is_prip_t = is_pripyat_contract_lvl(t_lvl)
+                local cprip_ok = vektor_alife_core.is_squad_eligible_for_level(hunter_sq, t_lvl)
+                if t_f and l_pri and t_lvl ~= "l05_bar"
+                    and is_contract_target_lvl_allowed_for_hub(t_lvl, hub.key, hub.lvl)
+                    and cprip_ok
+                    and (not restrict_same_lvl or t_lvl == cur_lvl or is_prip_t)
+                    and t_f ~= "zombied" and t_f ~= "trader"
+                    and valid_enemy_pair
+                    and vektor_alife_core.is_allowed_sim_squad_section(t_sq)
+                    and not vektor_alife_core.is_custom_raid_squad(t_sq.id)
+                    and not vektor_alife_core.is_squad_disguised(t_sq.id)
+                    and not vektor_alife_core.is_squad_actor_companion(t_sq)
+                    and not vektor_alife_core.is_squad_on_or_near_base(t_sq, nil, nil)
+                    and not vektor_alife_core.is_service_or_protected_squad(t_sq)
+                    and not vektor_alife_core.is_squad_involved_in_vanilla_task(t_sq)
+                then
+                    local t_cnt, t_max_rk = evaluate_contract_squad_power(t_sq)
+                    if t_cnt > 0 and t_cnt <= (h_cnt + 2) and t_max_rk <= (h_max_rk + 12000) then
+                        local se_tl = get_contract_squad_leader_se(t_sq)
+                        local raw_t_name = vektor_alife_core.format_npc_display_name(nil, se_tl, nil)
+                        local is_real_name = (type(raw_t_name) == "string" and raw_t_name ~= "" and raw_t_name ~= vektor_alife_core.tr("st_vektor_word_stalker"))
+                        local t_name = is_real_name and raw_t_name or vektor_alife_core.get_faction_loc(t_f)
+                        local same_as_hunter = (h_lvl ~= nil and t_lvl == h_lvl)
+                        local dist = (same_as_hunter and hunter_sq.position and t_sq.position) and hunter_sq.position:distance_to(t_sq.position) or (400 + l_pri * 250)
+                        local lvl_pen = same_as_hunter and 0 or ((l_pri - 1) * (is_kuz_army and 140 or 350))
+                        local mutual_bonus = (merc_for_eco and vektor_alife_core.are_factions_enemies(hunter_fac, t_f)) and -150 or 0
+                        local hs_heat = (vektor_alife_dynamics and type(vektor_alife_dynamics.get_hotspot_proximity_heat) == "function")
+                            and vektor_alife_dynamics.get_hotspot_proximity_heat(t_lvl, t_sq.position, 140) or 0
+                        local entry_k = {
+                            sq       = t_sq,
+                            lvl      = t_lvl,
+                            fac      = t_f,
+                            name     = t_name,
+                            npc_name = is_real_name and raw_t_name or nil,
+                            reward   = math.min(3600, ((is_prip_t or is_scorcher_gated_contract_lvl(t_lvl)) and 1900 or 1400) + t_cnt * 350),
+                            score    = dist + lvl_pen + mutual_bonus - (hs_heat * 25),
+                        }
+                        if is_prip_t then
+                            pripyat_cands[#pripyat_cands + 1] = entry_k
+                        end
+                        if army_north_capable and ARMY_DEEP_NORTH_LVLS[t_lvl] then
+                            army_north_cands[#army_north_cands + 1] = entry_k
+                        end
+                        cands[#cands + 1] = entry_k
+                    end
+                end
+            end
+        end
+    end
+
+    if is_kuz_army and #army_north_cands > 0 and math.random(100) <= 50 then
+        table.sort(army_north_cands, function(a, b) return a.score < b.score end)
+        return army_north_cands[math.random(math.min(5, #army_north_cands))]
+    end
+    local prip_ch = (hub_tier == "north") and 45 or 30
+    if #pripyat_cands > 0 and math.random(100) <= prip_ch then
+        table.sort(pripyat_cands, function(a, b) return a.score < b.score end)
+        return pripyat_cands[math.random(math.min(3, #pripyat_cands))]
+    end
+    if #cands == 0 then return nil end
+    table.sort(cands, function(a, b) return a.score < b.score end)
+    return cands[math.random(math.min(3, #cands))]
+end
+
+local function find_contract_meat_target(hunter_sq, hub, claimed_targets)
+    if not (SIMBOARD and SIMBOARD.squads and hub) then return nil end
+    local h_cnt, h_max_rk, h_max_tier = evaluate_contract_squad_power(hunter_sq)
+    if h_cnt <= 0 or h_max_tier <= 0 then return nil end
+
+    local hub_tier = (hub.lvl and vektor_alife_core.LEVEL_ARTIFACT_TIER and vektor_alife_core.LEVEL_ARTIFACT_TIER[hub.lvl]) or "south"
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    local h_lvl = vektor_alife_core.get_obj_level_name(hunter_sq)
+
+    local lvl_order = {}
+    for idx, l in ipairs(hub.meat_target_lvls or hub.target_lvls or {}) do lvl_order[l] = idx end
+    local restrict_same_lvl = (hunter_sq.online == true) and (cur_lvl ~= nil) and (h_lvl == cur_lvl) and (lvl_order[cur_lvl] ~= nil)
+    local hunter_fac = vektor_alife_core.normalize_faction(hunter_sq.player_id)
+    local prefer_trophy = (hunter_fac == "ecolog" or hunter_fac == "freedom"
+        or hub.faction == "ecolog"
+        or hub.key == "sakharov" or hub.key == "hermann" or hub.key == "ozersky")
+
+    local cands = {}
+    local pripyat_cands = {}
+    for mid, _ in pairs(SIMBOARD.squads) do
+        if mid ~= hunter_sq.id and not (claimed_targets and claimed_targets[mid]) then
+            local m_sq = alife_object(mid)
+            if m_sq and m_sq.id and m_sq.npc_count and m_sq:npc_count() > 0
+                and vektor_alife_core.is_monster_faction(m_sq.player_id)
+                and not vektor_alife_core.is_pripyat_bs_lair_squad(m_sq.id)
+                and not vektor_alife_core.is_custom_raid_squad(m_sq.id)
+            then
+                local m_lvl = vektor_alife_core.get_obj_level_name(m_sq)
+                local l_pri = m_lvl and lvl_order[m_lvl] or nil
+                local is_prip_m = is_pripyat_contract_lvl(m_lvl)
+                local cprip_m_ok = vektor_alife_core.is_squad_eligible_for_level(hunter_sq, m_lvl)
+                if l_pri and m_lvl ~= "l05_bar"
+                    and is_contract_target_lvl_allowed_for_hub(m_lvl, hub.key, hub.lvl)
+                    and cprip_m_ok
+                    and (not restrict_same_lvl or m_lvl == cur_lvl or is_prip_m)
+                    and vektor_alife_core.is_mutant_squad_active_for_online(m_sq, m_lvl)
+                    and not vektor_alife_core.is_service_or_protected_squad(m_sq)
+                    and not vektor_alife_core.is_squad_involved_in_vanilla_task(m_sq)
+                then
+                    local m_key, m_tier, m_ru = classify_meat_mutant_squad(m_sq)
+                    if m_key and m_tier <= h_max_tier then
+                        local meat_sec = pick_valid_contract_meat(m_key, prefer_trophy)
+                        if meat_sec then
+                            local dist = (m_lvl == hub.lvl and hunter_sq.position and m_sq.position) and hunter_sq.position:distance_to(m_sq.position) or (400 + l_pri * 250)
+                            local hs_heat = (vektor_alife_dynamics and type(vektor_alife_dynamics.get_hotspot_proximity_heat) == "function")
+                                and vektor_alife_dynamics.get_hotspot_proximity_heat(m_lvl, m_sq.position, 140) or 0
+                            local entry_m = {
+                                sq       = m_sq,
+                                lvl      = m_lvl,
+                                key      = m_key,
+                                tier     = m_tier,
+                                meat_ru  = m_ru,
+                                meat_sec = meat_sec,
+                                reward   = math.min(2800, (is_prip_m and 1050 or 750) + m_tier * 400),
+                                score    = dist + (l_pri - 1) * 350 - (m_tier * 35) - (hs_heat * 25),
+                            }
+                            if is_prip_m then
+                                pripyat_cands[#pripyat_cands + 1] = entry_m
+                            end
+                            cands[#cands + 1] = entry_m
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local prip_ch_m = (hub_tier == "north") and 40 or 25
+    if #pripyat_cands > 0 and math.random(100) <= prip_ch_m then
+        table.sort(pripyat_cands, function(a, b) return a.score < b.score end)
+        return pripyat_cands[math.random(math.min(3, #pripyat_cands))]
+    end
+    if #cands == 0 then return nil end
+    table.sort(cands, function(a, b) return a.score < b.score end)
+    return cands[math.random(math.min(3, #cands))]
+end
+
+-- Строгое зонирование контрактов на поиск артефактов:
+-- * Северные заказчики (Борода, Гаваец, Локи, Герман, Озёрский) -> СТРОГО только Север (Затон, Юпитер, Рыжий лес, Радар, Лиманск, Припять, ЧАЭС; в Ц. Припять только Эксперты/Ветераны/Мастера/Легенды)!
+-- * Центральные заказчики (Бармен, Петренко, Сахаров, Скряга, Душман) -> Центр и Север (никогда на Юг!);
+-- * Южные заказчики (Сидорович, Холод, Мясник) -> Юг и Центр (без дальних походов новичков на Север).
+local function find_contract_art_target(hunter_fac, hub, hunter_sq)
+    if not hub or ART_CONTRACT_EXCLUDED_FACTIONS[hunter_fac] then return nil end
+    local af_map = vektor_alife_core.SMARTS and vektor_alife_core.SMARTS.artifact_fields_by_level
+    if type(af_map) ~= "table" then return nil end
+
+    local tier_map = vektor_alife_core.LEVEL_ARTIFACT_TIER or {}
+    local hub_tier = (hub.lvl and tier_map[hub.lvl]) or "south"
+    local candidate_lvls = {}
+    local prip_lvls = {}
+    for t_lvl, _ in pairs(af_map) do
+        if type(t_lvl) == "string" and t_lvl ~= "l13_generators" and t_lvl ~= "l05_bar"
+            and is_contract_target_lvl_allowed_for_hub(t_lvl, hub.key, hub.lvl)
+        then
+            local cprip_ok = (not hunter_sq) or vektor_alife_core.is_squad_eligible_for_level(hunter_sq, t_lvl)
+            if cprip_ok then
+                local lvl_tier = tier_map[t_lvl] or "south"
+                local tier_ok = false
+                if hub_tier == "north" then
+                    tier_ok = (lvl_tier == "north")
+                elseif hub_tier == "center" then
+                    tier_ok = (lvl_tier == "center" or lvl_tier == "north")
+                else
+                    tier_ok = (lvl_tier == "south" or lvl_tier == "center")
+                end
+                if tier_ok then
+                    if is_pripyat_contract_lvl(t_lvl) then
+                        prip_lvls[#prip_lvls + 1] = t_lvl
+                    else
+                        candidate_lvls[#candidate_lvls + 1] = t_lvl
+                    end
+                end
+            end
+        end
+    end
+    if #candidate_lvls == 0 and #prip_lvls == 0 then return nil end
+
+    for i = #candidate_lvls, 2, -1 do
+        local j = math.random(i)
+        candidate_lvls[i], candidate_lvls[j] = candidate_lvls[j], candidate_lvls[i]
+    end
+    for i = #prip_lvls, 2, -1 do
+        local j = math.random(i)
+        prip_lvls[i], prip_lvls[j] = prip_lvls[j], prip_lvls[i]
+    end
+    -- Северные и центральные торговцы активно посылают за артефактами в обе Припяти (35% приоритет; в Ц. Припять только Эксперт+)
+    local ordered_lvls = {}
+    if #prip_lvls > 0 and (hub_tier == "north" or hub_tier == "center") and math.random(100) <= 35 then
+        for i = 1, #prip_lvls do ordered_lvls[#ordered_lvls + 1] = prip_lvls[i] end
+        for i = 1, #candidate_lvls do ordered_lvls[#ordered_lvls + 1] = candidate_lvls[i] end
+    else
+        for i = 1, #candidate_lvls do ordered_lvls[#ordered_lvls + 1] = candidate_lvls[i] end
+        for i = 1, #prip_lvls do ordered_lvls[#ordered_lvls + 1] = prip_lvls[i] end
+    end
+    candidate_lvls = ordered_lvls
+
+    for i = 1, #candidate_lvls do
+        local t_lvl = candidate_lvls[i]
+        local fields = collect_contract_anomaly_smarts(t_lvl, hunter_fac)
+        if #fields > 0 then
+            local art_sec = pick_valid_contract_artifact(t_lvl)
+            if art_sec then
+                for k = #fields, 2, -1 do
+                    local r = math.random(k)
+                    fields[k], fields[r] = fields[r], fields[k]
+                end
+                local route = { fields[1] }
+                local want_pts = math.min(#fields, math.random(2, 3))
+                for idx = 2, #fields do
+                    if #route >= want_pts then break end
+                    route[#route + 1] = fields[idx]
+                end
+                local tier = (vektor_alife_core.LEVEL_ARTIFACT_TIER and vektor_alife_core.LEVEL_ARTIFACT_TIER[t_lvl]) or "south"
+                local rew = (tier == "north" and 2800) or (tier == "center" and 2100) or 1500
+                return {
+                    lvl     = t_lvl,
+                    smart   = route[1],
+                    route   = route,
+                    art_sec = art_sec,
+                    reward  = rew,
+                }
+            end
+        end
+    end
+    return nil
+end
+
+local function send_contract_pda_news(sq, cdata, phase)
+    if not vektor_alife_core.CONFIG.trader_contract_pda_news then return end
+    -- По контрактам торговцев на поиск артефактов в КПК не сообщаем (пишут только обычные артефактники 5%/10%)
+    if cdata and cdata.ctype == "find_art" then return end
+    local is_apex_prey = (cdata and cdata.prey_key and vektor_alife_core.APEX_MUTANT_NEWS_KEYS and vektor_alife_core.APEX_MUTANT_NEWS_KEYS[cdata.prey_key]) == true
+    -- Для добычи/трофеев выводим ПДА-сообщения СТРОГО за крупную добычу (химера, псевдогигант, бюрер, контролёр).
+    -- Исключение — Долг: они докладывают о зачистке любых логов и стай (кабаны, псевдособаки и т.д.).
+    if cdata and cdata.ctype == "mutant_meat" and cdata.faction ~= "dolg" then
+        if not is_apex_prey then
+            return
+        end
+    end
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    local sq_lvl = sq and vektor_alife_core.get_obj_level_name(sq) or nil
+    local is_online_here = (sq and sq.online == true and cur_lvl ~= nil and sq_lvl == cur_lvl)
+    if not is_online_here then
+        local ncd = tonumber(vektor_alife_core.CONFIG.trader_contract_news_cd_sec) or (4 * 3600)
+        if not vektor_alife_core.is_timer_ready("trader_contract_pda_news", ncd) then return end
+        vektor_alife_core.reset_timer("trader_contract_pda_news")
+    end
+
+    local se_ldr = get_contract_squad_leader_se(sq)
+    local ldr_name = vektor_alife_core.format_npc_display_name(nil, se_ldr, "st_vektor_word_stalker")
+    local fac_loc = vektor_alife_core.get_faction_loc(cdata.faction)
+    local trader_loc = vektor_alife_core.get_trader_dat_loc(cdata.hub_key)
+    local loc_in = vektor_alife_core.get_level_in_loc(cdata.target_lvl or cdata.hub_lvl)
+
+    local msg = nil
+    if phase == "done" then
+        if cdata.ctype == "kill_npc" then
+            local slang = get_kill_target_faction_slang(cdata.target_faction)
+            local npc_name = cdata.target_npc_name
+            if not npc_name and not cdata.target_faction and type(cdata.target_label) == "string" and cdata.target_label ~= "" then
+                npc_name = cdata.target_label
+            end
+            local roll_k = math.random(4)
+            if npc_name and npc_name ~= "" and slang then
+                if roll_k == 1 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done", tostring(npc_name), tostring(slang))
+                elseif roll_k == 2 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_2", tostring(npc_name), tostring(slang))
+                elseif roll_k == 3 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_3", tostring(npc_name), tostring(slang))
+                else
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_4", tostring(npc_name), tostring(slang))
+                end
+            else
+                local who_lbl = (npc_name and npc_name ~= "" and tostring(npc_name))
+                    or (slang and tostring(slang))
+                    or vektor_alife_core.tr("st_vektor_word_enemy")
+                if roll_k == 1 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_short", who_lbl)
+                elseif roll_k == 2 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_short_2", who_lbl)
+                elseif roll_k == 3 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_short_3", who_lbl)
+                else
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_kill_done_short_4", who_lbl)
+                end
+            end
+        elseif cdata.ctype == "find_art" then
+            if cdata.duty_donated_to_ecolog then
+                msg = vektor_alife_core.tr("st_vektor_msg_contract_duty_art_ecolog", translate_item_name(cdata.item_sec), loc_in, trader_loc)
+            else
+                local art_name = translate_item_name(cdata.item_sec)
+                local roll_a = math.random(3)
+                if roll_a == 1 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_art_done", trader_loc, art_name, loc_in)
+                elseif roll_a == 2 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_art_done_2", trader_loc, art_name, loc_in)
+                else
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_art_done_3", trader_loc, art_name, loc_in)
+                end
+            end
+        else
+            local prey_txt = vektor_alife_core.get_mutant_loc(cdata.prey_key)
+            local is_ecolog_client = (cdata.faction == "ecolog") or (cdata.hub_faction == "ecolog")
+                or (cdata.hub_key == "sakharov" or cdata.hub_key == "hermann" or cdata.hub_key == "ozersky")
+            if is_ecolog_client then
+                msg = vektor_alife_core.tr("st_vektor_msg_contract_specimen_done", trader_loc, translate_item_name(cdata.item_sec), loc_in)
+            elseif cdata.faction == "dolg" then
+                if is_apex_prey then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_duty_purge_apex", trader_loc, prey_txt, loc_in)
+                else
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_duty_purge_done", trader_loc, prey_txt, loc_in)
+                end
+            else
+                local item_name = translate_item_name(cdata.item_sec)
+                if math.random(2) == 1 then
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_meat_done", prey_txt, loc_in, item_name, trader_loc)
+                else
+                    msg = vektor_alife_core.tr("st_vektor_msg_contract_meat_done_2", prey_txt, loc_in, item_name, trader_loc)
+                end
+            end
+        end
+    end
+    if msg then
+        vektor_alife_core.send_pda_tip(string.format("%s (%s)", tostring(ldr_name), fac_loc), msg, cdata.faction or "stalker")
+    end
+end
+
+-- Мгновенное закрытие контракта на ликвидацию по КПК (без лишнего возврата на базу; сообщение публичное для всех)
+local function complete_kill_contract_via_pda(sq, cdata, log_tag)
+    if not sq or not sq.id or not cdata then return end
+    local rew = tonumber(cdata.reward) or 1400
+    local _, ldr_id = get_contract_squad_leader_se(sq)
+    local ldr_npc = ldr_id and db and db.storage and db.storage[ldr_id] and db.storage[ldr_id].object or nil
+    if vektor_alife_core.is_alive_stalker(ldr_npc) and type(ldr_npc.give_money) == "function" then
+        pcall(ldr_npc.give_money, ldr_npc, rew)
+    end
+
+    vektor_alife_core.state.trader_contracts_done = (tonumber(vektor_alife_core.state.trader_contracts_done) or 0) + 1
+    send_contract_pda_news(sq, cdata, "done")
+    vektor_alife_core.clog("TraderContract [DONE/kill_npc%s]: Squad [%s] (%s) eliminated [%s] (fac=%s) for %s -> reported via PDA (+%s RU, total_done=%s) -> free A-Life.",
+        log_tag and ("/" .. tostring(log_tag)) or "", tostring(sq.id), tostring(cdata.faction),
+        tostring(cdata.target_npc_name or cdata.target_label or "?"), tostring(cdata.target_faction or "?"),
+        tostring(cdata.hub_name), tostring(rew), tostring(vektor_alife_core.state.trader_contracts_done))
+
+    stamp_squad_contract_cd(sq.id)
+    vektor_alife_core.award_squad_career_points(sq, 2, "trader_contract")
+    vektor_alife_core.state.trader_contracts[sq.id] = nil
+    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_kill_completed")
+end
+
+local function transition_contract_to_return(sq, cdata, spawned_item_id, carrier_id)
+    if not sq or not sq.id or not cdata then return end
+    vektor_alife_core.reclaim_squad_temp_probe_detectors(sq, "contract_return")
+    local ret_hold = tonumber(vektor_alife_core.CONFIG.trader_contract_return_hold_sec) or (3 * 60)
+    cdata.phase      = "return"
+    cdata.return_ms  = (time_global and time_global()) or 0
+    cdata.item_id    = spawned_item_id or cdata.item_id
+    cdata.carrier_id = carrier_id or cdata.carrier_id
+
+    -- Лор Долга: найдя артефакт, долговцы с шансом 50% решают отдать его не торгашу в Баре, а ближайшим учёным (Сахарову или Озёрскому)!
+    if cdata.ctype == "find_art" and cdata.faction == "dolg" and cdata.hub_faction ~= "ecolog" and math.random(100) <= 50 then
+        local eco_bunk = vektor_alife_core.pick_nearest_ecolog_bunker_for_duty(sq)
+        if eco_bunk then
+            cdata.hub_key                = eco_bunk.key
+            cdata.hub_name               = eco_bunk.name_ru
+            cdata.hub_smart              = eco_bunk.smart
+            cdata.hub_lvl                = eco_bunk.lvl
+            cdata.hub_faction            = "ecolog"
+            cdata.duty_donated_to_ecolog = true
+        end
+    end
+
+    if cdata.hub_smart and SIMBOARD and SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[cdata.hub_smart] then
+        vektor_alife_core.assign_routed_custom_target(sq, cdata.hub_smart, ret_hold, "trader_contract_return")
+        vektor_alife_core.clog("TraderContract [%s]: Squad [%s] (%s) completed objective for %s -> returning to [%s]%s for %s RU reward.",
+            tostring(cdata.ctype), tostring(sq.id), tostring(cdata.faction), tostring(cdata.hub_name), tostring(cdata.hub_smart),
+            cdata.duty_donated_to_ecolog and " [Duty->Scientists lore delivery]" or "", tostring(cdata.reward or 0))
+    else
+        if cdata.item_id and cdata.carrier_id and cdata.source ~= "ground_pickup" then
+            local se_it = alife_object(cdata.item_id)
+            if se_it and se_it.parent_id == cdata.carrier_id then
+                if type(alife_release) == "function" then
+                    pcall(alife_release, se_it)
+                elseif type(alife_release_id) == "function" then
+                    pcall(alife_release_id, cdata.item_id)
+                end
+            end
+        end
+        stamp_squad_contract_cd(sq.id)
+        vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_done_no_hub")
+    end
+end
+
+
+-- ==============================================================================
+-- Коллбэки завершения фаз контрактов (вызываются из vektor_alife_engine)
+-- ==============================================================================
+
+function on_contract_target_eliminated(sq, info)
+    if not sq or not sq.id then return end
+    local cdata = vektor_alife_core.state.trader_contracts and vektor_alife_core.state.trader_contracts[sq.id]
+    if not cdata or cdata.phase == "return" then
+        vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_orphan")
+        return
+    end
+
+    -- Защита от липовой мгновенной сдачи на базе: если цель погибла сама вдалеке, пока отряд даже не вышел с базы заказчика (<= 60 м),
+    -- отменяем контракт без выплаты награды и без ложного возврата (и без длинного отката).
+    if cdata.ctype == "kill_npc" or cdata.ctype == "mutant_meat" then
+        local sq_lvl = vektor_alife_core.get_obj_level_name(sq)
+        local hub_sm = (cdata.hub_smart and SIMBOARD and SIMBOARD.smarts_by_names) and SIMBOARD.smarts_by_names[cdata.hub_smart] or nil
+        local still_at_hub = (cdata.hub_lvl and sq_lvl == cdata.hub_lvl and hub_sm and hub_sm.position and sq.position
+            and sq.position:distance_to_sqr(hub_sm.position) <= (60 * 60)) or false
+        local wrong_level_no_contact = (not cdata.engaged_online) and (cdata.target_lvl ~= nil) and (sq_lvl ~= nil) and (sq_lvl ~= cdata.target_lvl)
+        local t_sq_chk = cdata.target_sq_id and alife_object(cdata.target_sq_id) or nil
+        if t_sq_chk and t_sq_chk.position and sq.position and vektor_alife_core.get_obj_level_name(t_sq_chk) == sq_lvl then
+            local d_fin = sq.position:distance_to(t_sq_chk.position)
+            if not cdata.min_dist_reached or d_fin < cdata.min_dist_reached then
+                cdata.min_dist_reached = d_fin
+            end
+        end
+        local req_dist = sq.online and 90 or 140
+        local never_closed_in = (not cdata.engaged_online)
+            and (cdata.min_dist_reached ~= nil)
+            and (tonumber(cdata.min_dist_reached) > req_dist)
+        if still_at_hub or wrong_level_no_contact or never_closed_in then
+            vektor_alife_core.clog("TraderContract [%s]: Target eliminated without Squad [%s] engaging (sq_lvl=%s, tgt_lvl=%s, at_hub=%s, min_d=%s) -> cancelling cleanly without fake turn-in.",
+                tostring(cdata.ctype), tostring(sq.id), tostring(sq_lvl), tostring(cdata.target_lvl), tostring(still_at_hub), tostring(cdata.min_dist_reached))
+            vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_target_died_by_other")
+            return
+        end
+    end
+
+    -- Для ликвидации возвращаться на базу не нужно: достаточно публичного отчёта в КПК с фото -> сразу в свободный A-Life
+    if cdata.ctype == "kill_npc" then
+        complete_kill_contract_via_pda(sq, cdata, nil)
+        return
+    end
+
+    local se_ldr, ldr_id = get_contract_squad_leader_se(sq)
+    local item_id = nil
+    if cdata.ctype == "mutant_meat" and (cdata.faction ~= "dolg" or cdata.hub_key == "barman") and se_ldr and cdata.item_sec and type(alife_create_item) == "function" then
+        if ini_sys and ini_sys:section_exist(cdata.item_sec) then
+            local ok_c, created = pcall(alife_create_item, cdata.item_sec, se_ldr)
+            if ok_c then
+                item_id = (type(created) == "table" and created.id) or (type(created) == "userdata" and created.id) or nil
+            end
+        end
+    end
+
+    transition_contract_to_return(sq, cdata, item_id, ldr_id)
+end
+
+function on_contract_art_hold_complete(sq, info, skip_roll)
+    if not sq or not sq.id then return end
+    local cdata = vektor_alife_core.state.trader_contracts and vektor_alife_core.state.trader_contracts[sq.id]
+    if not cdata or cdata.phase == "return" then
+        vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_orphan")
+        return
+    end
+
+    local se_ldr, ldr_id = get_contract_squad_leader_se(sq)
+    local base_ch = tonumber(vektor_alife_core.CONFIG.trader_contract_art_chance) or 10
+    local full_chance = math.min(95, math.max(5, base_ch))
+
+    local route = type(cdata.route) == "table" and cdata.route or nil
+    local total_wps = (route and #route > 0) and #route or 1
+    local wp_idx = tonumber(cdata.wp_idx) or 1
+    local has_next_wp = (route and wp_idx < #route) or false
+    local p_total = math.min(0.95, math.max(0.05, full_chance / 100.0))
+    local per_pt_permille = math.max(1, math.floor((1.0 - ((1.0 - p_total) ^ (1.0 / total_wps))) * 1000.0 + 0.5))
+
+    local bl_art = vektor_alife_core.NON_ANOMALY_ART_BLACKLIST
+    local cur_sm_name = (info and type(info.target) == "string" and info.target) or (type(cdata.target_smart) == "string" and cdata.target_smart) or nil
+    local cur_is_blacklisted = (cur_sm_name ~= nil and bl_art and bl_art[cur_sm_name] == true) or false
+
+    if (not skip_roll) and (not cur_is_blacklisted) and se_ldr and cdata.item_sec and math.random(1000) <= per_pt_permille and ini_sys and ini_sys:section_exist(cdata.item_sec) and type(alife_create_item) == "function" then
+        local ok_c, created = pcall(alife_create_item, cdata.item_sec, se_ldr)
+        local art_id = (ok_c and type(created) == "table" and created.id) or (ok_c and type(created) == "userdata" and created.id) or nil
+        if ok_c and created ~= nil then
+            transition_contract_to_return(sq, cdata, art_id, ldr_id)
+            return
+        end
+    end
+
+    -- Если на текущей точке артефакт не найден, но в маршруте есть следующее валидное аномальное поле (не в чёрном списке) — переходим туда
+    if has_next_wp then
+        for next_idx = wp_idx + 1, #route do
+            local next_sm = route[next_idx]
+            if type(next_sm) == "string"
+                and not (bl_art and bl_art[next_sm])
+                and SIMBOARD and SIMBOARD.smarts_by_names
+                and SIMBOARD.smarts_by_names[next_sm]
+                and not SIMBOARD.smarts_by_names[next_sm].disabled
+            then
+                local pt_hold = tonumber(cdata.point_hold) or 900
+                cdata.wp_idx = next_idx
+                cdata.target_smart = next_sm
+                if vektor_alife_core.assign_custom_target(sq, next_sm, pt_hold, "trader_contract_art") then
+                    vektor_alife_core.force_resume_squad_march(sq, next_sm)
+                    vektor_alife_core.clog("TraderContract [find_art]: Squad [%s] (%s) scanned [%s] -> moving to next anomaly field [%s] (%s/%s).",
+                        tostring(sq.id), tostring(cdata.faction), tostring(info and info.target), tostring(next_sm), tostring(next_idx), tostring(#route))
+                    return
+                end
+            end
+        end
+    end
+
+    stamp_squad_contract_cd(sq.id)
+    vektor_alife_core.clog("TraderContract [find_art]: Squad [%s] (%s) failed to locate [%s] for %s -> returning to free A-Life.",
+        tostring(sq.id), tostring(cdata.faction), tostring(cdata.item_sec), tostring(cdata.hub_name))
+    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_art_not_found")
+end
+
+function on_contract_return_complete(sq, info)
+    if not sq or not sq.id then return end
+    local cdata = vektor_alife_core.state.trader_contracts and vektor_alife_core.state.trader_contracts[sq.id]
+
+    -- Изымаем сданный торговцу артефакт/мясо (чтобы на базе не копился лишний лут) и выплачиваем реальные рубли командиру
+    if cdata then
+        if cdata.item_id and cdata.carrier_id then
+            local se_it = alife_object(cdata.item_id)
+            if se_it and se_it.parent_id == cdata.carrier_id then
+                if type(alife_release) == "function" then
+                    pcall(alife_release, se_it)
+                elseif type(alife_release_id) == "function" then
+                    pcall(alife_release_id, cdata.item_id)
+                end
+            end
+        end
+
+        local rew = tonumber(cdata.reward) or 1200
+        local _, ldr_id = get_contract_squad_leader_se(sq)
+        local ldr_npc = ldr_id and db and db.storage and db.storage[ldr_id] and db.storage[ldr_id].object or nil
+        if vektor_alife_core.is_alive_stalker(ldr_npc) and type(ldr_npc.give_money) == "function" then
+            pcall(ldr_npc.give_money, ldr_npc, rew)
+        end
+
+        vektor_alife_core.state.trader_contracts_done = (tonumber(vektor_alife_core.state.trader_contracts_done) or 0) + 1
+        send_contract_pda_news(sq, cdata, "done")
+        vektor_alife_core.clog("TraderContract [DONE/%s]: Squad [%s] (%s) turned in contract to %s at [%s] (+%s RU, total_done=%s).",
+            tostring(cdata.ctype), tostring(sq.id), tostring(cdata.faction), tostring(cdata.hub_name),
+            tostring(cdata.hub_smart), tostring(rew), tostring(vektor_alife_core.state.trader_contracts_done))
+    end
+
+    stamp_squad_contract_cd(sq.id)
+    vektor_alife_core.award_squad_career_points(sq, 2, "trader_contract")
+    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_completed")
+end
+
+function on_contract_timeout(sq, info, why)
+    if not sq or not sq.id then return end
+    local cdata = vektor_alife_core.state.trader_contracts and vektor_alife_core.state.trader_contracts[sq.id]
+    if cdata and cdata.item_id and cdata.carrier_id and cdata.source ~= "ground_pickup" then
+        local se_it = alife_object(cdata.item_id)
+        if se_it and se_it.parent_id == cdata.carrier_id then
+            if type(alife_release) == "function" then
+                pcall(alife_release, se_it)
+            elseif type(alife_release_id) == "function" then
+                pcall(alife_release_id, cdata.item_id)
+            end
+        end
+    end
+    stamp_squad_contract_cd(sq.id)
+    vektor_alife_core.clog("TraderContract [ABORT/%s]: Squad [%s] aborted contract for %s (%s) -> free A-Life.",
+        tostring(cdata and cdata.ctype or "?"), tostring(sq.id), tostring(cdata and cdata.hub_name or "?"), tostring(why or "timeout"))
+    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_aborted")
+end
+
+-- ==============================================================================
+-- Онлайн-сопровождение активных контрактов (макс. 5 записей -> 0 просадки FPS)
+-- ==============================================================================
+
+function update_trader_contracts_online(now)
+    if not vektor_alife_core.CONFIG.trader_contracts_enabled then return end
+    if now < (vektor_alife_core.runtime.last_contract_online_check or 0) then return end
+    vektor_alife_core.runtime.last_contract_online_check = now + 3000
+
+    if vektor_alife_core.is_surge_active() then return end
+    if not (db and db.actor and db.actor:alive()) then return end
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    if not cur_lvl then return end
+
+    local contracts = vektor_alife_core.state.trader_contracts
+    if type(contracts) ~= "table" or next(contracts) == nil then return end
+
+    local actor_pos = db.actor:position()
+    local safe_actor_d2 = (tonumber(vektor_alife_core.CONFIG.art_hunt_actor_safe_dist) or 40) ^ 2
+    local pmap = bind_anomaly_zone and bind_anomaly_zone.parent_zones_by_artefact_id or nil
+
+    local c_ids = {}
+    for sq_id in pairs(contracts) do c_ids[#c_ids + 1] = sq_id end
+    for _, sq_id in ipairs(c_ids) do
+        local cdata = contracts[sq_id]
+        if type(cdata) == "table" and cdata.phase == "return" then
+            local sq = alife_object(sq_id)
+            if sq and sq.online and sq.npc_count and sq:npc_count() > 0
+                and vektor_alife_core.get_obj_level_name(sq) == cur_lvl
+                and cdata.hub_lvl == cur_lvl
+                and (not cdata.return_ms or now >= (cdata.return_ms + 3000))
+            then
+                local deliv_res = vektor_alife_core.update_trader_delivery_approach_online(sq, cdata.hub_smart, cdata.hub_key, cdata.carrier_id, now)
+                if deliv_res == "delivered" then
+                    on_contract_return_complete(sq, vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq_id])
+                end
+            end
+        elseif type(cdata) == "table" and cdata.phase == "execute" then
+            local sq = alife_object(sq_id)
+            if sq and sq.online and sq.npc_count and sq:npc_count() > 0 and vektor_alife_core.get_obj_level_name(sq) == cur_lvl then
+                if cdata.ctype == "kill_npc" or cdata.ctype == "mutant_meat" then
+                    local fled_map = vektor_alife_core.runtime.prey_fled_tracker
+                    local t_sq = cdata.target_sq_id and alife_object(cdata.target_sq_id) or nil
+                    local cur_t_cnt = (t_sq and t_sq.npc_count and t_sq:npc_count()) or 0
+                    if not t_sq or cur_t_cnt <= 0 then
+                        if fled_map then fled_map[sq_id] = nil end
+                        on_contract_target_eliminated(sq, vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq_id])
+                    else
+                        if cur_t_cnt > (tonumber(cdata.max_seen_target_cnt) or 0) then
+                            cdata.max_seen_target_cnt = cur_t_cnt
+                        end
+                        local alive_tgts = {}
+                        if t_sq.online then
+                            for tk in t_sq:squad_members() do
+                                local tobj = db.storage and db.storage[tk.id] and db.storage[tk.id].object
+                                if vektor_alife_core.is_alive_creature(tobj) then
+                                    local ok_p, tp = pcall(tobj.position, tobj)
+                                    if ok_p and tp then
+                                        alive_tgts[#alive_tgts + 1] = { obj = tobj, pos = tp }
+                                    end
+                                end
+                            end
+                        end
+
+                        local min_d2 = math.huge
+                        local any_in_combat = false
+                        local enforced_pair_hostility = false
+                        if #alive_tgts > 0 then
+                            for hk in sq:squad_members() do
+                                local hobj = db.storage and db.storage[hk.id] and db.storage[hk.id].object
+                                if vektor_alife_core.is_alive_stalker(hobj) then
+                                    if hobj:best_enemy() then any_in_combat = true end
+                                    local ok_hp, hp = pcall(hobj.position, hobj)
+                                    if ok_hp and hp then
+                                        local best_prey, best_d2 = nil, math.huge
+                                        for i = 1, #alive_tgts do
+                                            local d2 = hp:distance_to_sqr(alive_tgts[i].pos)
+                                            if d2 < best_d2 then
+                                                best_d2 = d2
+                                                best_prey = alive_tgts[i].obj
+                                            end
+                                        end
+                                        if best_d2 < min_d2 then min_d2 = best_d2 end
+                                        if best_prey and best_d2 <= (125 * 125) then
+                                            if not enforced_pair_hostility and cdata.ctype == "kill_npc" and cdata.faction == "killer" and cdata.hub_faction == "ecolog" then
+                                                enforced_pair_hostility = true
+                                                enforce_contract_personal_hostility(sq, t_sq)
+                                            end
+                                            if not hobj:best_enemy() then
+                                                local allow_ct_mem = false
+                                                if cdata.ctype == "mutant_meat" then
+                                                    allow_ct_mem = (best_d2 <= (24 * 24))
+                                                else
+                                                    if best_d2 <= (16 * 16) then
+                                                        allow_ct_mem = true
+                                                    elseif best_d2 <= (65 * 65) and type(hobj.see) == "function" then
+                                                        local ok_s, sees_p = pcall(hobj.see, hobj, best_prey)
+                                                        allow_ct_mem = (ok_s and sees_p == true)
+                                                    end
+                                                end
+                                                if allow_ct_mem and type(hobj.enable_memory_object) == "function" then
+                                                    pcall(hobj.enable_memory_object, hobj, best_prey, true)
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        elseif sq.position and t_sq.position and vektor_alife_core.get_obj_level_name(t_sq) == cur_lvl then
+                            min_d2 = sq.position:distance_to_sqr(t_sq.position)
+                        end
+
+                        if min_d2 < math.huge then
+                            local d_ct = math.sqrt(min_d2)
+                            if not cdata.min_dist_reached or d_ct < cdata.min_dist_reached then
+                                cdata.min_dist_reached = d_ct
+                            end
+                        end
+                        if min_d2 <= (65 * 65) then
+                            cdata.engaged_online = true
+                        end
+
+                        -- Для охоты за мясом (кроме зачистки Долга): если охотник уже убил хотя бы 1 зверя из стаи на месте,
+                        -- а оставшаяся пугливая особь (например, плоть) убежала > 60 м и бой не идёт 15 сек — не гоняемся кругами, срезаем мясо и несём сдавать!
+                        local init_cnt = math.max(tonumber(cdata.initial_target_cnt) or 0, tonumber(cdata.max_seen_target_cnt) or 0)
+                        local pack_took_kill = (init_cnt > 1 and cur_t_cnt < init_cnt)
+                        if cdata.ctype == "mutant_meat" and cdata.faction ~= "dolg" and cdata.engaged_online and pack_took_kill and not any_in_combat and min_d2 > (60 * 60) then
+                            if fled_map then
+                                local since = tonumber(fled_map[sq_id])
+                                if not since then
+                                    fled_map[sq_id] = now
+                                elseif (now - since) >= 15000 then
+                                    fled_map[sq_id] = nil
+                                    vektor_alife_core.clog("TraderContract [mutant_meat]: Squad [%s] already killed part of pack [%s] (%s->%s) and panicked survivor fled >60m -> harvesting meat & returning to [%s].",
+                                        tostring(sq_id), tostring(cdata.target_sq_id), tostring(init_cnt), tostring(cur_t_cnt), tostring(cdata.hub_smart))
+                                    on_contract_target_eliminated(sq, vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq_id])
+                                end
+                            end
+                        elseif fled_map then
+                            fled_map[sq_id] = nil
+                        end
+                    end
+                elseif cdata.ctype == "find_art" then
+                    local se_ldr, ldr_id = get_contract_squad_leader_se(sq)
+                    local ldr_npc = ldr_id and db.storage and db.storage[ldr_id] and db.storage[ldr_id].object or nil
+                    if vektor_alife_core.is_alive_stalker(ldr_npc) and not ldr_npc:best_enemy() then
+                        -- Подбор реального артефакта и поиск с временным детектором выполняются строго на целевой локации контракта
+                        if not cdata.target_lvl or cdata.target_lvl == cur_lvl then
+                            local probe_res = vektor_alife_core.update_art_hunter_probe_online(sq, ldr_npc, cdata.target_smart)
+                            if probe_res == "no_anomaly" then
+                                vektor_alife_core.clog("TraderContract [find_art]: Squad [%s] reached [%s] on [%s] -> no real anomaly zone nearby, advancing without roll.",
+                                    tostring(sq_id), tostring(cdata.target_smart), tostring(cur_lvl))
+                                on_contract_art_hold_complete(sq, vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq_id], true)
+                            elseif type(pmap) == "table" then
+                                local lpos = ldr_npc:position()
+                                for art_id, azone in pairs(pmap) do
+                                    local se_art = alife_object(art_id)
+                                    if se_art and se_art.parent_id == 65535 and se_art.position
+                                        and vektor_alife_core.get_obj_level_name(se_art) == cur_lvl
+                                    then
+                                        if lpos:distance_to_sqr(se_art.position) <= (24 * 24)
+                                            and math.abs((lpos.y or 0) - (se_art.position.y or 0)) <= 8.0
+                                            and actor_pos:distance_to_sqr(se_art.position) >= safe_actor_d2
+                                        then
+                                            local sec = se_art:section_name()
+                                            if sec and ini_sys and ini_sys:section_exist(sec) and type(alife_create_item) == "function" then
+                                                local ok_c, created = pcall(alife_create_item, sec, se_ldr)
+                                                local new_id = (ok_c and type(created) == "table" and created.id) or (ok_c and type(created) == "userdata" and created.id) or nil
+                                                if ok_c and created ~= nil then
+                                                    if azone and type(azone.on_artefact_take) == "function" then
+                                                        pcall(azone.on_artefact_take, azone, art_id)
+                                                    end
+                                                    if type(alife_release) == "function" then
+                                                        pcall(alife_release, se_art)
+                                                    elseif type(alife_release_id) == "function" then
+                                                        pcall(alife_release_id, art_id)
+                                                    end
+                                                    cdata.item_sec = sec
+                                                    cdata.source = "ground_pickup"
+                                                    transition_contract_to_return(sq, cdata, new_id, ldr_id)
+                                                    break
+                                                end
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- ==============================================================================
+-- Стратегический планировщик контрактов (15-сек цикл, гибрид онлайн + лёгкий оффлайн)
+-- ==============================================================================
+
+local function release_contract_generated_item(cdata)
+    if type(cdata) ~= "table" or not cdata.item_id or not cdata.carrier_id or cdata.source == "ground_pickup" then return end
+    local se_it = alife_object(cdata.item_id)
+    if se_it and se_it.parent_id == cdata.carrier_id then
+        if type(alife_release) == "function" then
+            pcall(alife_release, se_it)
+        elseif type(alife_release_id) == "function" then
+            pcall(alife_release_id, cdata.item_id)
+        end
+    end
+end
+
+function manage_trader_contracts_strategic(force_now)
+    vektor_alife_core.ensure_state_tables()
+    if not vektor_alife_core.CONFIG.trader_contracts_enabled then
+        local tc_off = vektor_alife_core.state.trader_contracts
+        if type(tc_off) == "table" and next(tc_off) ~= nil then
+            local off_ids = {}
+            for sq_id in pairs(tc_off) do off_ids[#off_ids + 1] = sq_id end
+            for i = 1, #off_ids do
+                local sq_id = off_ids[i]
+                local cdata = tc_off[sq_id]
+                local sq = alife_object(sq_id)
+                local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq_id]
+                if sq and sq.npc_count and sq:npc_count() > 0 then
+                    on_contract_timeout(sq, ct, "contracts_disabled")
+                else
+                    release_contract_generated_item(cdata)
+                    tc_off[sq_id] = nil
+                end
+            end
+        end
+        return 0
+    end
+    if vektor_alife_core.is_surge_active() then return 0 end
+    if not (SIMBOARD and SIMBOARD.squads) then return 0 end
+
+    cleanup_stale_contract_cds()
+
+    local active_total = 0
+    local per_lvl = {}
+    local claimed_targets = {}
+    local now_ct = get_now_ct()
+    local max_dur = tonumber(vektor_alife_core.CONFIG.trader_contract_max_dur_sec) or (4 * 3600)
+
+    -- 1. Сопровождаем активные контракты (проверяем гибель цели, тайм-аут, обновление координат живой цели)
+    local ids = {}
+    for sq_id in pairs(vektor_alife_core.state.trader_contracts or {}) do
+        ids[#ids + 1] = sq_id
+    end
+    for _, sq_id in ipairs(ids) do
+        local cdata = vektor_alife_core.state.trader_contracts[sq_id]
+        if type(cdata) == "table" then
+            local sq = alife_object(sq_id)
+            local ct = vektor_alife_core.state.custom_targets and vektor_alife_core.state.custom_targets[sq_id]
+            local valid_r = ct and (
+                ct.reason == "trader_contract_kill"
+                or ct.reason == "trader_contract_art"
+                or ct.reason == "trader_contract_meat"
+                or ct.reason == "trader_contract_return"
+            )
+            if not sq or not sq.npc_count or sq:npc_count() == 0 or not valid_r then
+                if sq and sq.npc_count and sq:npc_count() > 0 then
+                    release_contract_generated_item(cdata)
+                end
+                vektor_alife_core.state.trader_contracts[sq_id] = nil
+            else
+                local lvl = vektor_alife_core.get_obj_level_name(sq) or cdata.hub_lvl or "unknown"
+                local expired = false
+                if now_ct and type(cdata.started_t) == "table" then
+                    local ok_d, diff = pcall(function() return now_ct:diffSec(vektor_alife_core.t_to_ctime(cdata.started_t)) end)
+                    -- Даём дополнительный запас времени (+3 игровых часа) для дальних походов за артефактами и на возврат
+                    local is_long_art = (cdata.ctype == "find_art" and cdata.target_lvl and cdata.hub_lvl and cdata.target_lvl ~= cdata.hub_lvl)
+                    local is_deep_ct = is_scorcher_gated_contract_lvl(cdata.target_lvl)
+                        or (cdata.faction == "army" and cdata.target_lvl ~= nil and ARMY_DEEP_NORTH_LVLS[cdata.target_lvl] == true)
+                    local eff_limit = cdata.duty_donated_to_ecolog and (max_dur + 5 * 3600)
+                        or (is_deep_ct and (max_dur + 4 * 3600))
+                        or ((cdata.phase == "return" or is_long_art) and (max_dur + 3 * 3600) or max_dur)
+                    if ok_d and diff and diff >= eff_limit then expired = true end
+                end
+
+                if cdata.hub_key == "cold" and cdata.ctype == "mutant_meat" then
+                    cdata.hub_key  = "librarian"
+                    cdata.hub_name = "Библиотекарь"
+                end
+
+                local sq_f_cur = cdata.faction or vektor_alife_core.normalize_faction(sq.player_id)
+                local tier_map_cur = vektor_alife_core.LEVEL_ARTIFACT_TIER or {}
+                local hub_tier_cur = (cdata.hub_lvl and tier_map_cur[cdata.hub_lvl]) or "south"
+                local tgt_tier_cur = cdata.target_lvl and (tier_map_cur[cdata.target_lvl] or "south") or nil
+                local is_legacy_invalid_tier_art = (cdata.phase == "execute")
+                    and (cdata.target_lvl ~= nil)
+                    and (
+                        (cdata.hub_lvl ~= nil and not is_contract_target_lvl_allowed_for_hub(cdata.target_lvl, cdata.hub_key, cdata.hub_lvl))
+                        or (cdata.target_lvl ~= nil and not vektor_alife_core.is_squad_eligible_for_level(sq, cdata.target_lvl))
+                        or (cdata.ctype == "find_art" and tgt_tier_cur ~= nil and (
+                            (hub_tier_cur == "north" and tgt_tier_cur ~= "north")
+                            or (hub_tier_cur == "center" and tgt_tier_cur == "south")
+                        ))
+                    )
+
+                -- Автомиграция: если Долг несёт артефакт Озёрскому с Юга/Центра (например, Кладбище Техники) — перенаправляем к более близкому Сахарову
+                if cdata.ctype == "find_art" and cdata.phase == "return"
+                    and cdata.duty_donated_to_ecolog and cdata.hub_key == "ozersky"
+                    and ((tier_map_cur[lvl] or "south") ~= "north") and lvl ~= "l11_hospital"
+                then
+                    local nearer_bunk = vektor_alife_core.pick_nearest_ecolog_bunker_for_duty(sq)
+                    if nearer_bunk and nearer_bunk.key == "sakharov" then
+                        cdata.hub_key   = nearer_bunk.key
+                        cdata.hub_name  = nearer_bunk.name_ru
+                        cdata.hub_smart = nearer_bunk.smart
+                        cdata.hub_lvl   = nearer_bunk.lvl
+                        local ret_hold = tonumber(vektor_alife_core.CONFIG.trader_contract_return_hold_sec) or (3 * 60)
+                        vektor_alife_core.assign_routed_custom_target(sq, cdata.hub_smart, ret_hold, "trader_contract_return")
+                        vektor_alife_core.clog("TraderContract [MIGRATE]: Redirected Duty Squad [%s] on [%s] artifact delivery Ozersky -> closer Sakharov [yan_smart_terrain_6_4].",
+                            tostring(sq_id), tostring(lvl))
+                    end
+                end
+
+                local is_foreign_merc_meat = (cdata.ctype == "mutant_meat")
+                    and (sq_f_cur == "killer")
+                    and ((cdata.hub_faction and cdata.hub_faction ~= "killer") or (not cdata.hub_faction and cdata.hub_key ~= "dushman"))
+
+                if cdata.ctype == "find_art" and sq_f_cur and ART_CONTRACT_EXCLUDED_FACTIONS[sq_f_cur] then
+                    release_contract_generated_item(cdata)
+                    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_art_faction_excluded")
+                elseif is_foreign_merc_meat then
+                    release_contract_generated_item(cdata)
+                    vektor_alife_core.clog("TraderContract [MIGRATE]: Cancelling non-merc meat contract (%s -> %s) for Mercenary Squad [%s].",
+                        tostring(cdata.hub_name or cdata.hub_key), tostring(cdata.target_label or "meat"), tostring(sq_id))
+                    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_merc_no_foreign_meat")
+                elseif is_legacy_invalid_tier_art then
+                    release_contract_generated_item(cdata)
+                    vektor_alife_core.clog("TraderContract [MIGRATE]: Cancelling legacy out-of-zone hub [%s/%s] artifact contract to [%s/%s] for Squad [%s].",
+                        tostring(cdata.hub_name or cdata.hub_key), tostring(hub_tier_cur), tostring(cdata.target_lvl), tostring(tgt_tier_cur), tostring(sq_id))
+                    vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_invalid_tier_art")
+                elseif cdata.ctype == "find_art" and cdata.phase == "execute"
+                    and cdata.target_smart and vektor_alife_core.NON_ANOMALY_ART_BLACKLIST
+                    and vektor_alife_core.NON_ANOMALY_ART_BLACKLIST[tostring(cdata.target_smart)]
+                then
+                    local redirected_cbl = false
+                    local bl_art = vektor_alife_core.NON_ANOMALY_ART_BLACKLIST
+                    if type(cdata.route) == "table" then
+                        for ni = (tonumber(cdata.wp_idx) or 1) + 1, #cdata.route do
+                            local nsm = cdata.route[ni]
+                            if type(nsm) == "string" and not bl_art[nsm]
+                                and SIMBOARD and SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[nsm] and not SIMBOARD.smarts_by_names[nsm].disabled
+                            then
+                                local pt_hold = tonumber(cdata.point_hold) or 900
+                                cdata.wp_idx = ni
+                                cdata.target_smart = nsm
+                                if vektor_alife_core.assign_routed_custom_target(sq, nsm, pt_hold, "trader_contract_art") then
+                                    vektor_alife_core.clog("TraderContract [MIGRATE]: Squad [%s] skipped blacklisted smart -> next anomaly field [%s].",
+                                        tostring(sq_id), tostring(nsm))
+                                    redirected_cbl = true
+                                    break
+                                end
+                            end
+                        end
+                    end
+                    if redirected_cbl then
+                        active_total = active_total + 1
+                        per_lvl[lvl] = (per_lvl[lvl] or 0) + 1
+                    else
+                        release_contract_generated_item(cdata)
+                        vektor_alife_core.clog("TraderContract [MIGRATE]: Squad [%s] target [%s] is non-anomaly smart -> releasing to A-Life.",
+                            tostring(sq_id), tostring(cdata.target_smart))
+                        vektor_alife_core.release_custom_target_to_alife(sq, "trader_contract_art_blacklisted_smart")
+                    end
+                elseif cdata.ctype == "kill_npc" and cdata.phase == "return" then
+                    -- Миграция со старых сейвов: контракты на ликвидацию больше не требуют бежать обратно на базу
+                    complete_kill_contract_via_pda(sq, cdata, "legacy_return")
+                elseif expired then
+                    on_contract_timeout(sq, ct, "max_duration_exceeded")
+                elseif cdata.phase == "execute" and (cdata.ctype == "kill_npc" or cdata.ctype == "mutant_meat") then
+                    local t_sq = cdata.target_sq_id and alife_object(cdata.target_sq_id) or nil
+                    if not t_sq or not t_sq.npc_count or t_sq:npc_count() == 0 then
+                        on_contract_target_eliminated(sq, ct)
+                        if vektor_alife_core.state.trader_contracts[sq_id] then
+                            active_total = active_total + 1
+                            per_lvl[lvl] = (per_lvl[lvl] or 0) + 1
+                        end
+                    elseif vektor_alife_core.get_obj_level_name(t_sq) == "l05_bar" then
+                        on_contract_timeout(sq, ct, "target_entered_bar")
+                    elseif cdata.ctype == "kill_npc" and vektor_alife_core.is_squad_actor_companion(t_sq) then
+                        on_contract_timeout(sq, ct, "target_became_companion")
+                    elseif vektor_alife_core.SURGE_UNDERGROUND_LEVELS and vektor_alife_core.SURGE_UNDERGROUND_LEVELS[vektor_alife_core.get_obj_level_name(t_sq) or ""] then
+                        on_contract_timeout(sq, ct, "target_entered_underground")
+                    else
+                        local cur_t_lvl = vektor_alife_core.get_obj_level_name(t_sq)
+                        if cur_t_lvl then cdata.target_lvl = cur_t_lvl end
+                        if cur_t_lvl and cur_t_lvl == lvl and sq.position and t_sq.position then
+                            local d_off = sq.position:distance_to(t_sq.position)
+                            if not cdata.min_dist_reached or d_off < cdata.min_dist_reached then
+                                cdata.min_dist_reached = d_off
+                            end
+                        end
+                        claimed_targets[t_sq.id] = true
+                        active_total = active_total + 1
+                        per_lvl[lvl] = (per_lvl[lvl] or 0) + 1
+                    end
+                else
+                    active_total = active_total + 1
+                    per_lvl[lvl] = (per_lvl[lvl] or 0) + 1
+                end
+            end
+        end
+    end
+
+    -- Ночью (23:00-06:00) новые контракты не выдаются (если не force_now)
+    if not force_now and vektor_alife_core.is_night_rest_active_time() then
+        return 0
+    end
+
+    local wave_tr_b = (vektor_alife_dynamics and type(vektor_alife_dynamics.get_wave_quota_bonus) == "function")
+        and vektor_alife_dynamics.get_wave_quota_bonus("trader_contract") or 0
+    local max_sq  = (tonumber(vektor_alife_core.CONFIG.trader_contract_max_squads) or 8) + wave_tr_b
+    local max_lvl = tonumber(vektor_alife_core.CONFIG.trader_contract_max_per_level) or 3
+    if active_total >= max_sq then return 0 end
+
+    local cur_lvl = level and type(level.name) == "function" and level.name() or nil
+    local allow_offline = (vektor_alife_core.CONFIG.trader_contract_allow_offline == true)
+    local online_prio   = (vektor_alife_core.CONFIG.trader_contract_online_priority == true)
+    local cd_sec        = tonumber(vektor_alife_core.CONFIG.trader_contract_squad_cd_sec) or (8 * 3600)
+    local art_hold      = tonumber(vektor_alife_core.CONFIG.trader_contract_art_hold_sec) or (45 * 60)
+    local hunt_hold     = tonumber(vektor_alife_core.CONFIG.trader_contract_hunt_hold_sec) or (60 * 60)
+
+    -- 2. Формируем список активных торговых узлов (хаб на локации игрока всегда идёт первым!)
+    local online_hubs, offline_hubs = {}, {}
+    for _, hub in ipairs(TRADER_CONTRACT_HUBS) do
+        local sm = SIMBOARD.smarts_by_names and SIMBOARD.smarts_by_names[hub.smart]
+        if sm and not sm.disabled then
+            if cur_lvl and hub.lvl == cur_lvl then
+                online_hubs[#online_hubs + 1] = hub
+            elseif allow_offline then
+                offline_hubs[#offline_hubs + 1] = hub
+            end
+        end
+    end
+    for i = #online_hubs, 2, -1 do
+        local j = math.random(i); online_hubs[i], online_hubs[j] = online_hubs[j], online_hubs[i]
+    end
+    for i = #offline_hubs, 2, -1 do
+        local j = math.random(i); offline_hubs[i], offline_hubs[j] = offline_hubs[j], offline_hubs[i]
+    end
+    -- Справедливая ротация оффлайн-торговцев: те, кто ещё не выдавал заказы (Сидорович, Мясник, Сахаров и т.д.), всегда впереди недавних (Бармен и т.д.)
+    local hub_ts = vektor_alife_core.runtime.trader_hub_last_issued or {}
+    vektor_alife_core.runtime.trader_hub_last_issued = hub_ts
+    local tie_ord = {}
+    for idx_h, h in ipairs(offline_hubs) do tie_ord[h.key] = idx_h end
+    table.sort(offline_hubs, function(a, b)
+        local ta = tonumber(hub_ts[a.key]) or 0
+        local tb = tonumber(hub_ts[b.key]) or 0
+        if ta ~= tb then return ta < tb end
+        return (tie_ord[a.key] or 0) < (tie_ord[b.key] or 0)
+    end)
+
+    local ordered_hubs = {}
+    if online_prio then
+        for _, h in ipairs(online_hubs) do ordered_hubs[#ordered_hubs + 1] = h end
+        for _, h in ipairs(offline_hubs) do ordered_hubs[#ordered_hubs + 1] = h end
+    else
+        for _, h in ipairs(offline_hubs) do ordered_hubs[#ordered_hubs + 1] = h end
+        for _, h in ipairs(online_hubs) do ordered_hubs[#ordered_hubs + 1] = h end
+    end
+
+    -- 3. Пытаемся выдать до 1 нового контракта за 15-сек тик (или до лимита при force_now)
+    local deficit = math.max(0, max_sq - active_total)
+    local max_new = force_now and math.min(3, deficit) or ((deficit >= 4) and 2 or 1)
+    local assigned = 0
+
+    for _, hub in ipairs(ordered_hubs) do
+        if assigned >= max_new or active_total >= max_sq then break end
+        if (per_lvl[hub.lvl] or 0) < max_lvl then
+            -- Ищем свободный отряд на локации этого торговца
+            local sq_cands = {}
+            for sid, _ in pairs(SIMBOARD.squads) do
+                local sq = alife_object(sid)
+                if sq and sq.id and sq.npc_count and sq:npc_count() > 0
+                    and (force_now or not is_squad_on_contract_cd(sid, cd_sec))
+                    and can_take_squad_for_trader_contract(sq, hub)
+                then
+                    sq_cands[#sq_cands + 1] = sq
+                end
+            end
+
+            if #sq_cands > 0 then
+                local chosen_sq = nil
+                -- У Душмана даём бандитам отдельный честный 30% ролл (если в пуле есть свободные бандиты),
+                -- чтобы многочисленные отряды наймов и Свободы не топили их до нуля
+                if hub.key == "dushman" then
+                    local bandit_cands = {}
+                    for bi = 1, #sq_cands do
+                        if vektor_alife_core.normalize_faction(sq_cands[bi].player_id) == "bandit" then
+                            bandit_cands[#bandit_cands + 1] = sq_cands[bi]
+                        end
+                    end
+                    if #bandit_cands > 0 and math.random(100) <= 30 then
+                        chosen_sq = vektor_alife_core.pick_squad_weighted_by_size(bandit_cands)
+                    end
+                end
+                if not chosen_sq then
+                    chosen_sq = vektor_alife_core.pick_squad_weighted_by_size(sq_cands)
+                end
+                if chosen_sq then
+                local sq_f = vektor_alife_core.normalize_faction(chosen_sq.player_id)
+                local sq_cur_lvl = vektor_alife_core.get_obj_level_name(chosen_sq)
+
+                -- Взвешенный подбор типов контрактов с учётом акцентов группировок
+                local types_copy = build_weighted_contract_types(sq_f, hub, sq_cur_lvl)
+
+                for _, ctype in ipairs(types_copy) do
+                    if ctype == "kill_npc" then
+                        local tgt = find_contract_kill_target(chosen_sq, sq_f, hub, claimed_targets)
+                        if tgt and tgt.sq and vektor_alife_core.assign_custom_target(chosen_sq, tgt.sq.id, hunt_hold, "trader_contract_kill") then
+                            vektor_alife_core.state.trader_contracts[chosen_sq.id] = {
+                                ctype        = "kill_npc",
+                                phase        = "execute",
+                                hub_key      = hub.key,
+                                hub_name     = hub.name_ru,
+                                hub_smart    = hub.smart,
+                                hub_lvl      = hub.lvl,
+                                hub_faction  = hub.faction,
+                                faction      = sq_f,
+                                target_sq_id    = tgt.sq.id,
+                                target_lvl      = tgt.lvl,
+                                target_label    = tgt.name,
+                                target_npc_name = tgt.npc_name,
+                                target_faction  = tgt.fac,
+                                reward          = tgt.reward,
+                                started_t    = now_ct and vektor_alife_core.ctime_to_t(now_ct) or nil,
+                            }
+                            if sq_f == "killer" and hub.faction == "ecolog" then
+                                enforce_contract_personal_hostility(chosen_sq, tgt.sq)
+                            end
+                            vektor_alife_core.prepare_custom_direct_squad_target(chosen_sq, tgt.sq.id)
+                            vektor_alife_core.force_resume_squad_march(chosen_sq, tgt.sq.id)
+                            claimed_targets[tgt.sq.id] = true
+                            hub_ts[hub.key] = (time_global and time_global()) or 1
+                            active_total = active_total + 1
+                            per_lvl[hub.lvl] = (per_lvl[hub.lvl] or 0) + 1
+                            assigned = assigned + 1
+                            vektor_alife_core.clog("TraderContract [NEW/kill_npc]: Squad [%s] (%s, %s NPCs) took contract from %s [%s] -> eliminate [%s] (sq %s on %s, reward %s RU).",
+                                tostring(chosen_sq.id), tostring(sq_f), tostring(chosen_sq:npc_count()), tostring(hub.name_ru), tostring(hub.smart),
+                                tostring(tgt.name), tostring(tgt.sq.id), tostring(tgt.lvl), tostring(tgt.reward))
+                            break
+                        end
+                    elseif ctype == "mutant_meat" and not (sq_f == "killer" and hub.faction ~= "killer") then
+                        local prey = find_contract_meat_target(chosen_sq, hub, claimed_targets)
+                        if prey and prey.sq and vektor_alife_core.assign_custom_target(chosen_sq, prey.sq.id, hunt_hold, "trader_contract_meat") then
+                            vektor_alife_core.state.trader_contracts[chosen_sq.id] = {
+                                ctype        = "mutant_meat",
+                                phase        = "execute",
+                                hub_key      = hub.key,
+                                hub_name     = hub.name_ru,
+                                hub_smart    = hub.smart,
+                                hub_lvl      = hub.lvl,
+                                hub_faction  = hub.faction,
+                                faction      = sq_f,
+                                target_sq_id       = prey.sq.id,
+                                initial_target_cnt = (prey.sq.npc_count and prey.sq:npc_count()) or 1,
+                                target_lvl         = prey.lvl,
+                                target_label       = prey.meat_ru,
+                                prey_key           = prey.key,
+                                item_sec           = prey.meat_sec,
+                                reward             = prey.reward,
+                                started_t    = now_ct and vektor_alife_core.ctime_to_t(now_ct) or nil,
+                            }
+                            vektor_alife_core.prepare_custom_direct_squad_target(chosen_sq, prey.sq.id)
+                            vektor_alife_core.force_resume_squad_march(chosen_sq, prey.sq.id)
+                            claimed_targets[prey.sq.id] = true
+                            hub_ts[hub.key] = (time_global and time_global()) or 1
+                            active_total = active_total + 1
+                            per_lvl[hub.lvl] = (per_lvl[hub.lvl] or 0) + 1
+                            assigned = assigned + 1
+                            vektor_alife_core.clog("TraderContract [NEW/mutant_meat]: Squad [%s] (%s, %s NPCs) took contract from %s [%s] -> hunt [%s] (sq %s on %s) for [%s] (reward %s RU).",
+                                tostring(chosen_sq.id), tostring(sq_f), tostring(chosen_sq:npc_count()), tostring(hub.name_ru), tostring(hub.smart),
+                                tostring(prey.key), tostring(prey.sq.id), tostring(prey.lvl), tostring(prey.meat_sec), tostring(prey.reward))
+                            break
+                        end
+                    elseif ctype == "find_art" then
+                        local af = find_contract_art_target(sq_f, hub, chosen_sq)
+                        local pt_cnt = (af and type(af.route) == "table" and #af.route > 0) and #af.route or 1
+                        local pt_hold = math.max(600, math.floor(art_hold / pt_cnt))
+                        if af and vektor_alife_core.assign_routed_custom_target(chosen_sq, af.smart, pt_hold, "trader_contract_art") then
+                            vektor_alife_core.state.trader_contracts[chosen_sq.id] = {
+                                ctype           = "find_art",
+                                phase           = "execute",
+                                hub_key         = hub.key,
+                                hub_name        = hub.name_ru,
+                                hub_smart       = hub.smart,
+                                hub_lvl         = hub.lvl,
+                                hub_faction     = hub.faction,
+                                faction         = sq_f,
+                                target_smart    = af.smart,
+                                route           = af.route,
+                                wp_idx          = 1,
+                                point_hold      = pt_hold,
+                                target_lvl      = af.lvl,
+                                item_sec        = af.art_sec,
+                                reward          = af.reward,
+                                started_t       = now_ct and vektor_alife_core.ctime_to_t(now_ct) or nil,
+                            }
+                            hub_ts[hub.key] = (time_global and time_global()) or 1
+                            active_total = active_total + 1
+                            per_lvl[hub.lvl] = (per_lvl[hub.lvl] or 0) + 1
+                            assigned = assigned + 1
+                            vektor_alife_core.clog("TraderContract [NEW/find_art]: Squad [%s] (%s, %s NPCs) took contract from %s [%s] -> find [%s] at [%s] (%s, reward %s RU).",
+                                tostring(chosen_sq.id), tostring(sq_f), tostring(chosen_sq:npc_count()), tostring(hub.name_ru), tostring(hub.smart),
+                                tostring(af.art_sec), tostring(af.smart), tostring(af.lvl), tostring(af.reward))
+                            break
+                        end
+                    end
+                end
+                end
+            end
+        end
+    end
+
+    return assigned
+end
+
+
+function describe_traders_status()
+    local act_cnt, kill_c, art_c, meat_c, ret_c = 0, 0, 0, 0, 0
+    local parts = {}
+    for sq_id, cd in pairs(vektor_alife_core.state.trader_contracts or {}) do
+        local sq = alife_object(sq_id)
+        if sq and sq.npc_count and sq:npc_count() > 0 then
+            act_cnt = act_cnt + 1
+            if cd.phase == "return" then
+                ret_c = ret_c + 1
+            elseif cd.ctype == "kill_npc" then
+                kill_c = kill_c + 1
+            elseif cd.ctype == "find_art" then
+                art_c = art_c + 1
+            elseif cd.ctype == "mutant_meat" then
+                meat_c = meat_c + 1
+            end
+            if #parts < 4 then
+                local lbl = (cd.phase == "return") and ("RET->" .. tostring(cd.hub_smart))
+                    or (tostring(cd.ctype) .. ":" .. tostring(cd.item_sec or cd.target_label or cd.target_sq_id or "?"))
+                parts[#parts + 1] = string.format("%s(%s@%s:%s)", tostring(sq_id), tostring(cd.faction or "?"), tostring(cd.hub_key or "?"), lbl)
+            end
+        end
+    end
+    local done_tot = tonumber(vektor_alife_core.state.trader_contracts_done) or 0
+    local contract_summary = string.format("active=%s (kill=%s, art=%s, meat=%s, ret=%s), done=%s%s",
+        tostring(act_cnt), tostring(kill_c), tostring(art_c), tostring(meat_c), tostring(ret_c), tostring(done_tot),
+        (#parts > 0) and (" [" .. table.concat(parts, "; ") .. "]") or "")
+
+    return contract_summary, act_cnt, done_tot
+end

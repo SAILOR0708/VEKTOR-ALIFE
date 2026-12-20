@@ -1,0 +1,2114 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <!-- V.E.K.T.O.R. A-LIFE v1.0 PDA & Text Localization (Russian) -->
+    <string id="st_vektor_ch_general">
+        <text>Общий канал ПДА</text>
+    </string>
+    <string id="st_vektor_ch_army">
+        <text>Радиоперехват военных</text>
+    </string>
+    <string id="st_vektor_ch_dolg">
+        <text>Канал Долга</text>
+    </string>
+    <string id="st_vektor_ch_freedom">
+        <text>Канал Свободы</text>
+    </string>
+    <string id="st_vektor_ch_csky">
+        <text>Шифрованный канал ЧН</text>
+    </string>
+    <string id="st_vektor_ch_killer">
+        <text>Перехват частоты Синдиката</text>
+    </string>
+    <string id="st_vektor_ch_killer_short">
+        <text>Перехват Синдиката</text>
+    </string>
+    <string id="st_vektor_ch_bandit">
+        <text>Перехват братвы</text>
+    </string>
+    <string id="st_vektor_ch_monolith">
+        <text>Перехват частоты Монолита</text>
+    </string>
+    <string id="st_vektor_ch_alert">
+        <text>Экстренное предупреждение</text>
+    </string>
+    <string id="st_vektor_ch_unknown">
+        <text>Неизвестная частота</text>
+    </string>
+    <string id="st_vektor_ch_isg">
+        <text>Шифрованный канал ИИГ</text>
+    </string>
+    <string id="st_vektor_ch_anon">
+        <text>Анонимный источник</text>
+    </string>
+    <string id="st_vektor_ch_radio">
+        <text>Перехват радиоэфира</text>
+    </string>
+    <string id="st_vektor_ch_sos_ally">
+        <text>Взаимопомощь (%s)</text>
+    </string>
+    <string id="st_vektor_ch_guard_rot">
+        <text>СМЕНА КАРАУЛА НА БАЗАХ</text>
+    </string>
+    <string id="st_vektor_ch_exo_mig">
+        <text>МИГРАЦИЯ ЭКЗОСКЕЛЕТОВ НА СЕВЕР</text>
+    </string>
+    <string id="st_vektor_ch_robber_max">
+        <text>Макс Нерв (Одиночки)</text>
+    </string>
+    <string id="st_vektor_word_stalker">
+        <text>Сталкер</text>
+    </string>
+    <string id="st_vektor_word_stalkers">
+        <text>Сталкеры</text>
+    </string>
+    <string id="st_vektor_word_hunter">
+        <text>Охотник</text>
+    </string>
+    <string id="st_vektor_word_unknown">
+        <text>Неизвестный</text>
+    </string>
+    <string id="st_vektor_word_legend">
+        <text>Легенда Зоны</text>
+    </string>
+    <string id="st_vektor_word_enemy">
+        <text>враг</text>
+    </string>
+    <string id="st_vektor_word_artifact">
+        <text>артефакт</text>
+    </string>
+    <string id="st_vektor_word_item">
+        <text>предмет</text>
+    </string>
+    <string id="st_vektor_word_trader">
+        <text>торговцу</text>
+    </string>
+    <string id="st_vektor_fac_stalker">
+        <text>Одиночки</text>
+    </string>
+    <string id="st_vektor_fac_csky">
+        <text>Чистое Небо</text>
+    </string>
+    <string id="st_vektor_fac_dolg">
+        <text>Долг</text>
+    </string>
+    <string id="st_vektor_fac_freedom">
+        <text>Свобода</text>
+    </string>
+    <string id="st_vektor_fac_ecolog">
+        <text>Учёные</text>
+    </string>
+    <string id="st_vektor_fac_killer">
+        <text>Наёмники</text>
+    </string>
+    <string id="st_vektor_fac_army">
+        <text>Военные</text>
+    </string>
+    <string id="st_vektor_fac_isg">
+        <text>ИИГ</text>
+    </string>
+    <string id="st_vektor_fac_monolith">
+        <text>Монолит</text>
+    </string>
+    <string id="st_vektor_fac_greh">
+        <text>Грех</text>
+    </string>
+    <string id="st_vektor_fac_bandit">
+        <text>Бандиты</text>
+    </string>
+    <string id="st_vektor_fac_renegade">
+        <text>Ренегаты</text>
+    </string>
+    <string id="st_vektor_fac_zombied">
+        <text>Зомбированные</text>
+    </string>
+    <string id="st_vektor_lvl_k00_marsh">
+        <text>Болота</text>
+    </string>
+    <string id="st_vektor_lvl_l01_escape">
+        <text>Кордон</text>
+    </string>
+    <string id="st_vektor_lvl_y04_pole">
+        <text>Поляна</text>
+    </string>
+    <string id="st_vektor_lvl_k01_darkscape">
+        <text>Тёмная Лощина</text>
+    </string>
+    <string id="st_vektor_lvl_l02_garbage">
+        <text>Свалка</text>
+    </string>
+    <string id="st_vektor_lvl_l03_agroprom">
+        <text>Агропром</text>
+    </string>
+    <string id="st_vektor_lvl_l04_darkvalley">
+        <text>Тёмная Долина</text>
+    </string>
+    <string id="st_vektor_lvl_l05_bar">
+        <text>Росток</text>
+    </string>
+    <string id="st_vektor_lvl_l06_rostok">
+        <text>Дикая Территория</text>
+    </string>
+    <string id="st_vektor_lvl_l08_yantar">
+        <text>Янтарь</text>
+    </string>
+    <string id="st_vektor_lvl_k02_trucks_cemetery">
+        <text>Кладбище Техники</text>
+    </string>
+    <string id="st_vektor_lvl_l07_military">
+        <text>Армейские Склады</text>
+    </string>
+    <string id="st_vektor_lvl_l09_deadcity">
+        <text>Мёртвый Город</text>
+    </string>
+    <string id="st_vektor_lvl_l10_red_forest">
+        <text>Рыжий Лес</text>
+    </string>
+    <string id="st_vektor_lvl_l10_radar">
+        <text>Радар</text>
+    </string>
+    <string id="st_vektor_lvl_l10_limansk">
+        <text>Лиманск</text>
+    </string>
+    <string id="st_vektor_lvl_jupiter">
+        <text>Юпитер</text>
+    </string>
+    <string id="st_vektor_lvl_zaton">
+        <text>Затон</text>
+    </string>
+    <string id="st_vektor_lvl_pripyat">
+        <text>Окраины Припяти</text>
+    </string>
+    <string id="st_vektor_lvl_l11_pripyat">
+        <text>Центральная Припять</text>
+    </string>
+    <string id="st_vektor_lvl_l12_stancia">
+        <text>ЧАЭС</text>
+    </string>
+    <string id="st_vektor_lvl_l12_stancia_2">
+        <text>ЧАЭС-2</text>
+    </string>
+    <string id="st_vektor_lvl_l13_generators">
+        <text>Генераторы</text>
+    </string>
+    <string id="st_vektor_lvl_default">
+        <text>Зона</text>
+    </string>
+    <string id="st_vektor_loc_in_k00_marsh">
+        <text>на Болотах</text>
+    </string>
+    <string id="st_vektor_loc_in_l01_escape">
+        <text>на Кордоне</text>
+    </string>
+    <string id="st_vektor_loc_in_y04_pole">
+        <text>на Поляне</text>
+    </string>
+    <string id="st_vektor_loc_in_k01_darkscape">
+        <text>в Тёмной Лощине</text>
+    </string>
+    <string id="st_vektor_loc_in_l02_garbage">
+        <text>на Свалке</text>
+    </string>
+    <string id="st_vektor_loc_in_l03_agroprom">
+        <text>на Агропроме</text>
+    </string>
+    <string id="st_vektor_loc_in_l04_darkvalley">
+        <text>в Тёмной Долине</text>
+    </string>
+    <string id="st_vektor_loc_in_l05_bar">
+        <text>на Ростке</text>
+    </string>
+    <string id="st_vektor_loc_in_l06_rostok">
+        <text>на Дикой Территории</text>
+    </string>
+    <string id="st_vektor_loc_in_l08_yantar">
+        <text>на Янтаре</text>
+    </string>
+    <string id="st_vektor_loc_in_k02_trucks_cemetery">
+        <text>на Кладбище Техники</text>
+    </string>
+    <string id="st_vektor_loc_in_l07_military">
+        <text>на Армейских Складах</text>
+    </string>
+    <string id="st_vektor_loc_in_l09_deadcity">
+        <text>в Мёртвом Городе</text>
+    </string>
+    <string id="st_vektor_loc_in_l10_red_forest">
+        <text>в Рыжем Лесу</text>
+    </string>
+    <string id="st_vektor_loc_in_l10_radar">
+        <text>на Радаре</text>
+    </string>
+    <string id="st_vektor_loc_in_l10_limansk">
+        <text>в Лиманске</text>
+    </string>
+    <string id="st_vektor_loc_in_jupiter">
+        <text>на Юпитере</text>
+    </string>
+    <string id="st_vektor_loc_in_zaton">
+        <text>на Затоне</text>
+    </string>
+    <string id="st_vektor_loc_in_pripyat">
+        <text>на Окраинах Припяти</text>
+    </string>
+    <string id="st_vektor_loc_in_l11_pripyat">
+        <text>в Центральной Припяти</text>
+    </string>
+    <string id="st_vektor_loc_in_l12_stancia">
+        <text>на ЧАЭС</text>
+    </string>
+    <string id="st_vektor_loc_in_l12_stancia_2">
+        <text>на ЧАЭС-2</text>
+    </string>
+    <string id="st_vektor_loc_in_l13_generators">
+        <text>на Генераторах</text>
+    </string>
+    <string id="st_vektor_loc_in_default">
+        <text>в секторе</text>
+    </string>
+    <string id="st_vektor_lab_pri_b306">
+        <text>Лабораторию X-8 (КБО 'Юбилейный')</text>
+    </string>
+    <string id="st_vektor_lab_val_smart_terrain_1_2">
+        <text>Лабораторию X-18 (Тёмная Долина)</text>
+    </string>
+    <string id="st_vektor_lab_yan_smart_terrain_3_4">
+        <text>Лабораторию X-16 (Янтарь)</text>
+    </string>
+    <string id="st_vektor_lab_rad_antenna_patrol">
+        <text>Лабораторию X-19 (Бункер Радара)</text>
+    </string>
+    <string id="st_vektor_lab_jup_b219">
+        <text>Путепровод 'Припять-1' (Юпитер)</text>
+    </string>
+    <string id="st_vektor_lab_jup_b205_smart_terrain">
+        <text>Путепровод 'Припять-1' (Юпитер)</text>
+    </string>
+    <string id="st_vektor_lab_agr_smart_terrain_4_4">
+        <text>Подземелья Агропрома</text>
+    </string>
+    <string id="st_vektor_lab_aes_smart_terrain_monolit_blockpost">
+        <text>Помещение «О-Сознания» (Управление Монолитом)</text>
+    </string>
+    <string id="st_vektor_lab_aes_smart_terrain_monolit_blockpost2">
+        <text>Помещение «О-Сознания» (Управление Монолитом)</text>
+    </string>
+    <string id="st_vektor_lab_generic">
+        <text>секретную лабораторию</text>
+    </string>
+    <string id="st_vektor_med_pri_a18_smart_terrain">
+        <text>в Книжный магазин к медику наёмников (Припять)</text>
+    </string>
+    <string id="st_vektor_med_jup_a6">
+        <text>на станцию Янов к медику</text>
+    </string>
+    <string id="st_vektor_med_jup_b41">
+        <text>в бункер учёных на Юпитере</text>
+    </string>
+    <string id="st_vektor_med_zat_stalker_base_smart">
+        <text>на Скадовск к медику</text>
+    </string>
+    <string id="st_vektor_med_zat_b103_merc_smart">
+        <text>в Цеха подстанции к медику наёмников (Затон)</text>
+    </string>
+    <string id="st_vektor_med_cit_killers">
+        <text>в Мёртвый Город к медику наёмников</text>
+    </string>
+    <string id="st_vektor_med_yan_smart_terrain_6_4">
+        <text>в бункер учёных на Янтаре</text>
+    </string>
+    <string id="st_vektor_med_mil_smart_terrain_7_7">
+        <text>на Армейские Склады к медику Свободы</text>
+    </string>
+    <string id="st_vektor_med_bar_dolg_general">
+        <text>на Росток к медику Долга</text>
+    </string>
+    <string id="st_vektor_med_agr_smart_terrain_1_6">
+        <text>на базу Агропрома к медику</text>
+    </string>
+    <string id="st_vektor_med_mar_smart_terrain_base">
+        <text>на Болота к медику Чистого Неба</text>
+    </string>
+    <string id="st_vektor_med_val_smart_terrain_7_3">
+        <text>в Тёмную Долину к медику</text>
+    </string>
+    <string id="st_vektor_med_bar_visitors">
+        <text>в Бар «100 Рентген» к медику</text>
+    </string>
+    <string id="st_vektor_med_esc_smart_terrain_2_12">
+        <text>в Деревню новичков к медику</text>
+    </string>
+    <string id="st_vektor_med_default">
+        <text>на ближайшую базу к медику</text>
+    </string>
+    <string id="st_vektor_mut_gigant">
+        <text>псевдогиганта</text>
+    </string>
+    <string id="st_vektor_mut_chimera">
+        <text>химеру</text>
+    </string>
+    <string id="st_vektor_mut_bibliotekar">
+        <text>библиотекаря</text>
+    </string>
+    <string id="st_vektor_mut_psysucker">
+        <text>пси-соса</text>
+    </string>
+    <string id="st_vektor_mut_bloodsucker">
+        <text>кровососа</text>
+    </string>
+    <string id="st_vektor_mut_controller">
+        <text>контролёра</text>
+    </string>
+    <string id="st_vektor_mut_burer">
+        <text>бюрера</text>
+    </string>
+    <string id="st_vektor_mut_karlik">
+        <text>карлика</text>
+    </string>
+    <string id="st_vektor_mut_poltergeist">
+        <text>полтергейста</text>
+    </string>
+    <string id="st_vektor_mut_pseudodog">
+        <text>псевдособак</text>
+    </string>
+    <string id="st_vektor_mut_snork">
+        <text>снорков</text>
+    </string>
+    <string id="st_vektor_mut_lurker">
+        <text>луркеров</text>
+    </string>
+    <string id="st_vektor_mut_fracture">
+        <text>изломов</text>
+    </string>
+    <string id="st_vektor_mut_boar">
+        <text>кабанов</text>
+    </string>
+    <string id="st_vektor_mut_flesh">
+        <text>плотей</text>
+    </string>
+    <string id="st_vektor_mut_cat">
+        <text>котов-баюнов</text>
+    </string>
+    <string id="st_vektor_mut_dog">
+        <text>слепых псов</text>
+    </string>
+    <string id="st_vektor_mut_tushkano">
+        <text>тушканов</text>
+    </string>
+    <string id="st_vektor_mut_zombie">
+        <text>зомби</text>
+    </string>
+    <string id="st_vektor_mut_generic">
+        <text>мутантов</text>
+    </string>
+    <string id="st_vektor_trader_dat_sidorovich">
+        <text>Сидоровичу</text>
+    </string>
+    <string id="st_vektor_trader_dat_cold">
+        <text>Холоду</text>
+    </string>
+    <string id="st_vektor_trader_dat_librarian">
+        <text>Библиотекарю</text>
+    </string>
+    <string id="st_vektor_trader_dat_butcher">
+        <text>Мяснику</text>
+    </string>
+    <string id="st_vektor_trader_dat_barman">
+        <text>Бармену</text>
+    </string>
+    <string id="st_vektor_trader_dat_petrenko">
+        <text>Петренко</text>
+    </string>
+    <string id="st_vektor_trader_dat_sultan">
+        <text>Султану</text>
+    </string>
+    <string id="st_vektor_trader_dat_sakharov">
+        <text>Сахарову</text>
+    </string>
+    <string id="st_vektor_trader_dat_skinflint">
+        <text>Скряге</text>
+    </string>
+    <string id="st_vektor_trader_dat_dushman">
+        <text>Душману</text>
+    </string>
+    <string id="st_vektor_trader_dat_kuznetsov">
+        <text>Кузнецову</text>
+    </string>
+    <string id="st_vektor_trader_dat_hawaiian">
+        <text>Гавайцу</text>
+    </string>
+    <string id="st_vektor_trader_dat_hermann">
+        <text>Герману</text>
+    </string>
+    <string id="st_vektor_trader_dat_beard">
+        <text>Бороде</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_done">
+        <text>Контракт закрыт: цель ранга «Легенда» (%s) устранена. Группа ликвидаторов запрашивает координаты новой цели...</text>
+    </string>
+    <string id="st_vektor_msg_exo_relief_wiped_solo">
+        <text>Сменная штурмовая группа СКАТ уничтожена на подступах к ЧАЭС. Подготовка нового резерва на Агропроме займёт 5 суток.</text>
+    </string>
+    <string id="st_vektor_msg_exo_relief_wiped_hold">
+        <text>Сменный отряд СКАТ погиб по пути на ЧАЭС. Действующая группа продолжает удерживать станцию.</text>
+    </string>
+    <string id="st_vektor_msg_exo_shift_done">
+        <text>На ЧАЭС проведена плановая пересменка спецгруппы СКАТ. Новая вахта заступила на патрулирование станции, прежний отряд сдал сектор.</text>
+    </string>
+    <string id="st_vektor_msg_exo_main_wiped">
+        <text>Связь со штурмовой группой в районе ЧАЭС полностью потеряна — последний боец погиб. Подготовка новой группы на Агропроме займёт 5 суток.</text>
+    </string>
+    <string id="st_vektor_msg_exo_relief_deploy">
+        <text>С базы на Агропроме по маршруту Радар — Припять — ЧАЭС выдвинулся сменный отряд спецназа СКАТ (%s профи) для плановой ротации вахты на станции.</text>
+    </string>
+    <string id="st_vektor_msg_exo_main_deploy">
+        <text>С базы на Агропроме выдвинулась штурмовая группа военных (%s профи в бронекостюмах СКАТ). Маршрут: Радар — Припять — зачистка ЧАЭС.</text>
+    </string>
+    <string id="st_vektor_msg_army_dc_deploy">
+        <text>Силы военных (отряд из %s чел.) выдвинулись на зачистку Мёртвого города!</text>
+    </string>
+    <string id="st_vektor_msg_army_dc_wiped">
+        <text>Мёртвый город: наши штурмовики погибли. Посылайте новый отряд.</text>
+    </string>
+    <string id="st_vektor_msg_army_marsh_wiped">
+        <text>Болота: наши штурмовики погибли. Посылайте новый отряд.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_base_alarm">
+        <text>Ахтунг, гайз! Нашу базу атакуют долгари! Всем потушить косячки и камбэкнуться на защитку!</text>
+    </string>
+    <string id="st_vektor_msg_duty_base_captured">
+        <text>База Свободы на Армейских Складах зачищена! Ударная группа Долга заняла круговую оборону на территории базы.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_base_freed">
+        <text>База Свободы на Армейских Складах освобождена! Наши отряды выбили оккупантов Долга с территории штаба.</text>
+    </string>
+    <string id="st_vektor_msg_duty_raid_aw">
+        <text>Штурм: ударная колонна Долга (%s бойцов, %s отр.) выдвинулась из Бара на зачистку и удержание базы Свободы на Армейских Складах!</text>
+    </string>
+    <string id="st_vektor_msg_duty_raid_wiped">
+        <text>Штурм Долга на Армейских Складах захлебнулся — ударная колонна полностью уничтожена. Подготовка нового марша из Бара займёт %s сут.</text>
+    </string>
+    <string id="st_vektor_msg_duty_raid_dc">
+        <text>Карательный отряд Долга направлен в Мёртвый город для зачистки позиций Синдиката.</text>
+    </string>
+    <string id="st_vektor_msg_merc_bounty_wiped">
+        <text>Связь с группой ликвидаторов потеряна — объект уничтожил всю группу. Повторный заказ на цель отложен на %s сут.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_next">
+        <text>Новый контракт: обнаружена цель ранга «Легенда» (%s, локация: %s). Ликвидаторы выдвигаются.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_traitor">
+        <text>Объявлен протокол зачистки. Цель: бывший агент Синдиката ранга «Легенда» (%s, сектор: %s). Группа ликвидации отправлена за головой предателя.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_mono">
+        <text>Принят высокооплачиваемый спецзаказ. Цель: полевой командир Монолита ранга «Легенда» (%s, сектор: %s). Ликвидаторы Синдиката выдвинулись на перехват фанатика.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_other">
+        <text>Принят заказ на ликвидацию сталкера ранга «Легенда» (%s, сектор: %s). Группа ликвидаторов Синдиката вышла по следу цели.</text>
+    </string>
+    <string id="st_vektor_msg_merc_bounty_actor">
+        <text>На твою голову поступил заказ Синдикату. Группа ликвидаторов (%s бойца) уже вышла по твоему следу.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_csky">
+        <text>Группа 'Наследие': Лифт в КБО 'Юбилейный' разблокирован, спустились в %s (%s бойцов). Объект взят под секретную охрану — свидетелей в живых не оставлять.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_relief_deploy">
+        <text>Группа 'Наследие' (смена): выходим с Болот на плановую 20-дневную пересменку в Лабораторию X-8 маршрутом через Янтарь, Армейские Склады и Радар.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_garrison_wiped">
+        <text>Зашифрованный канал ЧН: связь с охранной группой в Лаборатории X-8 потеряна — гарнизон уничтожен. Операция «Наследие» завершена.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_enroute_wiped">
+        <text>Зашифрованный канал ЧН: группа «Наследие» погибла на подступах к X-8, не успев войти в комплекс. Повторный выход с Болот назначен через %s сут.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_witness_kill">
+        <text>Зашифрованная частота ЧН (X-8): Внимание, посторонний в комплексе! Приказ Лебедева в силе — никто не должен вынести отсюда ни слова о проекте. Уничтожить нарушителя!</text>
+    </string>
+    <string id="st_vektor_msg_duty_postlab_radar">
+        <text>Штурмовая группа Долга (%s бойцов) прошла восстановление у медика. Получен боевой приказ: выдвигаемся на штурм Радара с последующим прорывом в бункер Выжигателя (X-19)!</text>
+    </string>
+    <string id="st_vektor_msg_duty_postlab_x19_in">
+        <text>Штурмовая группа Долга (%s бойцов) пробилась к антеннам и спустилась в бункер Выжигателя (X-19). Зачищаем лабораторию до конца — стоим до последнего патрона!</text>
+    </string>
+    <string id="st_vektor_msg_duty_postlab_bandits">
+        <text>Штурмовая группа Долга (%s бойцов) восстановилась после лаборатории. Новый приказ: выдвигаемся в Тёмную Долину — зачистить бандитскую базу на заводе и выжечь это логово!</text>
+    </string>
+    <string id="st_vektor_msg_merc_postlab_poless">
+        <text>Спецгруппа наёмников (%s бойцов) завершила восстановление у медика. Закрытый контракт от заказчика: выдвигаемся в Центральную Припять к гостинице «Полесье», далее — прорыв в помещение «О-Сознания».</text>
+    </string>
+    <string id="st_vektor_msg_merc_postlab_ocons_go">
+        <text>Гостиница «Полесье» отработана, коды доступа получены (%s бойцов в строю). Выдвигаемся на ЧАЭС — штурмуем бункер управления Монолитом («О-Сознание»).</text>
+    </string>
+    <string id="st_vektor_msg_merc_postlab_ocons_in">
+        <text>Спецгруппа наёмников (%s бойцов) вскрыла кодовую дверь на ЧАЭС и вошла в %s. Закрепляемся внутри объекта — работаем до конца.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_duty">
+        <text>Штурмовая группа Долга (%s бойцов) вскрыла гермодверь и спустилась в %s. Идёт полное истребление мутантов.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_merc">
+        <text>Спецгруппа наёмников (%s бойцов) вскрыла гермодверь и спустилась в %s. Идёт зачистка подземного комплекса.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_csky_med">
+        <text>Группа 'Наследие' вышла из %s (%s в строю). Внизу нахватались дряни и фона — срочно тянем %s отлёживаться.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_csky_ok">
+        <text>Группа 'Наследие' полностью зачистила %s, забрала документацию и поднялась на поверхность (%s бойцов в строю). Возвращаемся на базу.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_duty_med">
+        <text>Вышли из %s (%s в строю). Парни траванулись какой-то заразой и хапнули радиации — идём %s, на сегодня отвоевались.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_duty_ok">
+        <text>Штурмовая группа Долга зачистила %s от мутантов и поднялась на поверхность (%s бойцов в строю).</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_merc_med">
+        <text>Группа вышла из %s (%s в строю), материалы взяты. Половина состава еле держится — нахватались дряни в подземелье, отходим %s.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_merc_ok">
+        <text>Спецгруппа наёмников зачистила %s, изъяла материалы и покинула подземелье (%s бойцов вышли на поверхность).</text>
+    </string>
+    <string id="st_vektor_msg_duty_labs_deploy">
+        <text>Масштабная операция: %s штурмовые группы Долга выдвинулись из Бара и Свалки для зачистки подземных лабораторий и Путепровода 'Припять-1' от мутантов!</text>
+    </string>
+    <string id="st_vektor_msg_merc_lim_deploy">
+        <text>Штурмовые группы наёмников (%s отр. по %s бойцов) выдвинулись в Лиманск.</text>
+    </string>
+    <string id="st_vektor_msg_merc_labs_deploy">
+        <text>Спецгруппа наёмников выдвинулась в %s со снаряжением для вскрытия гермодверей и спуска под землю.</text>
+    </string>
+    <string id="st_vektor_msg_bandit_ambush">
+        <text>Бандиты выставили засады у узких троп на Свалке, Кордоне и в Тёмной Долине.</text>
+    </string>
+    <string id="st_vektor_msg_bandit_night">
+        <text>Темнота — друг молодёжи! Бригады выдвинулись потрясти фраеров на стоянках одиночек.</text>
+    </string>
+    <string id="st_vektor_msg_bandit_night_target">
+        <text>Темнота — друг молодёжи! Бригада (%s чел.) пошла потрясти лагерь «%s» (%s).</text>
+    </string>
+    <string id="st_vektor_msg_freedom_aw_ambush">
+        <text>Разведка докладывает: отряды Долга выдвинулись в сторону Армейских Складов! Группа снайперов Свободы заняла позиции на хуторе у дороги, чтобы встретить штурмовиков огнём на подходе.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_duty_ambush_deploy">
+        <text>Парни из Свободы пошли на Свалку — проверят блокпост у перехода, Депо и Барахолку. Если попадутся должники, мало им не покажется.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_duty_ambush_done">
+        <text>Свалка чиста от красно-чёрных — группа Свободы отработала по засаде на Долг и растворилась в Зоне.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_counter">
+        <text>Контратака: %s ударных отряда Свободы выдвинулись на штурм своей базы на АС, чтобы выбить засевший гарнизон Долга!</text>
+    </string>
+    <string id="st_vektor_msg_freedom_ops">
+        <text>Отряд Свободы выдвинулся на зачистку подступов к Радару и патрулирование перекрёстков.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade">
+        <text>Внимание всем! С севера на прорыв выдвинулся ударный отряд фанатиков Монолита (%s бойцов)!</text>
+    </string>
+    <string id="st_vektor_msg_sin_night">
+        <text>Ночь принадлежит Зоне... Группа Греха вышла из подземелий в Рыжем лесу.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_deploy">
+        <text>Группа 'Наследие', приказ подтверждён. Выдвигаемся с Болот маршрутом через Агропром, Янтарь и Радар в Припять, к КБО 'Юбилейный' со спуском в Лабораторию X-8. Задача: зачистить следы пребывания Лебедева и изъять носители данных.</text>
+    </string>
+    <string id="st_vektor_msg_allied_sos">
+        <text>Приняли сигнал SOS от своих! Выдвигаемся на подмогу!</text>
+    </string>
+    <string id="st_vektor_msg_snitch">
+        <text>Жирный клиент прошёл через стоянку! Высылайте группу перехвата!</text>
+    </string>
+    <string id="st_vektor_msg_greed_threat">
+        <text>Слышь, мужик, хабар у тебя жирный, а вокруг ни души... Без обид, ничего личного.</text>
+    </string>
+    <string id="st_vektor_msg_guard_rot">
+        <text>Пересменка выполнена: сменилось пар 'Пост &lt;-&gt; Костёр': %s | ротация отрядов на заставах: %s | вышло караулов в патрульный рейд: %s.</text>
+    </string>
+    <string id="st_vektor_msg_exo_mig">
+        <text>Отправлено новых отрядов в экзоскелетах с Юга и Центра на Глубокий Север Зоны: %s (всего в пути: %s).</text>
+    </string>
+    <string id="st_vektor_msg_rad_sos_1">
+        <text>Мужики, выручайте... Забрёл %s без нормального комбеза, хапнул фона, антирад кончился — ноги уже не держат!</text>
+    </string>
+    <string id="st_vektor_msg_rad_sos_2">
+        <text>SOS! Скрутило от радиации %s, ни аптечки, ни водки нет... Кто рядом — помогите дойти!</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_trophy_1">
+        <text>Положили %s %s — чуть сами в землю не легли, патронов почти не осталось. Вырезал «%s», уходим зализывать раны.</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_trophy_2">
+        <text>Настоящая мясорубка %s — еле завалили %s. Забрал «%s» в доказательство, кто пойдёт следом — дышите спокойно.</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_clear_1">
+        <text>Загнали и расстреляли %s %s. От туши живого места не осталось — даже срезать нечего, зато тварь больше никого не порвёт.</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_clear_2">
+        <text>Еле пережили встречу: прикончили %s %s. Боезапас на исходе, отходим к лагерю перевести дух.</text>
+    </string>
+    <string id="st_vektor_msg_art_find_1">
+        <text>Вытащил «%s» из аномалии %s. Детектор не подвёл, возвращаюсь на базу.</text>
+    </string>
+    <string id="st_vektor_msg_art_find_2">
+        <text>Попался «%s» %s — еле пролез к краю поля. Несу хабар к торговцу.</text>
+    </string>
+    <string id="st_vektor_msg_art_find_3">
+        <text>Мужики, аномалия разродилась %s — взял «%s». Иду обратно в лагерь.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_1">
+        <text>Облазил всю аномалию %s — ни одного артефакта, детектор даже не пискнул.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_2">
+        <text>По нулям %s: болты кончились, комбез прожёг, а в поле шаром покати. Кто-то уже всё подчистил до нас.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_3">
+        <text>Пусто %s — зря только радиации нахватался.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_4">
+        <text>Прочесал поле %s вдоль и поперёк — глухо, ухожу ни с чем.</text>
+    </string>
+    <string id="st_vektor_msg_npc_barter">
+        <text>Удачно махнулись %s с %s: отдал «%s», взамен взял «%s».</text>
+    </string>
+    <string id="st_vektor_msg_recon_mono_enemy">
+        <text>Патруль %s: замечены неверные (%s, %s чел.). Координаты переданы братьям.</text>
+    </string>
+    <string id="st_vektor_msg_recon_mono_mut">
+        <text>Патруль %s: обнаружено скопление тварей (%s). Сектор взят под наблюдение.</text>
+    </string>
+    <string id="st_vektor_msg_recon_mono_clear">
+        <text>Патруль %s завершён: неверных в секторе не обнаружено. Сводка передана братьям, продолжаем службу.</text>
+    </string>
+    <string id="st_vektor_msg_recon_greh_enemy">
+        <text>Тени %s докладывают: чужаки (%s, %s чел.) прошли по тропе. Координаты переданы, растворяемся в тени.</text>
+    </string>
+    <string id="st_vektor_msg_recon_greh_clear">
+        <text>Обход %s завершён: чужаков на тропах не видно. Растворяемся в тени.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_withdraw">
+        <text>Разведгруппа (%s) %s: вышли на крупные силы — %s (%s чел.)! В бой не ввязываемся, координаты переданы, уходим с маршрута.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_enemy">
+        <text>Разведка (%s) %s: засекли передвижение врага (%s, около %s чел.). Сводка передана по закрытому каналу, действуем по обстановке.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_mut">
+        <text>Разведгруппа (%s) %s: отмечена активность мутантов (%s, ~%s особ.). Предупреждаю наших на маршруте.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_clear">
+        <text>Разведвыход (%s) %s завершён: сектор чист, засад не обнаружено. Доклад передан, работаем дальше по обстановке.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done">
+        <text>Ликвидирован %s, %s. Фото во вложении.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short">
+        <text>Ликвидирован %s. Фото во вложении.</text>
+    </string>
+    <string id="st_vektor_slang_bandit_1">
+        <text>уголовник</text>
+    </string>
+    <string id="st_vektor_slang_killer_1">
+        <text>мерк</text>
+    </string>
+    <string id="st_vektor_slang_renegade_1">
+        <text>лягушка</text>
+    </string>
+    <string id="st_vektor_slang_dolg_1">
+        <text>долгарь</text>
+    </string>
+    <string id="st_vektor_slang_dolg_2">
+        <text>должник</text>
+    </string>
+    <string id="st_vektor_slang_freedom_1">
+        <text>архаровец</text>
+    </string>
+    <string id="st_vektor_slang_freedom_2">
+        <text>анархист</text>
+    </string>
+    <string id="st_vektor_slang_stalker_1">
+        <text>одинокий</text>
+    </string>
+    <string id="st_vektor_slang_stalker_2">
+        <text>турист</text>
+    </string>
+    <string id="st_vektor_slang_stalker_3">
+        <text>вольный</text>
+    </string>
+    <string id="st_vektor_slang_monolith_1">
+        <text>монохромный</text>
+    </string>
+    <string id="st_vektor_slang_isg_1">
+        <text>иностранец</text>
+    </string>
+    <string id="st_vektor_slang_ecolog_1">
+        <text>научник</text>
+    </string>
+    <string id="st_vektor_slang_army_1">
+        <text>военный</text>
+    </string>
+    <string id="st_vektor_slang_csky_1">
+        <text>болотник</text>
+    </string>
+    <string id="st_vektor_slang_csky_2">
+        <text>чистонебовец</text>
+    </string>
+    <string id="st_vektor_slang_greh_1">
+        <text>сектант</text>
+    </string>
+    <string id="st_vektor_msg_contract_art_done">
+        <text>Сдал %s «%s» (%s) — еле вытащил из-под самой аномалии, контейнер до сих пор фонит.</text>
+    </string>
+    <string id="st_vektor_msg_contract_art_done_2">
+        <text>Принёс %s «%s» (%s). Поле паршивое попалось, но дело сделали.</text>
+    </string>
+    <string id="st_vektor_msg_contract_art_done_3">
+        <text>Передал %s «%s» (%s), вопрос закрыт. Пора дух перевести да снарягу подлатать.</text>
+    </string>
+    <string id="st_vektor_msg_contract_meat_done">
+        <text>Завалили %s %s — еле вышли живыми, полбоекомплекта всадили. Срезал «%s» и сдал %s, свои деньги отработали кровью.</text>
+    </string>
+    <string id="st_vektor_msg_contract_meat_done_2">
+        <text>Еле добили %s %s — броня в хлам, стволы раскалились. Притащил «%s» %s, эту тварь просто так не возьмёшь.</text>
+    </string>
+    <string id="st_vektor_lvl_l11_hospital">
+        <text>Госпиталь</text>
+    </string>
+    <string id="st_vektor_lvl_l12u_sarcofag">
+        <text>Саркофаг</text>
+    </string>
+    <string id="st_vektor_lvl_l12u_control_monolith">
+        <text>Управление Монолитом («О-Сознание»)</text>
+    </string>
+    <string id="st_vektor_loc_in_l11_hospital">
+        <text>в Госпитале</text>
+    </string>
+    <string id="st_vektor_loc_in_l12u_sarcofag">
+        <text>в Саркофаге</text>
+    </string>
+    <string id="st_vektor_loc_in_l12u_control_monolith">
+        <text>в помещении «О-Сознания»</text>
+    </string>
+    <string id="st_vektor_lvl_north_fallback">
+        <text>Севера</text>
+    </string>
+    <string id="st_vektor_ch_recon_enc_fmt">
+        <text>Шифрованный канал (%s)</text>
+    </string>
+    <string id="st_vektor_status_title">
+        <text>V.E.K.T.O.R. A-LIFE (v1.0 Modular)</text>
+    </string>
+    <string id="st_vektor_stat_01">
+        <text>1. Военные СКАТ Профи (вахта 15д / 5д после гибели): %s</text>
+    </string>
+    <string id="st_vektor_stat_02">
+        <text>2. Военные (МГ/Бол, по 1 отр, 5д после гибели): %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_03">
+        <text>3. Долг (10д после гибели / 20д макс, АС): %s</text>
+    </string>
+    <string id="st_vektor_stat_04">
+        <text>4. Наёмники (Охота на ГГ/Легенду | Беглые Легенды: %s отр | Лиманск | Лабы): %s | %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_04b">
+        <text>   [Долг - Лаборатории]: %s</text>
+    </string>
+    <string id="st_vektor_stat_05">
+        <text>5. Бандиты: %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_07">
+        <text>6. Свобода (Барьер/Перехват/Засада на Долг): %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_08">
+        <text>7. Монолит (2 колонны x 10 чел, зазор 12ч, 10д): %s</text>
+    </string>
+    <string id="st_vektor_stat_09">
+        <text>8. Грех (ночной патруль): %s</text>
+    </string>
+    <string id="st_vektor_stat_10">
+        <text>9. ЧН (гарнизон X-8, 5д при гибели в пути): %s</text>
+    </string>
+    <string id="st_vektor_stat_11">
+        <text>10. Прорыв в Припять (Одиночки/Военные/Долг/Свобода): %s | %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_12">
+        <text>11. Прорыв в Припять (Бандиты/Ренегаты/Учёные): %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_14">
+        <text>12. Кровососы-засадчики Припяти (3.5д): Центр %s | Окраины %s</text>
+    </string>
+    <string id="st_vektor_stat_15">
+        <text>13. Рутины НПС: Арты (%s) | Мутанты (%s) | Разведка (%s) | Рэкет (%s) | Привал (%s) | Ночлег (%s) | Бартер: %s | Контракты: %s (сдано %s)</text>
+    </string>
+    <string id="st_vektor_ch_cleanup">
+        <text>V.E.K.T.O.R. A-LIFE (Оптимизация)</text>
+    </string>
+    <string id="st_vektor_msg_cleanup">
+        <text>Удалено %s лишних отрядов.</text>
+    </string>
+    <string id="st_vektor_ch_fix_bases">
+        <text>ВОССТАНОВЛЕНИЕ БАЗ (fix_bases)</text>
+    </string>
+    <string id="st_vektor_msg_fix_bases">
+        <text>Проверка баз завершена: возвращено на родные смарты %s сервисных/уникальных отрядов, переспавнено отсутствующих базовых отрядов: %s.</text>
+    </string>
+    <string id="st_vektor_ch_total_run">
+        <text>ТОТАЛЬНЫЙ ЗАБЕГ V.E.K.T.O.R. A-LIFE</text>
+    </string>
+    <string id="st_vektor_msg_total_run">
+        <text>Все рейды выдвинулись по маршрутам! Дополнительно ускорено %s свободных отрядов симуляции.</text>
+    </string>
+    <string id="st_vektor_msg_vultures">
+        <text>Слышали стрельбу неподалёку! Выдвигаемся глянуть, каким хабаром там можно поживиться.</text>
+    </string>
+    <string id="st_vektor_msg_goldrush_init">
+        <text>Слухи о том, что Выжигатель на Радаре погас, облетели все южные стоянки! Экипированные отряды группировок, одиночек и мародёров снялись с лагерей и выдвинулись на прорыв в Припять за нетронутыми клондайками артефактов.</text>
+    </string>
+    <string id="st_vektor_msg_csky_ocons_deploy">
+        <text>Зашифрованный канал ЧН (операция «Наследие»): Выжигатель отключён — коридор на Север открыт. Ударный отряд мастеров (%s бойцов) снимается с Болот, идём напрямую к ЧАЭС с приказом прорваться в Саркофаг к Исполнителю желаний.</text>
+    </string>
+    <string id="st_vektor_msg_csky_ocons_in">
+        <text>Зашифрованный канал ЧН (операция «Наследие»): ударная группа (%s бойцов) прорвалась внутрь ЧАЭС и вошла в %s. Пробиваемся к Исполнителю желаний, назад дороги нет.</text>
+    </string>
+    <string id="st_vektor_msg_csky_wish_granter_reached">
+        <text>Зашифрованный канал ЧН (операция «Наследие»): Мы прорвались! Остатки группы (%s бойцов) стоят прямо перед Исполнителем желаний в сердце Саркофага! Лебедев был прав — это проклятая иллюзия Монолита... Удерживаем зал до последнего!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_gr_hunters_init">
+        <text>Перехват частоты Монолита: «Неверные рвутся в священный город... Четыре ударные группы мастеров заняли позиции в Центральной Припяти и на Окраинах. Ждать прихода чужаков и уничтожить их всех».</text>
+    </string>
+    <string id="st_vektor_msg_monolith_cnpp_hunter_spawn">
+        <text>Перехват частоты Монолита: «Чужаки оскверняют периметр ЧАЭС. Вышла карательная группа мастеров — прочесать станцию и вырезать каждого».</text>
+    </string>
+    <string id="st_vektor_msg_monolith_cnpp_hunter_wiped">
+        <text>Перехват частоты Монолита: «Карательная группа на ЧАЭС пала в бою с неверными... Саркофаг готовит новую пятёрку братьев».</text>
+    </string>
+    <string id="st_vektor_msg_monolith_lim_deploy">
+        <text>Перехват частоты Монолита: «Отряды верных (%s гр. по %s чел.) входят в Лиманск. Очистить кварталы от неверных и наёмников».</text>
+    </string>
+    <!-- === Debug Map HUD Strings === -->
+    <string id="st_vektor_dbg_online">
+        <text>Онлайн</text>
+    </string>
+    <string id="st_vektor_dbg_offline">
+        <text>Оффлайн</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_free">
+        <text>Свободный A-Life</text>
+    </string>
+    <string id="st_vektor_dbg_surge_tag">
+        <text>[УКРЫТИЕ: %s]</text>
+    </string>
+    <string id="st_vektor_dbg_hint_fmt">
+        <text>[V.E.K.T.O.R.] %s (ID:%s | %s чел. | %s)\nЗадача: %s\nЦель: %s%s</text>
+    </string>
+    <string id="st_vektor_dbg_hint_mob_fmt">
+        <text>[V.E.K.T.O.R.] %s (ID:%s | %s %s | %s)\nЗадача: %s\nЦель: %s%s</text>
+    </string>
+    <string id="st_vektor_dbg_unit_mob_1">
+        <text>особь</text>
+    </string>
+    <string id="st_vektor_dbg_unit_mob_2">
+        <text>особи</text>
+    </string>
+    <string id="st_vektor_dbg_unit_mob_5">
+        <text>особей</text>
+    </string>
+    <string id="st_vektor_dbg_task_exo_main">
+        <text>Военные СКАТ ЧАЭС (этап %s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_exo_relief">
+        <text>Военные СКАТ Смена (этап %s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_lab">
+        <text>Лаборатория: %s (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_contract">
+        <text>Заказ -&gt; %s: %s [%s]</text>
+    </string>
+    <string id="st_vektor_dbg_task_recon">
+        <text>Разведка (точка %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_recon_ret">
+        <text>Разведка: возврат с докладом</text>
+    </string>
+    <string id="st_vektor_dbg_task_art_hunt">
+        <text>Поиск артефактов</text>
+    </string>
+    <string id="st_vektor_dbg_task_art_ret">
+        <text>Несёт артефакт на базу</text>
+    </string>
+    <string id="st_vektor_dbg_task_mut_hunt">
+        <text>Охота на мутантов (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_mut_ret">
+        <text>Несёт трофей на базу</text>
+    </string>
+    <string id="st_vektor_dbg_task_racket">
+        <text>Рэкет / засада на тропе</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_solo">
+        <text>Ночлег одиночки под крышей</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_solo_fight">
+        <text>Ночлег одиночки (зачистка укрытия)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night">
+        <text>Ночной привал у костра</text>
+    </string>
+    <string id="st_vektor_dbg_task_reason">
+        <text>Операция: %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_free">
+        <text>Рейдовый пул (свободный A-Life)</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_actor">
+        <text>Игрок</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_squad_fmt">
+        <text>Отряд: %s (ID:%s)</text>
+    </string>
+    <string id="st_vektor_dbg_lab_muster">
+        <text>сбор группы на базе</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_agroprom">
+        <text>через Агропром</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_yantar">
+        <text>через Янтарь</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_limansk">
+        <text>через Лиманск</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_hospital">
+        <text>через Госпиталь</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_entrance">
+        <text>к входу</text>
+    </string>
+    <string id="st_vektor_dbg_lab_inside">
+        <text>внутри лаборатории</text>
+    </string>
+    <string id="st_vektor_dbg_ct_kill_npc">
+        <text>ликвидация цели</text>
+    </string>
+    <string id="st_vektor_dbg_ct_mutant_meat">
+        <text>охота за мясом</text>
+    </string>
+    <string id="st_vektor_dbg_ct_find_art">
+        <text>поиск артефакта</text>
+    </string>
+    <string id="st_vektor_dbg_ct_ph_execute">
+        <text>в работе</text>
+    </string>
+    <string id="st_vektor_dbg_ct_ph_return">
+        <text>возврат на базу</text>
+    </string>
+    <string id="st_vektor_dbg_op_army_dc">
+        <text>Рейд военных в Мёртвый Город</text>
+    </string>
+    <string id="st_vektor_dbg_op_army_marsh">
+        <text>Рейд военных на Болота</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_aw">
+        <text>Штурм Долга на базу Свободы</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_occupy">
+        <text>Оккупация базы Свободы Долгом</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_labs">
+        <text>Экспедиция Долга в лабораторию</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_bounty">
+        <text>Охота Синдиката на игрока</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_legend">
+        <text>Охота Синдиката на Легенду</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_exile">
+        <text>Беглые Легенды наёмников (Окраины)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_lim">
+        <text>Рейд наёмников в Лиманск</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_lim_stealth">
+        <text>Синдикат: скрытный патруль Лиманска</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_labs">
+        <text>Экспедиция наёмников в лабораторию</text>
+    </string>
+    <string id="st_vektor_dbg_op_bandit_ambush">
+        <text>Засада бандитов на перекрёстке</text>
+    </string>
+    <string id="st_vektor_dbg_op_bandit_night">
+        <text>Ночной налёт бандитов</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_barrier">
+        <text>Усиление Свободы на Барьер</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_interc">
+        <text>Перехват Свободы</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_aw_ambush">
+        <text>Засада снайперов Свободы (хутор АС)</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_duty_ambush">
+        <text>Засада на Долг (Свалка)</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_duty_ambush_hunt">
+        <text>Засада на Долг: перехват отряда</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_liberate">
+        <text>Оборона / освобождение базы Свободы</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_crus">
+        <text>Крестовый поход Монолита</text>
+    </string>
+    <string id="st_vektor_dbg_op_sin_night">
+        <text>Ночной патруль Греха</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8">
+        <text>Операция ЧН 'Наследие' (X-8)</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8_garrison">
+        <text>ЧН: операция «Наследие» (X-8)</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8_retire">
+        <text>ЧН (смена с X-8): отход к медику</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8_cnpp">
+        <text>ЧН (смена с X-8): последний поход к Саркофагу (ЧАЭС)</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_med">
+        <text>Долг (после лабы): к медику</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_radar">
+        <text>Долг (после медика): штурм Радара -&gt; X-19</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_x19">
+        <text>Долг: бессрочная зачистка бункера X-19</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_bandits">
+        <text>Долг (после медика): зачистка базы бандитов (ТД)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_med">
+        <text>Наёмники (после лабы): к медику</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_poless">
+        <text>Наёмники: гостиница «Полесье» -&gt; «О-Сознание»</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_ocons_app">
+        <text>Наёмники: прорыв на ЧАЭС к «О-Сознанию»</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_ocons_in">
+        <text>Наёмники: закрепление в «О-Сознании»</text>
+    </string>
+    <string id="st_vektor_dbg_op_gold_rush">
+        <text>Прорыв в Припять (Золотая лихорадка)</text>
+    </string>
+    <string id="st_vektor_dbg_op_pripyat_exp">
+        <text>Экспедиция в Припять</text>
+    </string>
+    <string id="st_vektor_dbg_task_pripyat_exp">
+        <text>Экспедиция: %s (точка %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_ocons_app">
+        <text>ЧН «Наследие» (12 мастеров): прорыв в Саркофаг</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_ocons_in">
+        <text>ЧН «Наследие»: штурм Саркофага (Исполнитель желаний)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_gr_wait">
+        <text>Монолит (Мастера): ожидание Золотой лихорадки</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_gr_hunt">
+        <text>Монолит (Мастера): охота на Золотую лихорадку</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_cnpp_hunt">
+        <text>Монолит (ЧАЭС, Мастера): зачистка вторженцев</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_cnpp_patrol">
+        <text>Монолит (ЧАЭС, Мастера): патруль станции</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_lim">
+        <text>Монолит (Лиманск, Вет/Эксп): зачистка города</text>
+    </string>
+    <string id="st_vektor_dbg_op_ctrl_escort">
+        <text>Свита контролёра (вооружённые зомбированные)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_sar_def">
+        <text>Монолит (Саркофаг, 10 Мастеров): оборона</text>
+    </string>
+    <string id="st_vektor_dbg_op_army_agr_u_gar">
+        <text>Военные (подземелья Агропрома, Опытные): гарнизон</text>
+    </string>
+    <string id="st_vektor_dbg_op_pripyat_bs">
+        <text>Логово припятских кровососов</text>
+    </string>
+    <string id="st_vektor_dbg_op_lab_medic">
+        <text>Возврат из лаборатории к медику</text>
+    </string>
+    <string id="st_vektor_dbg_op_snitch">
+        <text>Засада по наводке</text>
+    </string>
+    <string id="st_vektor_dbg_op_greed_actor">
+        <text>Ограбление игрока (жадность)</text>
+    </string>
+    <string id="st_vektor_dbg_op_greed_npc">
+        <text>Ограбление сталкеров (жадность)</text>
+    </string>
+    <string id="st_vektor_dbg_op_allied_sos">
+        <text>Выдвижение на сигнал SOS</text>
+    </string>
+    <string id="st_vektor_dbg_op_vultures">
+        <text>Стервятники: сбор трофеев</text>
+    </string>
+    <string id="st_vektor_dbg_op_urban_sweep">
+        <text>Прочёсывание городских зданий</text>
+    </string>
+    <string id="st_vektor_dbg_op_guard_swap">
+        <text>Смена караула на базе</text>
+    </string>
+    <string id="st_vektor_dbg_op_guard_patrol">
+        <text>Патрульный рейд после смены</text>
+    </string>
+    <string id="st_vektor_dbg_op_exo_migration">
+        <text>Миграция экзоскелетов на Север</text>
+    </string>
+    <string id="st_vektor_dbg_op_faction_raid">
+        <text>Фракционный рейд</text>
+    </string>
+    <string id="st_vektor_fac_monster">
+        <text>Мутанты</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_pack_fmt">
+        <text>Стая: %s (ID:%s)</text>
+    </string>
+    <string id="st_vektor_mut_nom_gigant">
+        <text>Псевдогигант</text>
+    </string>
+    <string id="st_vektor_mut_nom_chimera">
+        <text>Химера</text>
+    </string>
+    <string id="st_vektor_mut_nom_bibliotekar">
+        <text>Библиотекарь</text>
+    </string>
+    <string id="st_vektor_mut_nom_psysucker">
+        <text>Пси-сос</text>
+    </string>
+    <string id="st_vektor_mut_nom_bloodsucker">
+        <text>Кровососы</text>
+    </string>
+    <string id="st_vektor_mut_nom_controller">
+        <text>Контролёр</text>
+    </string>
+    <string id="st_vektor_mut_nom_burer">
+        <text>Бюрер</text>
+    </string>
+    <string id="st_vektor_mut_nom_karlik">
+        <text>Карлик</text>
+    </string>
+    <string id="st_vektor_mut_nom_poltergeist">
+        <text>Полтергейст</text>
+    </string>
+    <string id="st_vektor_mut_nom_pseudodog">
+        <text>Псевдособаки</text>
+    </string>
+    <string id="st_vektor_mut_nom_snork">
+        <text>Снорки</text>
+    </string>
+    <string id="st_vektor_mut_nom_lurker">
+        <text>Луркеры</text>
+    </string>
+    <string id="st_vektor_mut_nom_fracture">
+        <text>Изломы</text>
+    </string>
+    <string id="st_vektor_mut_nom_boar">
+        <text>Кабаны</text>
+    </string>
+    <string id="st_vektor_mut_nom_flesh">
+        <text>Плоти</text>
+    </string>
+    <string id="st_vektor_mut_nom_cat">
+        <text>Коты-баюны</text>
+    </string>
+    <string id="st_vektor_mut_nom_dog">
+        <text>Слепые псы</text>
+    </string>
+    <string id="st_vektor_mut_nom_tushkano">
+        <text>Тушканы</text>
+    </string>
+    <string id="st_vektor_mut_nom_zombie">
+        <text>Зомби</text>
+    </string>
+    <string id="st_vektor_mut_nom_generic">
+        <text>Мутанты</text>
+    </string>
+    <string id="st_vektor_trader_dat_ozersky">
+        <text>Озёрскому</text>
+    </string>
+    <string id="st_vektor_dbg_task_day_rest">
+        <text>Привал</text>
+    </string>
+    <string id="st_vektor_dbg_task_eco_specimen">
+        <text>Поиск животного образца (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_eco_specimen_ret">
+        <text>Возврат с животным образцом</text>
+    </string>
+    <string id="st_vektor_dbg_ct_ecolog_specimen">
+        <text>поиск научного образца</text>
+    </string>
+    <string id="st_vektor_msg_contract_specimen_done">
+        <text>Доставили %s редчайший образец («%s», %s). Еле вырвали у живой твари — охрана вымотана в ноль.</text>
+    </string>
+    <string id="st_vektor_msg_eco_specimen_ok_1">
+        <text>Опасный объект (%s) нейтрализован %s, извлечён образец «%s». Охрана выложилась на пределе — срочно отходим в бункер.</text>
+    </string>
+    <string id="st_vektor_msg_eco_specimen_ok_2">
+        <text>Полевой выход %s едва не стоил нам группы, но образец «%s» (%s) взят. Возвращаемся на базу.</text>
+    </string>
+    <string id="st_vektor_msg_eco_specimen_empty_1">
+        <text>Особо опасная особь (%s) уничтожена %s, но из-за плотного огня тканей для анализа не осталось. Отходим на базу.</text>
+    </string>
+    <string id="st_vektor_trader_dat_voronin">
+        <text>Воронину</text>
+    </string>
+    <string id="st_vektor_trader_dat_lukash">
+        <text>Лукашу</text>
+    </string>
+    <string id="st_vektor_trader_dat_loki">
+        <text>Локи</text>
+    </string>
+    <string id="st_vektor_trader_dat_cordon_cmd">
+        <text>Командиру блокпоста</text>
+    </string>
+    <string id="st_vektor_dbg_ct_duty_purge">
+        <text>Истребление порождений Зоны</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_purge">
+        <text>Истребление порождений Зоны (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_purge_ret">
+        <text>Возврат после истребления мутантов</text>
+    </string>
+    <string id="st_vektor_msg_contract_duty_purge_done">
+        <text>Доложил %s: зачистили логово (%s) %s. Порождения Зоны уничтожены, сектор чист.</text>
+    </string>
+    <string id="st_vektor_msg_contract_duty_purge_apex">
+        <text>Доложил %s: положили %s %s. Тварь упиралась до последнего, но сектор зачищен — Зона на шаг назад.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_ok_1">
+        <text>Зачистили логово (%s) %s. Порождениям Зоны здесь не место — возвращаемся в расположение.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_ok_2">
+        <text>Зачистка %s завершена: уничтожили %s. Дорога свободна, отходим на базу.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_apex_1">
+        <text>Бой завершён: уничтожили %s %s. Тварь стояла насмерть, но против Долга не выстояла — отходим на базу.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_apex_2">
+        <text>Тяжёлая зачистка %s: завалили %s. Стволы перегреты, но квадрат мёртвый — уходим в расположение.</text>
+    </string>
+    <string id="st_vektor_sick_psi_name">
+        <text>пси-мигрень</text>
+    </string>
+    <string id="st_vektor_sick_psi_need">
+        <text>пси-блокада, кофеин или научная аптечка</text>
+    </string>
+    <string id="st_vektor_sick_psi_plea">
+        <text>Голова раскалывается от пси-фона, перед глазами всё плывёт... Ковыляю %s. Кто рядом — поделитесь пси-блокадой или аптечкой, отблагодарю!</text>
+    </string>
+    <string id="st_vektor_sick_close_plea">
+        <text>Сталкер, стой! У меня %s, крыша едет... Нужно: %s. Подскочи, вколи препарат — я заплачу!</text>
+    </string>
+    <string id="st_vektor_sick_thanks_paid">
+        <text>Фух, отпускает... Спасибо, брат, реально вытащил! Держи %s RU за лекарство и человечность, не забуду.</text>
+    </string>
+    <string id="st_vektor_sick_thanks_free">
+        <text>Отлегло, спасибо тебе огромное! Без этого препарата я бы не выкарабкался.</text>
+    </string>
+    <string id="st_vektor_tip_give_psi_med">
+        <text>Помочь сталкеру (вколоть пси-препарат / дать аптечку)</text>
+    </string>
+    <string id="st_vektor_msg_psi_no_med">
+        <text>В рюкзаке нет подходящего препарата (нужно: %s).</text>
+    </string>
+    <string id="st_vektor_msg_psi_given_med">
+        <text>Передано: %s</text>
+    </string>
+    <string id="st_vektor_career_news_gear">
+        <text>Говорят, %s (%s) %s неплохо поднялся на заказах и хабаре — уже ходит в матёрых и быстро набирает вес в Зоне.</text>
+    </string>
+    <string id="st_vektor_career_news_north">
+        <text>Видели, как %s (%s) %s заматерел на заказах и решил двинуть дальше на север — в сторону локации «%s».</text>
+    </string>
+    <string id="st_vektor_dbg_ct_life_medic">
+        <text>Ранены: отход к медику</text>
+    </string>
+    <string id="st_vektor_dbg_ct_life_career">
+        <text>Карьера: переход на север</text>
+    </string>
+    <string id="st_vektor_sm_hotel_poless_smart_alife">
+        <text>Гостиница «Полесье»</text>
+    </string>
+    <string id="st_vektor_sm_kbo_terrain">
+        <text>КБО «Юбилейный»</text>
+    </string>
+    <string id="st_vektor_sm_mlr_terrain">
+        <text>ДК «Энергетик»</text>
+    </string>
+    <string id="st_vektor_sm_agr_u_monsters">
+        <text>Подземелье Агропрома</text>
+    </string>
+    <string id="st_vektor_sm_dar_control_poltergeist">
+        <text>Лаборатория X-18</text>
+    </string>
+    <string id="st_vektor_sm_x162_st_poltergeist">
+        <text>Лаборатория X-16</text>
+    </string>
+    <string id="st_vektor_sm_bun2_tushkano_lair">
+        <text>Лаборатория X-19 (Бункер)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_hall">
+        <text>Путепровод «Припять-1» (входной зал)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_way">
+        <text>Путепровод «Припять-1» (коридор)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_track">
+        <text>Путепровод «Припять-1» (ж/д зал)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_tunnel">
+        <text>Путепровод «Припять-1» (тоннель)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_canalisation">
+        <text>Путепровод «Припять-1» (канализация)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_elevator">
+        <text>Путепровод «Припять-1» (лифт в Припять)</text>
+    </string>
+    <string id="st_vektor_sm_pri_a15">
+        <text>Выход из Путепровода</text>
+    </string>
+    <string id="st_vektor_sm_lx8_smart_terrain">
+        <text>Лаборатория X-8</text>
+    </string>
+    <string id="st_vektor_sm_katacomb_smart_terrain">
+        <text>Госпиталь</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_4_2">
+        <text>Мусорка (северный холм)</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_2_4">
+        <text>Холм у Туннелей</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_4_5">
+        <text>Остановка напротив Депо</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_3_7">
+        <text>Кладбище брошенной техники</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_5_2">
+        <text>Блокпост Долга у Бара</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_5_8">
+        <text>Южный пост у Кордона</text>
+    </string>
+    <string id="st_vektor_sm_esc_smart_terrain_3_16">
+        <text>Южный военный блокпост</text>
+    </string>
+    <string id="st_vektor_sm_esc_smart_terrain_2_12">
+        <text>Деревня новичков</text>
+    </string>
+    <string id="st_vektor_sm_esc_smart_terrain_5_7">
+        <text>Ферма</text>
+    </string>
+    <string id="st_vektor_sm_mar_smart_terrain_base">
+        <text>База Чистого Неба</text>
+    </string>
+    <string id="st_vektor_sm_pri_a28_school">
+        <text>Школа</text>
+    </string>
+    <string id="st_vektor_sm_pri_a25_smart_terrain">
+        <text>Детский сад</text>
+    </string>
+    <string id="st_vektor_sm_pri_b35_military">
+        <text>Жилая многоэтажка</text>
+    </string>
+    <string id="st_vektor_sm_pri_b306">
+        <text>КБО «Юбилейный»</text>
+    </string>
+    <string id="st_vektor_sm_pri_depot">
+        <text>Автовокзал</text>
+    </string>
+    <string id="st_vektor_dbg_route_step_fmt">
+        <text>Этап %s/%s: %s -&gt; %s</text>
+    </string>
+    <string id="st_vektor_sm_jup_b46">
+        <text>Градирня</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_memorial">
+        <text>В память о застрявшем отряде</text>
+    </string>
+    <string id="st_vektor_msg_duty_memorial_1">
+        <text>Побывали у Градирни на Юпитере, почтили память пропавшего отряда и первых бойцов Долга. Оставили там водку, хлеб и нашу нашивку — своих не забываем.</text>
+    </string>
+    <string id="st_vektor_msg_duty_memorial_2">
+        <text>Зашли на Градирню в память о нашем отряде, что сгинул там в аномалии. Постояли молча, оставили поминальный хлеб, водку и шеврон Долга. Вечная память.</text>
+    </string>
+    <string id="st_vektor_lvl_l10u_bunker">
+        <text>Бункер X-19</text>
+    </string>
+    <string id="st_vektor_lvl_labx8">
+        <text>Лаборатория X-8</text>
+    </string>
+    <string id="st_vektor_lvl_l04u_labx18">
+        <text>Лаборатория X-18</text>
+    </string>
+    <string id="st_vektor_lvl_l08u_brainlab">
+        <text>Лаборатория X-16</text>
+    </string>
+    <string id="st_vektor_lvl_jupiter_underground">
+        <text>Путепровод «Припять-1»</text>
+    </string>
+    <string id="st_vektor_lvl_l03u_agr_underground">
+        <text>Подземелья Агропрома</text>
+    </string>
+    <string id="st_vektor_lvl_l13u_warlab">
+        <text>Военная лаборатория</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_dc_flank">
+        <text>Синдикат: скрытный обход военных</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_dc_stalk">
+        <text>Синдикат: скрытное сближение (засада)</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_deploy">
+        <text>В Мёртвом городе замечены армейские. Высылаем группу профи по обходному маршруту — снять тихо, без лишнего шума.</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_done">
+        <text>Мёртвый город чист — армейский отряд снят из засады. Группа Синдиката отходит.</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_deploy_hostile">
+        <text>В Мёртвом городе замечен вражеский отряд (%s). Высылаем группу профи по обходному маршруту — снять тихо, без лишнего шума.</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_done_hostile">
+        <text>Мёртвый город чист — вражеская группа (%s) снята из засады. Группа Синдиката отходит.</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_hunt">
+        <text>Ночная охота (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_duty_purge">
+        <text>Истребление ночной нечисти (%s)</text>
+    </string>
+    <string id="st_vektor_msg_night_duty_1">
+        <text>Ночной рейд завершён: истребили %s %s. Темнота не спасёт нечисть от Долга.</text>
+    </string>
+    <string id="st_vektor_msg_night_duty_2">
+        <text>Ночная зачистка %s: ликвидировали %s. Квадрат зачищен, продолжаем ночное патрулирование.</text>
+    </string>
+    <string id="st_vektor_msg_night_eco_1">
+        <text>Ночной полевой выход завершён: нейтрализована особь (%s) %s, собраны ночные биопробы.</text>
+    </string>
+    <string id="st_vektor_msg_night_hunt_1">
+        <text>Жаркая ночка выдалась %s — выследили и завалили %s. До рассвета ещё далеко, но дышать стало проще.</text>
+    </string>
+    <string id="st_vektor_msg_night_hunt_2">
+        <text>Ночная охота удалась: взяли %s %s. Тварь вышла кормиться в темноте, но мы ждали её первыми.</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_x19_app">
+        <text>Монолит: карательный выход к бункеру X-19</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_x19_in">
+        <text>Монолит: зачистка Долга в бункере X-19</text>
+    </string>
+    <string id="st_vektor_msg_monolith_x19_deploy">
+        <text>Осквернители из Долга внутри святилища X-19. Выдвигается карательная группа (%s бойцов) — выжечь неверных из бункера.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_x19_in">
+        <text>Братья (%s бойцов) вошли в бункер X-19. Начинаем зачистку помещений от Долга.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_x19_out">
+        <text>Бункер X-19 очищен от осквернителей. Выжившие (%s бойцов) вышли на поверхность Радара и переходят к патрулированию.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_west">
+        <text>Внимание всем! Крестовый поход Монолита — из Центральной Припяти на Запад (Юпитер — Рыжий Лес — Лиманск — Мёртвый Город — юг) выдвинулась ударная колонна (%s бойцов)!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_center">
+        <text>Экстренно! Вторая колонна Крестового похода Монолита (%s бойцов) вышла из Центральной Припяти через Радар на Армейские Склады (удар по базе Свободы), Бар и дальше к Кордону!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_west_wiped">
+        <text>Сталкеры сообщают: Западная колонна Крестового похода Монолита полностью уничтожена %s!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_center_wiped">
+        <text>Сталкеры сообщают: Центральная колонна Крестового похода Монолита полностью уничтожена %s!</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_crus_west">
+        <text>Крестовый поход Монолита (Западная колонна)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_crus_center">
+        <text>Крестовый поход Монолита (Центральная колонна)</text>
+    </string>
+    <string id="st_vektor_dbg_task_monolith_west">
+        <text>Крестовый поход Монолита — Запад [этап %s/%s]</text>
+    </string>
+    <string id="st_vektor_dbg_task_monolith_center">
+        <text>Крестовый поход Монолита — Центр [этап %s/%s]</text>
+    </string>
+    <string id="st_vektor_sick_psi_src_psysucker">
+        <text>пси-кровососа</text>
+    </string>
+    <string id="st_vektor_sick_psi_src_controller">
+        <text>контролёра</text>
+    </string>
+    <string id="st_vektor_sick_psi_name_from">
+        <text>пси-болезнь (удар %s)</text>
+    </string>
+    <string id="st_vektor_sick_psi_mutant_sos">
+        <text>SOS! Накрыло пси-ударом от %s %s! Голова раскалывается, еле дышу, сам не встану... Кто рядом — помогите, нужна пси-блокада или аптечка!</text>
+    </string>
+    <string id="st_vektor_map_psi_sos_hint">
+        <text>SOS! %s (%s)\n%s\nПомогите препаратом [F] (осталось ~%s сек)</text>
+    </string>
+    <string id="st_vektor_map_rad_sos_hint">
+        <text>SOS (Радиация)! %s (%s)\nСильное облучение — нужна аптечка (осталось ~%s сек)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_rad_gar">
+        <text>Гарнизон Монолита («Выжигатель»)</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_2">
+        <text>Ликвидирован %s, %s. Надеюсь, узнаете его рожу.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_3">
+        <text>Ликвидирован %s, %s. Противогаз с него снял, а то опять скажете, что вру и это не он.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_4">
+        <text>Ликвидирован %s, %s. Фото не будет — хэдшот, верить на слово.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short_2">
+        <text>Ликвидирован %s. Надеюсь, узнаете его рожу.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short_3">
+        <text>Ликвидирован %s. Противогаз с него снял, а то опять скажете, что вру и это не он.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short_4">
+        <text>Ликвидирован %s. Фото не будет — хэдшот, верить на слово.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_monolith_alarm">
+        <text>Тревога, братва! Фанатики Монолита прорвались с Радара на Армейские Склады и прут прямо на нашу базу! Всем отрядам на локации — срочно к штабу, держим оборону!</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_defend_mono">
+        <text>Свобода: оборона базы от Монолита</text>
+    </string>
+    <string id="st_vektor_msg_freedom_radar_monolith_alarm">
+        <text>Тревога, чуваки! Монохромные прут с Радара! Выставляйте защиту!</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_barrier_mono">
+        <text>Свобода: усиление Барьера (тревога с Радара)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_hunt_roam">
+        <text>Ночная охота: переход на %s</text>
+    </string>
+    <string id="st_vektor_dbg_ct_dushman_bandit_kill">
+        <text>мокруха</text>
+    </string>
+    <string id="st_vektor_dbg_ct_freedom_trophy">
+        <text>охота за трофеями</text>
+    </string>
+    <string id="st_vektor_dbg_task_freedom_trophy">
+        <text>Охота за трофеями (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_freedom_trophy_ret">
+        <text>Охота за трофеями: возврат на базу</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_freedom_trophy">
+        <text>Ночная охота за трофеями (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_freedom_trophy_roam">
+        <text>Ночная охота за трофеями: переход на %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_duty_purge_roam">
+        <text>Истребление порождений Зоны: переход на %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_mono_patrol">
+        <text>Патруль (точка %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_mono_patrol_ret">
+        <text>Патруль: возврат на базу</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_art_ecolog">
+        <text>Несёт артефакт учёным (%s)</text>
+    </string>
+    <string id="st_vektor_msg_contract_duty_art_ecolog">
+        <text>Передали найденный артефакт «%s» (%s) напрямую %s на исследования — по уставу Долга такие штуки должны изучать учёные, а не торгаши.</text>
+    </string>
+    <string id="st_vektor_dbg_op_predator_hunt">
+        <text>Охота хищника на добычу</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_ambush">
+        <text>Хищник (%s): скрытное скрадывание</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_scent">
+        <text>Хищник (%s): по следу добычи</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_psi">
+        <text>Пси-хищник (%s): выслеживание</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_attack">
+        <text>Хищник (%s): атака из засады!</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_mob_prey">
+        <text>Хищник (%s): охота на %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_mob">
+        <text>Хищник (%s): охота на мутанта</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_feed">
+        <text>Хищник (%s): кормёжка у добычи</text>
+    </string>
+    <string id="st_vektor_dbg_op_predator_feed">
+        <text>Кормёжка хищника</text>
+    </string>
+    <string id="st_vektor_dbg_op_mutant_flee">
+        <text>Бегство добычи от хищника</text>
+    </string>
+    <string id="st_vektor_dbg_task_mutant_flee">
+        <text>Добыча (%s): бегство от %s!</text>
+    </string>
+    <string id="st_vektor_msg_pred_cry_ambush">
+        <text>Твою мать, со спины зашёл! %s прямо из кустов выскочил %s — еле увернулся, отбиваюсь!</text>
+    </string>
+    <string id="st_vektor_msg_pred_cry_scent">
+        <text>Стая по следу шла! %s накрыли нас %s на подходе — кто рядом, прикройте!</text>
+    </string>
+    <string id="st_vektor_msg_pred_cry_psi">
+        <text>Голова раскалывается... %s подкрался вплотную %s — накрывает, не вижу откуда бьёт!</text>
+    </string>
+    <string id="st_vektor_dbg_op_dyn_retreat">
+        <text>Отход на базу после потерь</text>
+    </string>
+    <string id="st_vektor_dbg_op_dyn_investigate">
+        <text>Расследование гибели отряда</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_inv_march">
+        <text>Следователи: поиск группы (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_inv_inspect">
+        <text>Следователи: осмотр места гибели</text>
+    </string>
+    <string id="st_vektor_dbg_op_dyn_inv_post">
+        <text>Следователи: оцепление после доклада</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_inv_post">
+        <text>Следователи: доклад отправлен (удержание 1ч)</text>
+    </string>
+    <string id="st_vektor_inv_wpn_sniper">
+        <text>ранения от крупнокалиберной винтовки</text>
+    </string>
+    <string id="st_vektor_inv_wpn_shotgun">
+        <text>рваные раны от картечи в упор</text>
+    </string>
+    <string id="st_vektor_inv_wpn_special_9x39">
+        <text>аккуратные сквозные от бронебойных 9x39</text>
+    </string>
+    <string id="st_vektor_inv_wpn_rifle">
+        <text>плотные пулевые от автоматной очереди</text>
+    </string>
+    <string id="st_vektor_inv_wpn_pistol">
+        <text>ранения от пистолетного калибра — дрались накоротке</text>
+    </string>
+    <string id="st_vektor_inv_wpn_generic">
+        <text>свежие пулевые и россыпь гильз вокруг</text>
+    </string>
+    <string id="st_vektor_inv_plan_art_hunt">
+        <text>В переписке перед выходом писали, что собираются прошерстить аномалии.</text>
+    </string>
+    <string id="st_vektor_inv_plan_mutant_hunt">
+        <text>В КПК осталась заметка — планировали зачистить логово поблизости.</text>
+    </string>
+    <string id="st_vektor_inv_plan_night_rest">
+        <text>Судя по сообщениям до выхода, хотели дотянуть до костра на ночлег. Зря полезли в темноту.</text>
+    </string>
+    <string id="st_vektor_inv_plan_day_rest">
+        <text>Перед выходом договаривались сделать привал и перевести дух, но так и не дошли.</text>
+    </string>
+    <string id="st_vektor_inv_plan_recon">
+        <text>По плану в КПК должны были только прощупать сектор и уйти без шума.</text>
+    </string>
+    <string id="st_vektor_inv_plan_contract">
+        <text>В записях перед выходом упоминался заказ от торговца — погнались за длинным рублём.</text>
+    </string>
+    <string id="st_vektor_inv_plan_patrol">
+        <text>По переписке перед выходом шли обычным маршрутом и беды не ждали.</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_stalker">
+        <text>с одиночками</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_dolg">
+        <text>с Долгом</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_freedom">
+        <text>со Свободой</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_csky">
+        <text>с Чистым Небом</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_ecolog">
+        <text>с учёными</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_army">
+        <text>с военными</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_bandit">
+        <text>с бандитами</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_renegade">
+        <text>с ренегатами</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_killer">
+        <text>с наёмниками</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_monolith">
+        <text>с Монолитом</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_greh">
+        <text>с Грехом</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_isg">
+        <text>с неизвестными профессионалами</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_zombied">
+        <text>с зомбированными</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_chimera">
+        <text>химеры</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_bloodsucker">
+        <text>кровососа</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_psysucker">
+        <text>пси-соса</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_gigant">
+        <text>псевдогиганта</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_controller">
+        <text>контролёра</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_burer">
+        <text>бюрера</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_snork">
+        <text>снорков</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_pseudodog">
+        <text>псевдособак</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_lurker">
+        <text>луркеров</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_cat">
+        <text>котов-баюнов</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_boar">
+        <text>кабанов</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_flesh">
+        <text>плотей</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_dog">
+        <text>слепых псов</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_fracture">
+        <text>излома</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_poltergeist">
+        <text>полтергейста</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_karlik">
+        <text>карлика</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_bibliotekar">
+        <text>библиотекаря</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_tushkano">
+        <text>тушканов</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_zombie">
+        <text>зомби</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_generic">
+        <text>мутантов</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_claws_1">
+        <text>Нашли наших %s («%s»). На снаряге глубокие следы когтей %s — отличные были ребята, но пренебрегали безопасностью. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_claws_2">
+        <text>Добрались до места %s («%s»). Парни не пережили встречу с тварью — на броне характерные рваные следы %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_crushed">
+        <text>Осмотрели место гибели наших %s (район «%s»). Броня буквально смята, всё вокруг переломано — работа %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_psi">
+        <text>Нашли группу %s возле «%s». Ни пулевых, ни когтей, оружие брошено рядом — похоже, накрыло пси-волной %s. %s</text>
+    </string>
+    <string id="st_vektor_fac_isg_unknown">
+        <text>неизвестные оперативники</text>
+    </string>
+    <string id="st_vektor_msg_inv_isg_1">
+        <text>Вышли на наших %s («%s»). Бойцов сняли чисто — стреляли незнакомым оружием. Работали профессионалы, и это даже не наёмники. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_isg_2">
+        <text>Проверили сектор %s у «%s» — отряд погиб. На телах странные пулевые от незнакомого калибра, всё сделано хладнокровно и без единого лишнего выстрела. Работали профи, и это точно не наёмники — кто-то чужой в Зоне завёлся. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_isg">
+        <text>Добрались до «%s» %s — самих парней уже нет, на земле лишь выпавший КПК, кровь и гильзы от незнакомого оружия. Работали профессионалы, и это даже не наёмники. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_isg">
+        <text>Братья пали %s у «%s» от незнакомого оружия. Неведомые чужаки осмелились ступить на земли Монолита — они заплатят кровью! За Монолит!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_isg">
+        <text>Братья ушли к Свету %s («%s») — остались лишь странные гильзы незнакомого калибра. Неведомые чужаки заплатят кровью! За Монолит!</text>
+    </string>
+    <string id="st_vektor_msg_inv_fac_1">
+        <text>Вышли на наших %s у «%s». На бойцах %s — судя по гильзам и позициям, вступили в неравный бой %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_fac_2">
+        <text>Проверили сектор %s («%s») — отряд погиб. На бойцах %s, ясно, что приняли тяжёлый бой %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_actor_1">
+        <text>Нашли наших %s в районе «%s». На парнях %s — стреляли быстро и прицельно, без суеты. Похоже, работал какой-то матёрый одиночка. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_actor_2">
+        <text>Добрались до наших %s («%s»). Всё кончилось за считанные секунды: %s, ни одного лишнего выстрела. Кто бы это ни был, дело своё знает. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_anomaly">
+        <text>Нашли наших %s («%s»). Оружие целое, следов перестрелки нет — похоже, затянуло в аномалию. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_unknown">
+        <text>Добрались до «%s» %s — наши не выжили. Снаряга разбросана, но кто именно их накрыл, уже не разобрать. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_faction">
+        <text>Братья покинули нас %s у «%s» после боя %s (%s). Упокой, Монолит, их души! Неверные заплатят кровью — за Монолит, братья!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_actor">
+        <text>Нашли павших братьев %s («%s») — у братьев %s. Еретик-одиночка осмелился поднять руку на служителей. Воля Монолита покарает его! За Монолит!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_mutant">
+        <text>Братья пали %s возле «%s» в схватке с порождением Зоны — на снаряжении следы %s. Прими, Монолит, их души, а мы очистим этот сектор. Слава Монолиту!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_other">
+        <text>Братья ушли к Свету %s («%s»). Монолит принял их жертву. Продолжаем нести дозор, братья — за Монолит!</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_retreat">
+        <text>Отход на базу (потери %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_retreat_shelter">
+        <text>Отход в укрытие (потери %s/%s)</text>
+    </string>
+    <string id="st_vektor_msg_dyn_surge_wave">
+        <text>Выброс стих — аномалии обновились! Охотники за артефактами уже рванули в поля, а следом за ними подтягиваются бандиты и хищники.</text>
+    </string>
+    <string id="st_vektor_msg_dyn_retreat">
+        <text>Всё, сворачиваемся %s — потеряли %s из %s, дальше лезть смысла нет. Отходим в сторону «%s».</text>
+    </string>
+    <string id="st_vektor_msg_living_medic_1">
+        <text>Зацепило нас крепко %s — тянем до медика в сторону «%s», надо подлататься.</text>
+    </string>
+    <string id="st_vektor_msg_living_medic_2">
+        <text>Ребят побило %s, а аптечек ноль. Сворачиваем к медику на «%s».</text>
+    </string>
+    <string id="st_vektor_inv_shell_sniper">
+        <text>гильзы от крупнокалиберной винтовки</text>
+    </string>
+    <string id="st_vektor_inv_shell_shotgun">
+        <text>стреляные гильзы от картечи</text>
+    </string>
+    <string id="st_vektor_inv_shell_special_9x39">
+        <text>гильзы от бронебойных 9x39</text>
+    </string>
+    <string id="st_vektor_inv_shell_rifle">
+        <text>россыпь автоматных гильз</text>
+    </string>
+    <string id="st_vektor_inv_shell_pistol">
+        <text>пистолетные гильзы</text>
+    </string>
+    <string id="st_vektor_inv_shell_generic">
+        <text>россыпь стреляных гильз</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_mut">
+        <text>Дошли до «%s» %s — самих ребят на месте уже нет, видать, утащила тварь. В траве нашли выпавший КПК, клочья комбеза и свежие следы %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_mut_psi">
+        <text>Проверили район «%s» %s — наших уже не нашли, только оброненный КПК и брошенную снарягу без единой гильзы. Похоже, попали под пси-удар %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_fac">
+        <text>Добрались до «%s» %s — самих парней уже не нашли, но на земле %s, следы крови и выпавший КПК. Ясно, что нарвались на бой %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_actor">
+        <text>Осмотрели район «%s» %s — наших на месте уже нет, остались лишь %s, пятна крови и оброненный КПК. Судя по кучности следов, работал какой-то матёрый одиночка. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_anomaly">
+        <text>Вышли к «%s» %s — тел не нашли, только оброненный КПК и оплавленные куски снаряги у самой кромки аномалии. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_unknown">
+        <text>Проверили район «%s» %s — ребят след простыл, в траве остался только разбитый КПК и следы возни. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_fac">
+        <text>Братья ушли к Свету %s («%s») — Зона забрала их плоть, остались лишь %s после боя %s. Неверные заплатят кровью — за Монолит, братья!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_actor">
+        <text>Дошли до «%s» %s — плоть братьев поглотила Зона, на земле лишь %s. Еретик-одиночка ответит перед Монолитом! За Монолит!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_mut">
+        <text>Братья сгинули %s возле «%s» — тел не осталось, лишь следы %s на земле. Прими, Монолит, их души, а мы очистим этот сектор. Слава Монолиту!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_other">
+        <text>Братья ушли к Свету %s («%s») — Зона скрыла их тела, остался лишь их знак. Продолжаем нести дозор — за Монолит!</text>
+    </string>
+    <string id="st_vektor_dbg_op_isg_labs">
+        <text>Спецвылазка ИИГ в подземелье</text>
+    </string>
+    <string id="st_vektor_dbg_op_isg_jup_plant">
+        <text>Спецразведка ИИГ: Завод «Юпитер»</text>
+    </string>
+    <string id="st_vektor_dbg_task_isg_jup_plant">
+        <text>Обход Завода «Юпитер» (корпус %s/%s)</text>
+    </string>
+    <string id="st_vektor_msg_isg_labs_deploy">
+        <text>Видели отряд неизвестных сталкеров (%s чел.) в странной экипировке — тихо выдвинулись в сторону %s. Наёмники? Не похоже, снаряга совсем не местная.</text>
+    </string>
+    <string id="st_vektor_msg_isg_jupiter_plant_deploy">
+        <text>На территории завода «Юпитер» мелькнула скрытная группа неизвестных сталкеров (%s чел.) — методично обходят цеха и архивы. Чьи они, никто не знает.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_isg">
+        <text>По слухам, неизвестные сталкеры (%s чел.) без нашивок вскрыли гермозатвор и спустились в %s. В эфире от них полная тишина.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_isg_med">
+        <text>Из %s выбрались неизвестные сталкеры (%s чел.) — явно потрёпанные, но с какими-то контейнерами. Ушли %s, держась подальше от троп.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_isg_ok">
+        <text>Группа неизвестных сталкеров поднялась на поверхность из %s (%s чел.) и тут же растворилась в округе. Что они там искали — загадка.</text>
+    </string>
+    <string id="st_vektor_ch_disguise_pda">
+        <text>Сканер КПК (Предупреждение)</text>
+    </string>
+    <string id="st_vektor_msg_merc_bounty_undercover">
+        <text>По слухам, Синдикат принял заказ на твою голову — и послал тихих ликвидаторов в комбезах твоей же группировки. Сколько их — одиночка или целая тройка, неизвестно. Не расслабляйся даже среди своих.</text>
+    </string>
+    <string id="st_vektor_msg_disguise_sleeper_reveal">
+        <text>Собеседник прокололся в разговоре! Этот боец из «своих» — засланный ликвидатор Синдиката по твою душу! К бою!</text>
+    </string>
+    <string id="st_vektor_dbg_disguise_sleeper_fmt">
+        <text>%s [спящий агент]</text>
+    </string>
+    <string id="st_vektor_msg_disguise_actor_spotted">
+        <text>Странный акцент и оговорки выдали собеседника с потрохами! Перед тобой ряженый агент (%s под видом фракции «%s»)! Прикрытие сорвано!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_1">
+        <text>Уорк?.. Э-э, то есть, работа? Sorry, пал, нет ничего... чёрт, акцент!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_2">
+        <text>Ничего нового, май френд... кхм, сталкер. Damn it, чё ты так смотришь?! Спалился!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_3">
+        <text>Какая работа, бадди? Я сам тут проездом... fuck, сворачиваем легенду!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_4">
+        <text>В Зоне всё тихо, бразер... э-э, мужик. Чёрт, прокололся!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_isg_1">
+        <text>Негатив, ситизен... то есть, ничего нового, сталкер! Чёрт, сбой легенды!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_isg_2">
+        <text>Работы нет, сер... кхм, братан. Abort cover, мы раскрыты!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_isg_3">
+        <text>Сектор номинал, никаких новостей... твою мать, проговорился!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_ambush_actor">
+        <text>Засада в упор! Незнакомец сбросил прикрытие — это агент фракции «%s», замаскированный под «%s»!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_shot_first">
+        <text>Чистая работа: при проверке сигнатуры КПК подтвердилась подмена — это был агент фракции «%s» в комбезе «%s».</text>
+    </string>
+    <string id="st_vektor_msg_disguise_guard_news">
+        <text>Внимание %s: охрана только что спалила ряженого агента (%s в комбезе «%s»)! На периметре идёт перестрелка!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_spy_exfil">
+        <text>Перехват закрытого пакета: агент успешно вышел из района «%s» нераскрытым, данные по гарнизону переданы заказчику.</text>
+    </string>
+    <string id="st_vektor_dbg_disguise_fac_fmt">
+        <text>%s [под видом: %s]</text>
+    </string>
+    <string id="st_vektor_dbg_op_disguise_assassin">
+        <text>Тихий ликвидатор (под прикрытием)</text>
+    </string>
+    <string id="st_vektor_dbg_op_disguise_stakeout">
+        <text>Ликвидатор под прикрытием (пасёт цель на базе у костра)</text>
+    </string>
+    <string id="st_vektor_dbg_op_base_spy">
+        <text>Шпион-наводчик (разведка базы)</text>
+    </string>
+    <string id="st_vektor_dbg_op_base_spy_exfil">
+        <text>Шпион-наводчик (отход с данными)</text>
+    </string>
+    <string id="st_vektor_dbg_op_snitch_wait">
+        <text>Засада по наводке (выжидает на соседней локации)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_ambush_wait">
+        <text>Охота Синдиката (выжидает на соседней локации)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_supply">
+        <text>Пополнение припасов (закончилась еда)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_forage">
+        <text>Поиск пищи (голод)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_forage_cook">
+        <text>Поиск пищи: жарка мяса у костра</text>
+    </string>
+    <string id="st_vektor_dbg_op_rad_evac">
+        <text>Уход из зоны радиации (самосохранение)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_evade">
+        <text>Уклонение от угрозы (отход в укрытие)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_assist">
+        <text>Выход на звуки боя союзников</text>
+    </string>
+    <string id="st_vektor_word_heavy_firefight">
+        <text>тяжёлая перестрелка</text>
+    </string>
+    <string id="st_vektor_msg_living_evade">
+        <text>Народ, осторожнее — совсем рядом %s %s! Мы в лёгкой снаряге, оттягиваемся к точке «%s», не суйтесь туда без тяжёлого ствола.</text>
+    </string>
+    <string id="st_vektor_ch_mcm">
+        <text>V.E.K.T.O.R. A-LIFE (MCM)</text>
+    </string>
+    <string id="st_vektor_msg_mcm_reset_done">
+        <text>Все настройки V.E.K.T.O.R. A-LIFE (%s параметров на всех 7 вкладках) сброшены к актуальным значениям версии %s и применены. Переоткройте меню MCM, чтобы обновить положение ползунков.</text>
+    </string>
+    <string id="st_vektor_msg_mcm_migrated">
+        <text>Автообновление настроек MCM до версии %s: обновлено %s устаревших дефолтов (ваши ручные правки сохранены).</text>
+    </string>
+    <string id="st_vektor_underpass_dest_pri">
+        <text>на Окраины Припяти</text>
+    </string>
+    <string id="st_vektor_underpass_dest_jup">
+        <text>к заводу «Юпитер»</text>
+    </string>
+    <string id="st_vektor_msg_underpass_exit_1">
+        <text>Еле выбрались из Путепровода «Припять-1» %s... Внизу темнота, газ и сплошные твари, фильтры почти на нуле. Больше я туда без тройного боекомплекта не полезу.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_exit_2">
+        <text>Вышли из Путепровода %s. Вот это мясорубка была под землёй — каждый тоннель приходилось пробивать с боем, еле ноги унесли.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_exit_3">
+        <text>Фух, наконец-то свежий воздух — вылезли через Путепровод «Припять-1» %s. Тот ещё адок внизу, кто пойдёт следом — держите ухо востро.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_in_jup">
+        <text>Кто-то видел странных ребят у цехов завода «Юпитер» — в тёмной экипировке, без нашивок, шли молча и быстро. Ушли вниз, в Путепровод «Припять-1».</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_in_pri">
+        <text>На Окраинах Припяти заметили неизвестную группу в глухих шлемах без опознавательных знаков. Спустились в шахту Путепровода «Припять-1» и пропали.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_out_jup">
+        <text>У завода «Юпитер» из-под земли, прямо из Путепровода «Припять-1», вышли неизвестные бойцы в импортной снаряге без нашивок. Растворились между корпусами, в эфир не выходят.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_out_pri">
+        <text>На Окраинах Припяти только что видели группу неизвестных без знаков различия — поднялись прямо из Путепровода «Припять-1» и сразу ушли в кварталы.</text>
+    </string>
+</string_table>

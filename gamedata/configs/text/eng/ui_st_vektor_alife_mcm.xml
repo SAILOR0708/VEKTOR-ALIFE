@@ -1,0 +1,1435 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <!-- V.E.K.T.O.R. A-LIFE v1.0 MCM (English Localization) -->
+    <string id="ui_mcm_menu_vektor_alife">
+        <text>V.E.K.T.O.R. A-LIFE</text>
+    </string>
+    <string id="ui_mcm_menu_va_general">
+        <text>General Settings</text>
+    </string>
+    <string id="ui_mcm_menu_va_raids">
+        <text>Raids &amp; Factions</text>
+    </string>
+    <string id="ui_mcm_menu_va_tactics">
+        <text>Tactics &amp; Survival</text>
+    </string>
+    <string id="ui_mcm_menu_va_routines">
+        <text>NPC Routines</text>
+    </string>
+    <string id="ui_mcm_menu_va_mutants">
+        <text>Mutants</text>
+    </string>
+    <string id="ui_mcm_menu_va_traders">
+        <text>Traders &amp; Contracts</text>
+    </string>
+    <string id="ui_mcm_menu_va_events">
+        <text>Major Events</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_gen_core">
+        <text>V.E.K.T.O.R. A-LIFE Core Settings</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_console_log_enabled">
+        <text>Console Logging</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_console_log_enabled_desc">
+        <text>Outputs detailed V.E.K.T.O.R. A-LIFE telemetry to the in-game console (~). Useful for monitoring raids, routines, and troubleshooting.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_enabled">
+        <text>PDA Map Debug HUD</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_enabled_desc">
+        <text>Displays markers for active V.E.K.T.O.R. squads on the PDA map with hover tooltips (faction, ID, task, target, online/offline). Independent markers that are never baked into savegames.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_mutants">
+        <text>Show V.E.K.T.O.R. Mutants on PDA Map</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_mutants_desc">
+        <text>When disabled, hides map markers for mod-controlled mutants (stalking predator packs and controller escorts). Pripyat bloodsucker lairs are always hidden from the map.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_isg">
+        <text>Show UNISG Squads on PDA Map</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_debug_map_hud_show_isg_desc">
+        <text>When disabled (default), V.E.K.T.O.R.-managed UNISG squads and patrols are hidden from the PDA map to preserve covert suspense.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_raid_news_enabled">
+        <text>PDA Raid &amp; Event News</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_raid_news_enabled_desc">
+        <text>Enables atmospheric radio intercepts, faction reports, and notifications about major operations on the general PDA channel.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_news_filter">
+        <text>PDA News Faction Filter</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_pda_news_filter_desc">
+        <text>Controls which factions broadcast V.E.K.T.O.R. news and reports to your PDA: all factions, your own faction plus allies and neutrals (enemies hidden), or your own faction only. Personal messages (direct robbery threats, PDA scanner alerts, player rewards) are always delivered.</text>
+    </string>
+    <string id="ui_mcm_lst_va_news_all">
+        <text>All factions</text>
+    </string>
+    <string id="ui_mcm_lst_va_news_friendly">
+        <text>Own faction, allies &amp; neutrals</text>
+    </string>
+    <string id="ui_mcm_lst_va_news_own">
+        <text>Own faction only</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_gen_alife">
+        <text>Raid Simulation, Offline Combat &amp; Emissions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_raid_hold_game_hours">
+        <text>Raid Objective Hold Time (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_raid_hold_game_hours_desc">
+        <text>How many in-game hours a raid squad holds a captured point before returning to free A-Life simulation.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_hold_game_mins">
+        <text>SOS / Vultures Hold Time (in-game mins)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_hold_game_mins_desc">
+        <text>How many in-game minutes Vulture squads and allied SOS reinforcements stay at a skirmish site.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_raid_combat">
+        <text>Offline Combat for Raid Squads</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_raid_combat_desc">
+        <text>Allows V.E.K.T.O.R. raid squads to engage hostile squads in simulated offline combat on other levels (immortal and service NPCs are protected). Automatically disabled when game offline combat is turned off.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_combat_dist">
+        <text>Offline Combat Engagement Distance (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_offline_combat_dist_desc">
+        <text>Maximum distance between hostile squads on the same level to trigger an offline skirmish.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_surge_shelter_enabled">
+        <text>Emission &amp; Psy-Storm Sheltering</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_surge_shelter_enabled_desc">
+        <text>At the first siren of an emission or psy-storm, raid and routine squads temporarily divert to the nearest safe shelter (surge_hide) and resume afterward.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_multi_squad_chance">
+        <text>Chance to Pick 2+ Member Squad Over Solo (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_dynamic_multi_squad_chance_desc">
+        <text>Selection ratio when assigning new routines, trader contracts, allied SOS, living-world tasks, and vultures: default 70% chance for a 2+ member squad and 30% for a solo stalker. At 100%, solo stalkers are strictly excluded; already active tasks are not retroactively cancelled.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_gen_scale">
+        <text>Global Activity &amp; Performance Scale (Stalkers &amp; Mutants)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_stalker_activity_scale_pct">
+        <text>V.E.K.T.O.R. Stalker Activity Scale (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_stalker_activity_scale_pct_desc">
+        <text>Unified multiplier for all V.E.K.T.O.R.-managed stalker quotas (routines: artifact hunting, bandit rackets, mutant hunting, recon, day/night camp rests, night hunts; trader contracts, Pripyat expeditions, investigators, living stalkers, and bandit night raids). 25–50% — low-load mode for weaker PCs; 100% — standard balance; 150–250% — maximum Zone activity for high-end PCs.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_mutant_activity_scale_pct">
+        <text>V.E.K.T.O.R. Mutant Activity Scale (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_mutant_activity_scale_pct_desc">
+        <text>Unified multiplier for all V.E.K.T.O.R.-managed mutant quotas (predator stalking, controller escorts, prey fleeing from alpha predators, psi-sickness cap, and Pripyat bloodsucker lairs). 25–50% — low-load mode for weaker PCs; 100% — standard balance; 150–250% — maximum mutant activity. Automatically disabled when "Manage Mutants via V.E.K.T.O.R. A-LIFE" is turned off on the Mutants tab.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_gen_maintenance">
+        <text>Settings Update &amp; Reset</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_reset_all_to_defaults">
+        <text>Reset All 7 V.E.K.T.O.R. Tabs to Current Defaults</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_general_reset_all_to_defaults_desc">
+        <text>One-shot button: check this box and click Apply to immediately update and reset every option across all 7 V.E.K.T.O.R. A-LIFE tabs to current defaults. The checkbox automatically unchecks itself afterward (reopen MCM to visually refresh sliders). Normal mod updates also auto-migrate changed defaults without overwriting your custom tweaks.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_raids_army">
+        <text>Military (SKAT Strike Team to CNPP, Dead City &amp; Great Swamp)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_enabled">
+        <text>Military SKAT CNPP Rotation (Agroprom -&gt; Radar -&gt; Pripyat -&gt; CNPP)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_enabled_desc">
+        <text>An elite Military assault company in SKAT armor pushes all the way to the CNPP and rotates in shifts.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_cd_days">
+        <text>Military SKAT: Respawn Cooldown After Wipe (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_cd_days_desc">
+        <text>How many in-game days after the CNPP assault squad is wiped out before a new company deploys.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_shift_days">
+        <text>Military SKAT: Shift Rotation Interval (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_shift_days_desc">
+        <text>How often a fresh relief company deploys from Agroprom to the CNPP, releasing the previous squad into free A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_size">
+        <text>Military SKAT: Squad Size (NPCs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_size_desc">
+        <text>Number of veteran/master Military troopers in the SKAT assault squad.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_force_skat_vis">
+        <text>Military SKAT: Enforce SKAT-9M Visuals</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_exo_raid_force_skat_vis_desc">
+        <text>Replaces exoskeleton models in the Military SKAT squad with lore-friendly SKAT-9M armored suits.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_enabled">
+        <text>Military Assaults on Dead City</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_enabled_desc">
+        <text>Periodic Spetsnaz assault raids targeting Mercenary positions in Dead City.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_cd_days">
+        <text>Military Dead City: Cooldown After Wipe (days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_cd_days_desc">
+        <text>In-game days before a new Military raid on Dead City launches after the previous squad is wiped out.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_sq_size">
+        <text>Military Dead City: Squad Size (NPCs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_deadcity_sq_size_desc">
+        <text>Number of Military soldiers in the Dead City assault group.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_enabled">
+        <text>Military Raids into Great Swamp</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_enabled_desc">
+        <text>Military patrols sweeping from Cordon and Agroprom into the Great Swamp.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_cd_days">
+        <text>Military Great Swamp: Cooldown After Wipe (days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_cd_days_desc">
+        <text>In-game days before a new Military raid into the Great Swamp launches after the previous squad is wiped out.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_sq_size">
+        <text>Military Great Swamp: Squad Size (NPCs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_army_marsh_sq_size_desc">
+        <text>Number of Military soldiers in the Great Swamp raid squad.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_raids_duty_freedom">
+        <text>Duty &amp; Freedom (Army Warehouses, Barrier &amp; Snipers)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_enabled">
+        <text>Duty Assaults on Freedom Base (AW)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_enabled_desc">
+        <text>A Duty strike column (default 2x6 = 12 fighters) marches strictly from Bar to storm and occupy the Freedom base in Army Warehouses.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_cd_days">
+        <text>Duty Raids: Cooldown After Wipe (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_cd_days_desc">
+        <text>In-game days after all Duty assault squads are eliminated before the next offensive starts.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_cycle_days">
+        <text>Duty Raids: Guaranteed Restart Cycle (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_cycle_days_desc">
+        <text>Maximum time before a new Duty offensive launches even if survivors from the previous march dispersed.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_sq">
+        <text>Duty Raids: Number of Squads</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_max_sq_desc">
+        <text>Number of Duty assault squads deployed simultaneously against Army Warehouses.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_sq_size">
+        <text>Duty Raids: Soldiers per Squad</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_raids_sq_size_desc">
+        <text>Number of Duty fighters in each assault squad.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_counter_cd_hours">
+        <text>Freedom Base Counterattack Interval (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_counter_cd_hours_desc">
+        <text>How often Freedom sends reserves to retake their Army Warehouses base if Duty captures it.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_enabled">
+        <text>Freedom Operations (Barrier &amp; Intercept)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_enabled_desc">
+        <text>Freedom reinforcements to the Barrier and mobile intercept teams in Red Forest and Army Warehouses.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_cd_days">
+        <text>Freedom Operations: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_ops_cd_days_desc">
+        <text>Restart interval for Freedom Barrier and intercept squads.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_enabled">
+        <text>Freedom: 'Ambush on Duty' Task (Garbage)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_enabled_desc">
+        <text>An existing free Freedom squad (no artificial spawn) bypasses Rostok to Garbage and hunts Duty squads across key smarts (Bar checkpoint, Depot, Flea Market, bus stop).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_cd_hours">
+        <text>Ambush on Duty (Garbage): Cooldown (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_duty_ambush_cd_hours_desc">
+        <text>Interval between Freedom ambush sweeps against Duty on Garbage (default: 12 in-game hours).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_aw_ambush_enabled">
+        <text>Freedom Sniper Ambush at AW Farmstead</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_freedom_aw_ambush_enabled_desc">
+        <text>Preemptive sniper ambush at the Army Warehouses road farmstead whenever Duty advances on Freedom.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_raids_mercs">
+        <text>Mercenary Syndicate (Bounties, Legends, Limansk)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_enabled">
+        <text>Syndicate Bounty Hunt on Player</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_enabled_desc">
+        <text>Dispatches a Syndicate hit squad to hunt the player once the required rank threshold is reached.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_min_rank">
+        <text>Player Bounty: Minimum Player Rank</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_min_rank_desc">
+        <text>Minimum player rank required before the Syndicate can place a contract on your head.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_cd_days">
+        <text>Player Bounty: Cooldown After Hit Squad Wipe (days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_cd_days_desc">
+        <text>In-game days after eliminating the previous hit squad before a new contract can trigger.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_chance">
+        <text>Player Bounty: Trigger Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_chance_desc">
+        <text>Probability of launching a hit squad once the cooldown timer is ready.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_sq_size">
+        <text>Player Bounty: Hit Squad Size</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_bounty_sq_size_desc">
+        <text>Number of Syndicate assassins in the player bounty squad.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_hunt_enabled">
+        <text>Syndicate Hunt on Legend-Rank NPCs</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_hunt_enabled_desc">
+        <text>The Syndicate tracks down simulated Legend-rank stalkers (while exiled Mercenary Legends take shelter in Pripyat Outskirts buildings).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_cd_days">
+        <text>Legend NPC Hunt: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_legend_cd_days_desc">
+        <text>Interval between Syndicate contracts on Legend-rank NPCs.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_exile_max_sq">
+        <text>Max Exiled Mercenary Legends in Pripyat (squads)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_exile_max_sq_desc">
+        <text>Hard cap on exiled Mercenary Legend squads hiding in safe Pripyat Outskirts buildings.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_enabled">
+        <text>Mercenary Assaults on Limansk</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_enabled_desc">
+        <text>Syndicate combat raids pushing from Dead City into Limansk.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_cd_days">
+        <text>Mercenaries to Limansk: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_limansk_cd_days_desc">
+        <text>Frequency of Mercenary assault groups moving into Limansk.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_raids_labs">
+        <text>Underground Labs (Duty, Mercenaries, UNISG &amp; Clear Sky X-8)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_descent_enabled">
+        <text>Actual Squad Descent Inside Labs</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_descent_enabled_desc">
+        <text>Duty, Mercenary, UNISG, and Clear Sky teams actually descend into underground maps, operate inside, ascend to the surface (emerging from Jupiter Underground straight into Pripyat Outskirts), and head to the nearest allied/neutral medic if needed.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_inside_hold_hours">
+        <text>Time Inside Lab (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_inside_hold_hours_desc">
+        <text>How many in-game hours an expedition operates and patrols underground before ascending to the surface (regardless of whether hostiles remain inside).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_raids_max_cycle_days">
+        <text>Lab Raids: Guaranteed Restart Cycle (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_lab_raids_max_cycle_days_desc">
+        <text>Guaranteed (death-independent) restart cycle for Duty and Mercenary lab raids (default: 12 in-game days), even if the previous team is still alive.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_enabled">
+        <text>Mercenary Lab Expeditions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_enabled_desc">
+        <text>Syndicate spec-ops teams descend into random underground labs to recover documents.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_cd_days">
+        <text>Mercenary Labs: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_merc_labs_cd_days_desc">
+        <text>Cooldown between Mercenary lab descents after the previous squad is eliminated.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_enabled">
+        <text>Duty Lab &amp; Jupiter Underground Sweeps</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_enabled_desc">
+        <text>Two Duty assault teams (one random lab + one dedicated sweep of the Jupiter Underground).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_cd_days">
+        <text>Duty Labs: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_duty_labs_cd_days_desc">
+        <text>Restart interval for Duty underground sweeps.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_enabled">
+        <text>Daily UNISG Lab &amp; Underground Sorties</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_enabled_desc">
+        <text>Once per in-game day, reliably spawns a UNISG squad (2-5 operatives) disguised 50/50 as Ecologists or Loners regardless of map population, heading to a random lab (incl. X-16 and Jupiter Underground) or a full sweep of the Jupiter Plant.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_cd_days">
+        <text>UNISG Labs: Dispatch Interval (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_isg_labs_cd_days_desc">
+        <text>How often an undercover UNISG squad (2-5 operatives disguised 50/50 as Ecologists or Loners) spawns to infiltrate a random lab, Jupiter Underground, or the Jupiter Plant (default: 1 in-game day).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_enabled">
+        <text>Clear Sky Operation 'Legacy' (Lab X-8)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_enabled_desc">
+        <text>A Clear Sky strike team deploys from the Great Swamp to Lab X-8 in Pripyat.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_cd_days">
+        <text>Clear Sky X-8: En-Route Wipe Retry Cooldown (days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_csky_x8_cd_days_desc">
+        <text>Respawn cooldown (default: 5 in-game days) if the squad is wiped out en route before reaching Lab X-8.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_raids_other">
+        <text>Bandits, Monolith &amp; Sin</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ops_enabled">
+        <text>Bandits: Chokepoint Ambushes &amp; Night Raids</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ops_enabled_desc">
+        <text>Bandit squads set up road ambushes, and at night (21:00–04:00) existing live Bandit squads in the world (3+ fighters, no artificial spawning) raid nearby camps and settlements.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ambush_cd_days">
+        <text>Bandit Ambushes: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_ambush_cd_days_desc">
+        <text>Interval for spawning Bandit road ambush squads.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_cd_hours">
+        <text>Bandit Night Raids: Cooldown (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_cd_hours_desc">
+        <text>Interval between nighttime raids by live Bandit squads (3+ fighters) on nearby settlements (default: 18 hours — raids nearly every night; slots free immediately upon completion or at dawn).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_max_sq">
+        <text>Bandit Night Raids: Max Squads per Night</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_bandit_night_max_sq_desc">
+        <text>Maximum number of live Bandit squads (3+ fighters) simultaneously raiding different camps and settlements at night (default: 2).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_enabled">
+        <text>Rare Monolith Crusade</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_enabled_desc">
+        <text>Two parallel Monolith fanatic columns launch 12 in-game hours apart from Central Pripyat across the Zone: Western Column (to Marshes) and Central Column (via Freedom Base and Bar to Cordon).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_cd_days">
+        <text>Monolith Crusade: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_cd_days_desc">
+        <text>In-game days after the previous crusade is wiped out before Monolith launches another.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_sq_size">
+        <text>Monolith Crusade: Squad Size</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_crusade_sq_size_desc">
+        <text>Number of Monolith fanatics in the crusade force.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_enabled">
+        <text>Monolith Garrison at Brain Scorcher Entrance (Radar)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_enabled_desc">
+        <text>Two stationary squads of 5 Professional-rank Monolith fighters permanently locked to the Brain Scorcher entrance smart on Radar (untouched by both V.E.K.T.O.R. and vanilla A-Life).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_cd_days">
+        <text>Brain Scorcher Garrison: Respawn Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_radar_garrison_cd_days_desc">
+        <text>In-game days before a wiped Brain Scorcher garrison squad is replaced (default: 3 in-game days).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_enabled">
+        <text>Elite Monolith Hunter Squad at CNPP (5 Masters)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_enabled_desc">
+        <text>A 5-man Master-rank Monolith hunter squad operating across CNPP South and North. Actively tracks hostile squads on the plant (prioritizing exoskeleton teams); once all Gold Rush squads are eliminated, it is released into free A-Life and stops respawning.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_cd_days">
+        <text>CNPP Monolith Hunters: Respawn Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_cnpp_hunter_cd_days_desc">
+        <text>In-game days after the 5-man Master Monolith hunter squad at CNPP is completely wiped out before a replacement deploys (default: 5 in-game days).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_enabled">
+        <text>Monolith Limansk Raid (2x5 Veteran/Expert)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_enabled_desc">
+        <text>Two 5-man Veteran/Expert Monolith strike teams contest and patrol Limansk city blocks to balance Mercenary raids.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_cd_days">
+        <text>Monolith Limansk Raid: Respawn Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_monolith_limansk_cd_days_desc">
+        <text>In-game days after a Monolith Limansk squad is wiped out before that slot reinforces (default: 3 in-game days).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_ops_enabled">
+        <text>Sin: Nighttime Incursions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_ops_enabled_desc">
+        <text>Covert nighttime sorties by Sin zealots from Red Forest and Limansk.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_night_cd_days">
+        <text>Sin Night Sorties: Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_raids_sin_night_cd_days_desc">
+        <text>Restart interval for Sin nighttime raids.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_psi_sin">
+        <text>Psi-Mutants &amp; Faction Interactions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_enabled">
+        <text>Controller Escort: 2 Armed Zombied Stalkers</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_enabled_desc">
+        <text>While offline (out of player sight), controllers have a one-time chance to spawn a bodyguard squad of 2 armed zombied stalkers that travel alongside them and fight together.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_chance">
+        <text>Controller Escort: Spawn Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_controller_escort_chance_desc">
+        <text>Percentage chance that an offline controller receives a 2-man armed zombied escort (default: 30%).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sin_mutants_neutral">
+        <text>Sin: Mutual Truce with Mutants</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sin_mutants_neutral_desc">
+        <text>Mutants and Sin fighters mutually ignore each other in both online and offline combat (does not affect the player).</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_tac_greed">
+        <text>Loner Greed (Witness-Free Robberies)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_enabled">
+        <text>Enable Witness-Free Loner Robberies</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_enabled_desc">
+        <text>Opportunistic Loners far from bases with no witnesses may try to rob you for cash or artifacts (self-defense goodwill protection included).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_npc_vs_npc_enabled">
+        <text>NPC vs NPC Robberies</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_npc_vs_npc_enabled_desc">
+        <text>Allows greedy Loner squads without witnesses to ambush other neutral NPC squads, not only the player.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_chance">
+        <text>Base Robbery Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_chance_desc">
+        <text>Base probability that an opportunistic Loner with no witnesses initiates a robbery.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_min_money">
+        <text>Min. Player Cash to Trigger Interest (RU)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_min_money_desc">
+        <text>Minimum rubles carried by the player to become a lucrative target (carrying artifacts also qualifies).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_witness_radius">
+        <text>Witness Check Radius (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_witness_radius_desc">
+        <text>If any third-party stalker is within this radius, robbers will hold back.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_safe_radius">
+        <text>Base Safe Zone Radius (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_base_safe_radius_desc">
+        <text>Radius around faction bases where robberies are strictly forbidden.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_send_pda_warning">
+        <text>Robber PDA Threat Message</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_greed_send_pda_warning_desc">
+        <text>Displays an intimidating PDA message from the attacking Loner right as the robbery begins.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_tac_live">
+        <text>Living A-Life: Vultures, Loot, SOS, Guards &amp; Informants</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_urban_sweep_enabled">
+        <text>Urban Building Sweeps (Pripyat, Limansk, Dead City, Jupiter Plant)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_urban_sweep_enabled_desc">
+        <text>Squads in urban levels actively sweep and occupy buildings instead of wandering aimlessly down open streets.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_vultures_enabled">
+        <text>Vultures Drawn to Fresh Firefights</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_vultures_enabled_desc">
+        <text>Nearby free squads and mutants may converge on recent skirmishes to scavenge.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot">
+        <text>Protect Player Kills from Allied/Neutral Looting</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot_desc">
+        <text>Prevents friendly and neutral NPCs from looting bodies killed by you or your companions (enemies can still loot).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot_dist">
+        <text>Player Loot Protection Radius (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_protect_actor_loot_dist_desc">
+        <text>While you remain within this distance, allies and neutrals will not touch your kills. Walk away and they may scavenge leftovers.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_allied_sos_enabled">
+        <text>Allied SOS Signals &amp; Reinforcements</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_allied_sos_enabled_desc">
+        <text>Attacked squads call for help and nearby allied squads may move in to assist.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_sos_only_actor_faction">
+        <text>Show PDA SOS Only from Player's Faction</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_sos_only_actor_faction_desc">
+        <text>Filters text SOS tips on your PDA to display distress calls only from your current faction.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_enabled">
+        <text>Alert Adjacent Guard Posts Under Attack</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_enabled_desc">
+        <text>When a sentry is attacked, nearby guards on the same post within line of sight or close range are alerted and engage.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_dist">
+        <text>Guard Post Alert Radius (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_base_post_alert_dist_desc">
+        <text>Distance over which guards share the threat alert (kept tight so distant checkpoints on the far side of a base stay put).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_enabled">
+        <text>Informants Tipping Off Ambushes on Rich Player</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_enabled_desc">
+        <text>In crowded hubs, an informant may leak a wealthy player's coordinates to Bandit or Mercenary ambushers.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_min_money">
+        <text>Informants: Player Wealth Threshold (RU)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_min_money_desc">
+        <text>Minimum rubles carried by the player before informants start watching you.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_chance">
+        <text>Informants: Tip-Off Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_snitch_chance_desc">
+        <text>Probability of an informant triggering an ambush when you visit a busy camp.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_tac_rotation_rad">
+        <text>Guard Rotation, Exo Migration &amp; NPC Radiation Sickness</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_rotation_enabled">
+        <text>Base Guard Shifts &amp; Garrison Rotation</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_rotation_enabled_desc">
+        <text>Base sentries rotate regularly with campfire personnel, and checkpoint squads swap between posts and short patrols.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_post_shift_hours">
+        <text>Sentry Shift Post &lt;-&gt; Campfire (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_post_shift_hours_desc">
+        <text>How often sentries inside a base swap duty with resting squadmates at campfires.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_squad_relief_hours">
+        <text>Garrison Squad Relief Interval (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_guard_squad_relief_hours_desc">
+        <text>How often checkpoint and perimeter guard squads rotate out for patrol and rest.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_exo_north_migration_enabled">
+        <text>Exoskeleton Migration to the Deep North</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_exo_north_migration_enabled_desc">
+        <text>Squads wearing full exoskeletons or Nosorogs (excluding light exosuits and proto-exos) are relocated out of the South and Center (including Bar, Wild Territory, Army Warehouses, Yantar, and Dead City) to the Deep North — Limansk, Red Forest, Jupiter, Zaton, Pripyat, and CNPP.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_enabled">
+        <text>Radiation Sickness for Under-Geared NPCs (Online Only)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_enabled_desc">
+        <text>NPCs in cloth masks, novice gear, or without gasmasks take ambient northern radiation (Radar, CNPP, Generators, Red Forest, Pripyat, Limansk, Yantar); medium armor with gasmasks resists ambient background and only takes dose inside actual radiation hotspots (Cordon, Swamp, Bar, and storyline NPCs excluded).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_threshold">
+        <text>Radiation Collapse Dose Threshold</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_threshold_desc">
+        <text>Higher values let unprotected stalkers endure radioactive zones longer before spending antirads or collapsing.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_recovery_cd_mins">
+        <text>Post-Antirad / Healing Immunity (real mins)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_recovery_cd_mins_desc">
+        <text>How many real-time minutes an NPC is immune to collapsing again after taking antirad or being healed by the player.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_pda_news">
+        <text>PDA SOS from Irradiated NPCs</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_rad_sickness_pda_news_desc">
+        <text>Occasional SOS calls on the PDA from stalkers who collapsed from radiation sickness without antirad.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_dynamics">
+        <text>Zone Dynamics: Combat Memory, Waves &amp; Improvisation</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_enabled">
+        <text>Enable Zone Dynamics (Master Switch)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_enabled_desc">
+        <text>Master toggle for combat hotspots, post-emission waves, and squad improvisation. Turn off during deep debugging to keep strictly deterministic behavior.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspots_enabled">
+        <text>Zone Memory (Combat Hotspot Map)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspots_enabled_desc">
+        <text>Remembers recent online and offline skirmish sites: hunters, bandits, predators, and trader contracts gravitate toward them, while rookies avoid heavily contested sectors.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspot_ttl_hours">
+        <text>Combat Hotspot Memory Duration (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_hotspot_ttl_hours_desc">
+        <text>How many quiet in-game hours pass before a combat hotspot cools down and expires from Zone memory.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_waves_enabled">
+        <text>Post-Emission / Psy-Storm Activity Waves</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_waves_enabled_desc">
+        <text>Right after an emission ends, temporarily raises quotas for artifact hunters, bandit ambushes, trader contracts, and predators for natural waves of activity.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_wave_hours">
+        <text>Post-Emission Wave Duration (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_surge_wave_hours_desc">
+        <text>How many in-game hours the post-emission artifact rush wave remains active.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_enabled">
+        <text>Squad Casualty Retreats to Base</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_enabled_desc">
+        <text>When a field squad on a routine or contract loses half or more of its members, it aborts the mission and retreats to the nearest safe base or shelter (explicitly labeled on the debug map).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_chance">
+        <text>Casualty Retreat Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_chance_desc">
+        <text>Probability that a field squad aborts its task and retreats after losing half or more of its members (default: 30% — the remaining 70% hold morale and push through to the end).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_base_max_npcs">
+        <text>Base Stalker Cap for Retreats (Divert to Shelters)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_retreat_base_max_npcs_desc">
+        <text>When any base already has this many stalkers or more (including retreating squads already en route), newly retreating squads are diverted to nearby non-base buildings and shelters to prevent overcrowding and FPS drops.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_enabled">
+        <text>Investigators (Search Squads for Fallen Allies)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_enabled_desc">
+        <text>After a squad is wiped out, a search team deploys strictly from the nearest base of its own faction (max 1 designated squad per faction until eliminated), inspects the evidence, reports the cause on PDA, and secures the sector for 1 more in-game hour (excludes Bandits, Renegades, Mercenaries, UNISG, and Sin).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_max_squads">
+        <text>Max Active Investigator Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_investigators_max_squads_desc">
+        <text>Maximum number of factions simultaneously running investigations across the Zone (1–7, default: 3; strictly 1 designated squad per faction until eliminated). Squads in their 1-hour post-report hold do not consume active slots.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_pda_news">
+        <text>PDA Radio Chatter on Waves &amp; Retreats</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_dynamics_pda_news_desc">
+        <text>Occasional atmospheric PDA messages after emissions and when battered squads pull back to base.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_living">
+        <text>Living Camp Life, Supplies &amp; Local Stalker Reactions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_stalkers_enabled">
+        <text>Enable Living Stalker Camp Life &amp; Reactions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_stalkers_enabled_desc">
+        <text>Master toggle for living stalker behaviors: camp meals from real inventory, camp lookout binoculars, post-combat breather, hunger resupply runs, and local tactical threat reactions.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_camp_acts_enabled">
+        <text>Ambient Camp Acts &amp; Post-Combat Breather</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_camp_acts_enabled_desc">
+        <text>Stalkers at camp eat/drink real rations from their backpack, free sentries scan the perimeter with binoculars, and survivors take a brief tactical breather and patch up after firefights.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_supply_run_enabled">
+        <text>Hunger &amp; Resupply Runs to Friendly Hubs</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_supply_run_enabled_desc">
+        <text>When a free field squad runs out of ready food and drinks, they head to a friendly/neutral food trader on the same level (ecologist bunkers are ecologist-only; Yanov excludes Duty). If none is available, there is a 20% chance to detour to Skadovsk (only when Zaton is an adjacent level), otherwise the squad enters hunger-driven &quot;Foraging for Food&quot; (roaming outskirts without telepathy and roasting meat at a campfire). If carrying raw meat already, they go straight to a campfire to roast it.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_medic_evac_enabled">
+        <text>Wounded Retreat to Base Medics</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_medic_evac_enabled_desc">
+        <text>After combat, if an entire free field squad is wounded (all members below 50% HP and zero medkits left), the squad heads to the nearest friendly or neutral medic on the same level (bypassing base crowding caps, physically walking up to the medic), heals to full HP, and restocks 1 medkit when empty.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_danger_evade_enabled">
+        <text>Novice Self-Preservation Near Major Threats</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_danger_evade_enabled_desc">
+        <text>Low-rank novice squads within 22–95m of a chimera, pseudogiant, bloodsucker, or heavy firefight pull back to a safer sector and occasionally warn nearby stalkers on PDA.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_combat_assist_enabled">
+        <text>Veterans &amp; Duty Initiative on Allied Gunfire</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_living_combat_assist_enabled_desc">
+        <text>Free veteran and Duty squads within 45–110m move in to back up friendly factions fighting mutants or mutual enemies nearby.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_tac_disguise">
+        <text>NPC Disguise &amp; Espionage (Assassins, UNISG &amp; Base Spies)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_enabled">
+        <text>Enable NPC Disguise System</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_enabled_desc">
+        <text>Allows Syndicate and UNISG operatives to infiltrate wearing authentic cover suits (carrying their true faction patch as evidence, with zero reputation penalty if the player shoots first).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_merc_bounty_chance">
+        <text>Player Assassin Disguised as Player's Faction (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_merc_bounty_chance_desc">
+        <text>Chance that Syndicate assassins hunting the player wear the outfit and identity of the player's own faction (default: 100%). Hunts on other Legend NPCs use a 50/50 split between Loner disguise and overt Mercenaries.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_isg_labs_enabled">
+        <text>UNISG Disguised Approach to Labs</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_isg_labs_enabled_desc">
+        <text>Daily UNISG squads (2-5 operatives) infiltrate toward their target disguised 50/50 as Ecologists or Loners (carrying a UNISG patch as evidence). Cover is dropped before descending into underground labs, while squads sweeping Jupiter Plant keep their disguise when entering free A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_enabled">
+        <text>Rare Base Spy-Spotters</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_enabled_desc">
+        <text>An undercover Syndicate or UNISG operative or cell (1–3 agents) enters the perimeter of a major hostile base to gather intel before exfiltrating home unless spotted by guards or the player.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_cd_days">
+        <text>Base Spy: Deployment Interval (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_base_spy_cd_days_desc">
+        <text>Minimum cooldown between base spy infiltrations across the Zone (default: 4 in-game days).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_guard_detect_enabled">
+        <text>Master+ Close-Contact Spy Detection</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_guard_detect_enabled_desc">
+        <text>Only awake NPCs of Master rank or higher can see through a disguised operative after prolonged close contact: standing or sitting within 2m for more than 10 in-game minutes (sleeping NPCs never detect spies).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_pda_news_enabled">
+        <text>PDA Reports on Exposed Spies</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_tactics_disguise_pda_news_enabled_desc">
+        <text>Broadcasts PDA news when sentries expose a disguised operative, plus radio intercepts when a spy exfiltrates with intel.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_rt_art">
+        <text>Artifact Hunting &amp; Bandit Racketeering</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_enabled">
+        <text>Artifact Hunting in Anomaly Fields</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_enabled_desc">
+        <text>Stalkers (excluding Bandits, Renegades, Military, Monolith, and Sin) sweep anomaly fields for artifacts and carry their finds back to camp.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_squads">
+        <text>Max Artifact Hunter Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_squads_desc">
+        <text>Global cap on simultaneous artifact-hunting squads across the Zone.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_per_level">
+        <text>Max Artifact Hunters per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_max_per_level_desc">
+        <text>Maximum number of artifact-hunting squads active on a single level.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_find_chance">
+        <text>Artifact Discovery Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_find_chance_desc">
+        <text>Base chance to find an artifact after scanning an anomaly field (+5% for Masters and Legends; balanced for the in-game economy).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_actor_safe_dist">
+        <text>Protect Artifacts Near Player (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_actor_safe_dist_desc">
+        <text>NPCs will not pick up physical ground artifacts if the player is closer than this distance.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_squad_cd_hours">
+        <text>Squad Cooldown After Artifact Run (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_squad_cd_hours_desc">
+        <text>Rest period before the same squad can pick up another routine task.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_issue_detector">
+        <text>Issue Detector to Hunter Leader</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_issue_detector_desc">
+        <text>If an artifact hunter leader lacks a native detector, temporarily lends an Echo detector strictly while scanning the anomaly and removes it immediately on death, dialogue/trade, or departure (never lootable, zero economy impact).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_pda_news">
+        <text>PDA News About Artifact Finds</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_art_hunt_pda_news_desc">
+        <text>Occasional atmospheric PDA messages when stalkers score a lucky artifact.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_enabled">
+        <text>Bandit &amp; Renegade Trail Racketeering</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_enabled_desc">
+        <text>Instead of artifact hunting, Bandits and Renegades set up ambushes along trails and anomaly field approaches.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_max_squads">
+        <text>Max Racketeer Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_bandit_racket_max_squads_desc">
+        <text>Maximum simultaneous Bandit and Renegade ambush groups across the Zone.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_rt_mutant">
+        <text>Mutant Hunting (Excluding Monolith &amp; Sin)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_enabled">
+        <text>Dedicated Squad Mutant Hunts</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_enabled_desc">
+        <text>NPC squads actively hunt mutant packs matched to their squad size and rank, harvesting trophies upon clearing them.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_squads">
+        <text>Max Mutant Hunter Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_squads_desc">
+        <text>Global limit on simultaneous mutant-hunting squads.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_per_level">
+        <text>Max Mutant Hunters per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_max_per_level_desc">
+        <text>Maximum number of mutant-hunting squads on a single level.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_trophy_chance">
+        <text>Trophy Harvest Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_trophy_chance_desc">
+        <text>Chance for the squad leader to harvest a mutant trophy part after wiping out the pack.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_squad_cd_hours">
+        <text>Squad Cooldown After Hunt (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_squad_cd_hours_desc">
+        <text>Rest pause before the squad can pick up its next routine.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_pda_news">
+        <text>PDA News About Mutant Hunts</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_mutant_hunt_pda_news_desc">
+        <text>Occasional PDA reports for apex kills (chimera, pseudogiant, burer, controller), plus Duty lair-purge reports for any mutants.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_rt_recon">
+        <text>Reconnaissance (ALL Stalker Factions)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_enabled">
+        <text>Enable Faction Recon Patrols</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_enabled_desc">
+        <text>Squads from all 12 factions (including Monolith and Sin) patrol 2-3 observation waypoints, scan enemies/mutants, transmit an encrypted radio report, and resume free A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_squads">
+        <text>Max Recon Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_squads_desc">
+        <text>Global cap on active reconnaissance patrols.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_per_level">
+        <text>Max Recon Squads per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_max_per_level_desc">
+        <text>Maximum number of recon teams operating on one level.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_min">
+        <text>Min. Route Waypoints</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_min_desc">
+        <text>Minimum number of observation waypoints in a recon patrol.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_max">
+        <text>Max. Route Waypoints</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_points_max_desc">
+        <text>Maximum number of observation waypoints in a recon patrol.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_point_hold_mins">
+        <text>Observation Time per Waypoint (in-game mins)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_point_hold_mins_desc">
+        <text>How many in-game minutes a recon team scouts each waypoint before moving on.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_scan_radius">
+        <text>Recon Detection Radius (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_scan_radius_desc">
+        <text>Radius around a waypoint within which recon squads log hostile stalkers and mutant packs.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_squad_cd_hours">
+        <text>Squad Cooldown After Recon (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_squad_cd_hours_desc">
+        <text>Rest pause before the squad re-enters the general routine pool (artifact hunt, mutant hunt, or another recon).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_pda_news">
+        <text>Recon Radio Reports on PDA</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_recon_pda_news_desc">
+        <text>Encrypted recon radio reports on PDA - the player receives intel strictly from their own faction.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_rt_night_trade">
+        <text>Night Rest Mode &amp; Zero-Inflation NPC Barter</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_enabled">
+        <text>Night Rest Mode (Shelters &amp; Campfires)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_enabled_desc">
+        <text>During nighttime hours, regular squads wrap up field tasks and gather at campfires and shelters (excludes Monolith, Sin, and Bandit night raiders; daytime breaks remain active).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_start_hour">
+        <text>Night Mode Start Hour (0-23)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_start_hour_desc">
+        <text>In-game hour in the evening when stalkers begin heading to night shelters.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_end_hour">
+        <text>Dawn Wake-Up Hour (0-23)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_end_hour_desc">
+        <text>In-game morning hour when stalkers wake up and resume daytime routines.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_max_squads">
+        <text>Max Resting Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_max_squads_desc">
+        <text>Global limit on squads actively routed into night shelters.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_sleep_enabled">
+        <text>Campfire &amp; Indoor Sleep Animations</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_sleep_enabled_desc">
+        <text>Part of the squad sleeps/dozes while at least one watchman stays awake; everyone wakes instantly on combat or danger.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_ambient_sleep">
+        <text>Ambient Sleep for Campfire (kamp) Stalkers</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_ambient_sleep_desc">
+        <text>Allows peaceful stalkers already sitting around campfires after nightfall to doze off as well.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_light_campfire">
+        <text>Ignite Unlit Campfires on Arrival</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_rest_light_campfire_desc">
+        <text>Resting squads automatically light the nearest extinguished campfire upon settling in.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_enabled">
+        <text>Night Hunt (23:00-06:00: Loners, Duty, Freedom, Ecologists, Mercs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_enabled_desc">
+        <text>Night-rest exception: seasoned Loner, Duty (Exterminating Night Horrors), Freedom, Ecologist, and Mercenary squads hunt psysuckers, bloodsuckers, karliks, chimeras, and burers at night.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_max_squads">
+        <text>Max Night Hunter Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_night_hunt_max_squads_desc">
+        <text>Total cap on active night hunter squads (quota is evenly balanced across Loners, Duty, Freedom, Ecologists, and Mercenaries).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_enabled">
+        <text>Daytime Camp Rest (Smoke Break)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_enabled_desc">
+        <text>During daytime hours, free squads periodically stop at empty or quiet campfires for a break (sitting and smoking without sleeping) so camps stay lively.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_squads">
+        <text>Max Daytime Resting Squads Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_squads_desc">
+        <text>Global limit on squads simultaneously taking a daytime campfire rest across the Zone.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_per_level">
+        <text>Max Daytime Resting Squads per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_max_per_level_desc">
+        <text>Maximum number of squads taking a daytime campfire break on the same level at once.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_hold_mins">
+        <text>Daytime Camp Rest Duration (game mins)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_hold_mins_desc">
+        <text>How many in-game minutes a squad spends resting at a campfire before moving on.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_squad_cd_hours">
+        <text>Daytime Rest Squad Cooldown (game hrs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_squad_cd_hours_desc">
+        <text>In-game hours before the same squad can take another daytime camp rest.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_light_campfire">
+        <text>Ignite Unlit Campfires on Daytime Rest</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_day_rest_light_campfire_desc">
+        <text>Squads on a daytime camp rest automatically light the nearest extinguished campfire.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_camp_corpse_drag_enabled">
+        <text>Drag Human Corpses Away from Campfires (Online Only)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_camp_corpse_drag_enabled_desc">
+        <text>Free stalkers near campfires in online mode gently drag nearby human corpses aside (8-12m), leaving player-claimed loot untouched. Max 1 drag at a time; immediately releases on snag, combat, or surge.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_enabled">
+        <text>NPC-to-NPC Trade &amp; Barter (Zero Inflation)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_enabled_desc">
+        <text>Online at faction bases only: nearby neutral and friendly NPCs periodically barter or buy surplus food, meds, trophies, and unused ammo strictly from existing inventories with zero spawned items or cash.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_max_dist">
+        <text>Max NPC Trade Distance (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_max_dist_desc">
+        <text>Maximum distance between two stalkers from different squads to make a deal.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_chance">
+        <text>Trade Chance on Meeting (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_chance_desc">
+        <text>Probability that an eligible pair of nearby stalkers completes a barter or sale.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_npc_cd_hours">
+        <text>Personal NPC Trade Cooldown (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_npc_cd_hours_desc">
+        <text>How often the same stalker can trade with other NPCs.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_pda_news">
+        <text>NPC Barter Rumors on PDA</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_trade_pda_news_desc">
+        <text>Posts occasional PDA chatter about NPC deals (disabled by default to keep the PDA feed uncluttered).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_loot_cleanup_enabled">
+        <text>Auto-Clean Overloaded NPC Backpacks</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_npc_loot_cleanup_enabled_desc">
+        <text>Periodically cleans accumulated junk from NPC inventories: at friendly bases stalkers sell surplus loot, foreign/bad ammo, extra weapons and armor for rubles; in the field (50m+ from player) overloaded NPCs trim excess ballast. Never deletes artifacts, PDAs, patches, detectors, quest items, 2 best weapons, or own-caliber ammo.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_tr_contracts">
+        <text>Trader Contracts for NPCs (Elimination / Artifact / Mutant Meat)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contracts_enabled">
+        <text>Enable NPC Trader Contracts</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contracts_enabled_desc">
+        <text>Free squads accept jobs from key traders and faction leaders (Sidorovich, Barkeep, Voronin, Petrenko, Lukash, Skinflint, Loki, Kuznetsov, Sakharov, Cold, Dushman, Sultan, etc.) respecting faction subordination, then return for payment.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_squads">
+        <text>Max Active Contracts Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_squads_desc">
+        <text>Global ceiling on simultaneous contract squads across the Zone (1–25, default: 8).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_per_level">
+        <text>Max Contract Squads per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_per_level_desc">
+        <text>Maximum number of contract squads active on a single level.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_online_priority">
+        <text>Prioritize Player's Current Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_online_priority_desc">
+        <text>Issues new contracts at the trader on your current level first so you can witness squads taking and completing jobs live.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_allow_offline">
+        <text>Allow Background Offline Contracts</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_allow_offline_desc">
+        <text>Allows contracts to start and finish cleanly on other levels so squads never stall when you change maps.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_art_chance">
+        <text>Ordered Artifact Discovery Chance (%)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_art_chance_desc">
+        <text>Base chance to locate the requested artifact when sweeping an anomaly field on a trader contract.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_dur_hours">
+        <text>Contract Timeout (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_max_dur_hours_desc">
+        <text>Safety time limit to complete the objective (squads already returning with proof get an extra +3 hour grace buffer).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_squad_cd_hours">
+        <text>Squad Cooldown Between Contracts (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_squad_cd_hours_desc">
+        <text>Rest interval after a squad finishes or aborts a trader contract.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_pda_news">
+        <text>PDA News on Completed Contracts</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_traders_trader_contract_pda_news_desc">
+        <text>Occasional PDA messages from stalkers turning in completed trader contracts.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_ev_goldrush">
+        <text>Southern Factions Push into Pripyat (Post-Brain Scorcher)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_enabled">
+        <text>Enable 7-Faction Push into Pripyat</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_enabled_desc">
+        <text>One-time event with no respawn: after the Brain Scorcher is disabled, 7 factions push into both Pripyats, Clear Sky launches a targeted raid to the Sarcophagus (Wish Granter), and 4 Master/Legend Monolith squads deploy across Pripyat to hunt them.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_delay_hours">
+        <text>Start Delay After Brain Scorcher (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_delay_hours_desc">
+        <text>In-game hours after disabling the Brain Scorcher before the one-time northern push begins.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_sq_size">
+        <text>Gold Rush Squad Size (NPCs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_sq_size_desc">
+        <text>Total fighters in each of the 7 Pripyat push squads.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_seva_cnt">
+        <text>SEVA / SSP-99M Troopers per Squad (Rest = Exo)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_north_gold_rush_seva_cnt_desc">
+        <text>Number of squad members outfitted in closed-cycle SEVA suits; remaining members equip exoskeletons.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_ev_pripyat_exp">
+        <text>Ongoing Stalker Expeditions to Both Pripyats</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_enabled">
+        <text>Enable Ongoing Stalker Expeditions to Pripyat</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_enabled_desc">
+        <text>Existing free squads (Loners, Duty, Freedom, Clear Sky, Ecologists, Mercenaries, and Military) steadily march into Central Pripyat and Pripyat Outskirts to sweep buildings without artificial spawning (only Experts, Veterans, Masters, and Legends enter Central Pripyat).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_max_sq">
+        <text>Max Simultaneous Pripyat Expeditions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_max_sq_desc">
+        <text>Total cap on active stalker expeditions balanced evenly between Central Pripyat and Pripyat Outskirts (default: 4).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_cd_hours">
+        <text>Dispatch Interval Between Expeditions (in-game hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_events_pripyat_expeditions_cd_hours_desc">
+        <text>Minimum pause before dispatching another stalker expedition to Pripyat when slots are available.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_mut_bloodsuckers">
+        <text>Silent Ambush Bloodsuckers in Pripyat Buildings</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_enabled">
+        <text>Enable Pripyat Ambush Bloodsucker Lairs</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_enabled_desc">
+        <text>Stealthy bloodsuckers lurk inside buildings in Central Pripyat and Outskirts, springing ambushes when prey gets close.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_central">
+        <text>Lairs in Central Pripyat</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_central_desc">
+        <text>Maximum active ambush lairs in Central Pripyat.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_outskirts">
+        <text>Lairs in Pripyat Outskirts</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_lairs_outskirts_desc">
+        <text>Maximum active ambush lairs in Pripyat Outskirts.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_respawn_cd_days">
+        <text>Cleared Lair Respawn Cooldown (in-game days)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_respawn_cd_days_desc">
+        <text>In-game days before a cleared building lair is repopulated.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_wake_dist">
+        <text>Outdoor Ambush Trigger Distance (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_wake_dist_desc">
+        <text>Distance at which a dormant bloodsucker breaks cover to ambush a target outdoors.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_indoor_wake_dist">
+        <text>Indoor Ambush Trigger Distance (m)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_pripyat_bs_indoor_wake_dist_desc">
+        <text>Reaction distance when a target steps under the roof inside the same building.</text>
+    </string>
+
+    <string id="ui_mcm_vektor_alife_title_rt_life">
+        <text>Offline NPC Career &amp; Rank Progression</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_enabled">
+        <text>Stalker Psi-Sickness (Psysucker &amp; Controller Encounters)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_enabled_desc">
+        <text>When fighting a psysucker or controller, every 10 real seconds another stalker drops to their knees dizzy and clutching their head (psy_pain, ~40s), then collapses to the ground in agony (wounded_heavy, ~50s) and succumbs over 90 seconds (no suicide). Sends an SOS with a map marker; saveable up close via F (psi-block, caffeine, or medkit).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_psi_combat_sec">
+        <text>Psi-Sickness: Psi-Strike Interval (real secs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_psi_combat_sec_desc">
+        <text>Real-time seconds between staggered squad members dropping to their knees in combat against a controller or psysucker (default: 10s).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_max_active">
+        <text>Psi-Sickness: Max Affected NPCs per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_max_active_desc">
+        <text>Maximum number of simultaneously psi-affected stalkers on the current level.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_pda_news">
+        <text>Psi-Affected NPC PDA Help Requests</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_sickness_pda_news_desc">
+        <text>Send PDA pleas when a friendly or neutral stalker suffering from psi-migraine is near the player.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_enabled">
+        <text>Offline NPC Career &amp; Rank Progression</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_enabled_desc">
+        <text>Stalkers who complete contracts, artifact runs, and hunts natively increase their rank offline (boosting combat strength and PDA rankings) without replacing or removing NPCs.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_points_needed">
+        <text>NPC Career: Merit Points per Promotion</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_points_needed_desc">
+        <text>Merit points needed for one gradual rank step of +850..+1450 (trader contract / night hunt = 2 pts, artifact or day hunt = 1 pt; default: 12).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_daily_cap">
+        <text>NPC Career: Max Promotions per In-Game Day</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_daily_cap_desc">
+        <text>Zone-wide limit on how many NPC rank promotions can happen per 24 in-game hours.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_north_push">
+        <text>Move Promoted Veterans Toward the North</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_north_push_desc">
+        <text>When a southern stalker reaches veteran rank (6500+), softly steer their squad along a routed path toward central/northern bases.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_pda_news">
+        <text>PDA News on Stalker Career Promotions</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_routines_career_pda_news_desc">
+        <text>Occasional atmospheric PDA chatter about stalkers rising through the ranks and pushing north.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_master">
+        <text>Global Mutant Management</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutants_management_enabled">
+        <text>Manage Mutants via V.E.K.T.O.R. A-LIFE</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutants_management_enabled_desc">
+        <text>Single master switch for all mutant management in V.E.K.T.O.R. A-LIFE (predator stalking, Pripyat bloodsucker lairs, controller zombied escorts, psi-combat sickness, and Sin-mutant truce). When disabled, all controlled mutant packs are immediately released back to vanilla A-Life.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_predators">
+        <text>Predator Mutant Hunting (Live Packs)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_enabled">
+        <text>Enable Predator Stalking &amp; Ambushes</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_enabled_desc">
+        <text>Existing live predators on the level (bloodsucker, chimera, cat, lurker, pseudodogs, snorks, controller, psysucker) stalk the closest prey among field stalkers and the player outside bases with zero artificial spawning. Packs of 2+ mutants and apex solo predators (chimera, psysucker) are prioritized first.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_enabled">
+        <text>Allow Predators to Stalk the Player</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_enabled_desc">
+        <text>Outside bases, the player is evaluated in the same unified prey pool as field NPC squads: predators attack whoever is closest, and at similar distance whoever is more severely wounded.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_squads">
+        <text>Max Active Predator Hunts Zone-Wide</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_squads_desc">
+        <text>Maximum number of mutant squads simultaneously stalking stalkers or the player across the Zone.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_per_level">
+        <text>Max Predator Hunts per Level</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_max_per_level_desc">
+        <text>How many predator packs can actively stalk prey on a single map at the same time.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_cd_hours">
+        <text>Player Stalking Cooldown (In-Game Hours)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_actor_cd_hours_desc">
+        <text>Minimum cooldown before another live predator can pick up the player's trail (default: 0 = no cooldown; optionally adjustable up to 24h).</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_pda_news">
+        <text>PDA Panic Cries on Predator Ambushes</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_predator_hunt_pda_news_desc">
+        <text>Occasional frantic radio cries from stalkers who survive a sudden predator lunge.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_title_mut_ecosystem">
+        <text>Mutant Ecosystem &amp; Food Chain</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_ecosystem_enabled">
+        <text>Enable Mutant Food Chain Ecosystem</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_ecosystem_enabled_desc">
+        <text>Master toggle for the living mutant ecosystem: predators hunting wild mutant prey, post-kill feeding/satiety hold, weak species fleeing alpha predators, and background territorial clashes.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_food_chain_hunt_enabled">
+        <text>Predators Hunt Mutant Prey</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_food_chain_hunt_enabled_desc">
+        <text>Chimeras, bloodsuckers, psysuckers, cats, lurkers, pseudodogs, snorks, and dog packs hunt natural wild prey (fleshes, boars, tushkanos, blind dogs) in addition to stalkers.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_prey_flee_enabled">
+        <text>Weak Species Flee Alpha Predators</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_prey_flee_enabled_desc">
+        <text>When a chimera, pseudogiant, bloodsucker, or other apex predator closes in, herds of fleshes, boars, tushkanos, and dogs panic and stampede toward a safer sector.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_satiety_hold_mins">
+        <text>Post-Kill Feeding Hold (in-game mins)</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_satiety_hold_mins_desc">
+        <text>How many in-game minutes a predator lingers to feed after a successful kill before leaving with an extended 1.5x satiety cooldown. Immediately defends itself if attacked.</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_offline_clash_enabled">
+        <text>Offline Territorial Mutant Clashes</text>
+    </string>
+    <string id="ui_mcm_vektor_alife_va_mutants_mutant_offline_clash_enabled_desc">
+        <text>Allows occasional background skirmishes between naturally hostile mutant species on offline levels (strictly throttled to 1 per level per 25 real minutes so Zone fauna stays balanced).</text>
+    </string>
+</string_table>

@@ -1,0 +1,2114 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+    <!-- V.E.K.T.O.R. A-LIFE v1.0 PDA & Text Localization (English) -->
+    <string id="st_vektor_ch_general">
+        <text>General PDA Channel</text>
+    </string>
+    <string id="st_vektor_ch_army">
+        <text>Military Radio Intercept</text>
+    </string>
+    <string id="st_vektor_ch_dolg">
+        <text>Duty Channel</text>
+    </string>
+    <string id="st_vektor_ch_freedom">
+        <text>Freedom Channel</text>
+    </string>
+    <string id="st_vektor_ch_csky">
+        <text>Encrypted Clear Sky Channel</text>
+    </string>
+    <string id="st_vektor_ch_killer">
+        <text>Syndicate Frequency Intercept</text>
+    </string>
+    <string id="st_vektor_ch_killer_short">
+        <text>Syndicate Intercept</text>
+    </string>
+    <string id="st_vektor_ch_bandit">
+        <text>Bandit Chatter Intercept</text>
+    </string>
+    <string id="st_vektor_ch_monolith">
+        <text>Monolith Frequency Intercept</text>
+    </string>
+    <string id="st_vektor_ch_alert">
+        <text>Emergency Broadcast</text>
+    </string>
+    <string id="st_vektor_ch_unknown">
+        <text>Unknown Frequency</text>
+    </string>
+    <string id="st_vektor_ch_isg">
+        <text>Encrypted UNISG Channel</text>
+    </string>
+    <string id="st_vektor_ch_anon">
+        <text>Anonymous Source</text>
+    </string>
+    <string id="st_vektor_ch_radio">
+        <text>Radio Intercept</text>
+    </string>
+    <string id="st_vektor_ch_sos_ally">
+        <text>Allied Support (%s)</text>
+    </string>
+    <string id="st_vektor_ch_guard_rot">
+        <text>BASE GUARD ROTATION</text>
+    </string>
+    <string id="st_vektor_ch_exo_mig">
+        <text>EXOSKELETON NORTH MIGRATION</text>
+    </string>
+    <string id="st_vektor_ch_robber_max">
+        <text>Max Nerve (Loners)</text>
+    </string>
+    <string id="st_vektor_word_stalker">
+        <text>Stalker</text>
+    </string>
+    <string id="st_vektor_word_stalkers">
+        <text>Stalkers</text>
+    </string>
+    <string id="st_vektor_word_hunter">
+        <text>Hunter</text>
+    </string>
+    <string id="st_vektor_word_unknown">
+        <text>Unknown</text>
+    </string>
+    <string id="st_vektor_word_legend">
+        <text>Zone Legend</text>
+    </string>
+    <string id="st_vektor_word_enemy">
+        <text>hostile</text>
+    </string>
+    <string id="st_vektor_word_artifact">
+        <text>artifact</text>
+    </string>
+    <string id="st_vektor_word_item">
+        <text>item</text>
+    </string>
+    <string id="st_vektor_word_trader">
+        <text>the trader</text>
+    </string>
+    <string id="st_vektor_fac_stalker">
+        <text>Loners</text>
+    </string>
+    <string id="st_vektor_fac_csky">
+        <text>Clear Sky</text>
+    </string>
+    <string id="st_vektor_fac_dolg">
+        <text>Duty</text>
+    </string>
+    <string id="st_vektor_fac_freedom">
+        <text>Freedom</text>
+    </string>
+    <string id="st_vektor_fac_ecolog">
+        <text>Ecologists</text>
+    </string>
+    <string id="st_vektor_fac_killer">
+        <text>Mercenaries</text>
+    </string>
+    <string id="st_vektor_fac_army">
+        <text>Military</text>
+    </string>
+    <string id="st_vektor_fac_isg">
+        <text>UNISG</text>
+    </string>
+    <string id="st_vektor_fac_monolith">
+        <text>Monolith</text>
+    </string>
+    <string id="st_vektor_fac_greh">
+        <text>Sin</text>
+    </string>
+    <string id="st_vektor_fac_bandit">
+        <text>Bandits</text>
+    </string>
+    <string id="st_vektor_fac_renegade">
+        <text>Renegades</text>
+    </string>
+    <string id="st_vektor_fac_zombied">
+        <text>Zombified</text>
+    </string>
+    <string id="st_vektor_lvl_k00_marsh">
+        <text>Great Swamp</text>
+    </string>
+    <string id="st_vektor_lvl_l01_escape">
+        <text>Cordon</text>
+    </string>
+    <string id="st_vektor_lvl_y04_pole">
+        <text>Meadow</text>
+    </string>
+    <string id="st_vektor_lvl_k01_darkscape">
+        <text>Darkscape</text>
+    </string>
+    <string id="st_vektor_lvl_l02_garbage">
+        <text>Garbage</text>
+    </string>
+    <string id="st_vektor_lvl_l03_agroprom">
+        <text>Agroprom</text>
+    </string>
+    <string id="st_vektor_lvl_l04_darkvalley">
+        <text>Dark Valley</text>
+    </string>
+    <string id="st_vektor_lvl_l05_bar">
+        <text>Rostok</text>
+    </string>
+    <string id="st_vektor_lvl_l06_rostok">
+        <text>Wild Territory</text>
+    </string>
+    <string id="st_vektor_lvl_l08_yantar">
+        <text>Yantar</text>
+    </string>
+    <string id="st_vektor_lvl_k02_trucks_cemetery">
+        <text>Truck Cemetery</text>
+    </string>
+    <string id="st_vektor_lvl_l07_military">
+        <text>Army Warehouses</text>
+    </string>
+    <string id="st_vektor_lvl_l09_deadcity">
+        <text>Dead City</text>
+    </string>
+    <string id="st_vektor_lvl_l10_red_forest">
+        <text>Red Forest</text>
+    </string>
+    <string id="st_vektor_lvl_l10_radar">
+        <text>Radar</text>
+    </string>
+    <string id="st_vektor_lvl_l10_limansk">
+        <text>Limansk</text>
+    </string>
+    <string id="st_vektor_lvl_jupiter">
+        <text>Jupiter</text>
+    </string>
+    <string id="st_vektor_lvl_zaton">
+        <text>Zaton</text>
+    </string>
+    <string id="st_vektor_lvl_pripyat">
+        <text>Pripyat Outskirts</text>
+    </string>
+    <string id="st_vektor_lvl_l11_pripyat">
+        <text>Pripyat</text>
+    </string>
+    <string id="st_vektor_lvl_l12_stancia">
+        <text>CNPP South</text>
+    </string>
+    <string id="st_vektor_lvl_l12_stancia_2">
+        <text>CNPP North</text>
+    </string>
+    <string id="st_vektor_lvl_l13_generators">
+        <text>Generators</text>
+    </string>
+    <string id="st_vektor_lvl_default">
+        <text>the Zone</text>
+    </string>
+    <string id="st_vektor_loc_in_k00_marsh">
+        <text>in the Great Swamp</text>
+    </string>
+    <string id="st_vektor_loc_in_l01_escape">
+        <text>in Cordon</text>
+    </string>
+    <string id="st_vektor_loc_in_y04_pole">
+        <text>in Meadow</text>
+    </string>
+    <string id="st_vektor_loc_in_k01_darkscape">
+        <text>in Darkscape</text>
+    </string>
+    <string id="st_vektor_loc_in_l02_garbage">
+        <text>in Garbage</text>
+    </string>
+    <string id="st_vektor_loc_in_l03_agroprom">
+        <text>in Agroprom</text>
+    </string>
+    <string id="st_vektor_loc_in_l04_darkvalley">
+        <text>in Dark Valley</text>
+    </string>
+    <string id="st_vektor_loc_in_l05_bar">
+        <text>in Rostok</text>
+    </string>
+    <string id="st_vektor_loc_in_l06_rostok">
+        <text>in Wild Territory</text>
+    </string>
+    <string id="st_vektor_loc_in_l08_yantar">
+        <text>in Yantar</text>
+    </string>
+    <string id="st_vektor_loc_in_k02_trucks_cemetery">
+        <text>in Truck Cemetery</text>
+    </string>
+    <string id="st_vektor_loc_in_l07_military">
+        <text>in Army Warehouses</text>
+    </string>
+    <string id="st_vektor_loc_in_l09_deadcity">
+        <text>in Dead City</text>
+    </string>
+    <string id="st_vektor_loc_in_l10_red_forest">
+        <text>in Red Forest</text>
+    </string>
+    <string id="st_vektor_loc_in_l10_radar">
+        <text>at Radar</text>
+    </string>
+    <string id="st_vektor_loc_in_l10_limansk">
+        <text>in Limansk</text>
+    </string>
+    <string id="st_vektor_loc_in_jupiter">
+        <text>in Jupiter</text>
+    </string>
+    <string id="st_vektor_loc_in_zaton">
+        <text>in Zaton</text>
+    </string>
+    <string id="st_vektor_loc_in_pripyat">
+        <text>in Pripyat Outskirts</text>
+    </string>
+    <string id="st_vektor_loc_in_l11_pripyat">
+        <text>in Central Pripyat</text>
+    </string>
+    <string id="st_vektor_loc_in_l12_stancia">
+        <text>at the CNPP</text>
+    </string>
+    <string id="st_vektor_loc_in_l12_stancia_2">
+        <text>at CNPP North</text>
+    </string>
+    <string id="st_vektor_loc_in_l13_generators">
+        <text>at the Generators</text>
+    </string>
+    <string id="st_vektor_loc_in_default">
+        <text>in the sector</text>
+    </string>
+    <string id="st_vektor_lab_pri_b306">
+        <text>Lab X-8 (Yubileiny Service Center)</text>
+    </string>
+    <string id="st_vektor_lab_val_smart_terrain_1_2">
+        <text>Lab X-18 (Dark Valley)</text>
+    </string>
+    <string id="st_vektor_lab_yan_smart_terrain_3_4">
+        <text>Lab X-16 (Yantar)</text>
+    </string>
+    <string id="st_vektor_lab_rad_antenna_patrol">
+        <text>Lab X-19 (Radar Bunker)</text>
+    </string>
+    <string id="st_vektor_lab_jup_b219">
+        <text>Jupiter Underground ('Pripyat-1')</text>
+    </string>
+    <string id="st_vektor_lab_jup_b205_smart_terrain">
+        <text>Jupiter Underground ('Pripyat-1')</text>
+    </string>
+    <string id="st_vektor_lab_agr_smart_terrain_4_4">
+        <text>Agroprom Underground</text>
+    </string>
+    <string id="st_vektor_lab_aes_smart_terrain_monolit_blockpost">
+        <text>the O-Consciousness Chamber (Monolith Control Center)</text>
+    </string>
+    <string id="st_vektor_lab_aes_smart_terrain_monolit_blockpost2">
+        <text>the O-Consciousness Chamber (Monolith Control Center)</text>
+    </string>
+    <string id="st_vektor_lab_generic">
+        <text>a secret underground lab</text>
+    </string>
+    <string id="st_vektor_med_pri_a18_smart_terrain">
+        <text>to the Mercenary medic at the Bookshop (Pripyat)</text>
+    </string>
+    <string id="st_vektor_med_jup_a6">
+        <text>to the medic at Yanov Station</text>
+    </string>
+    <string id="st_vektor_med_jup_b41">
+        <text>to the Ecologist bunker in Jupiter</text>
+    </string>
+    <string id="st_vektor_med_zat_stalker_base_smart">
+        <text>to the medic at Skadovsk</text>
+    </string>
+    <string id="st_vektor_med_zat_b103_merc_smart">
+        <text>to the Mercenary medic at the Substation Workshops (Zaton)</text>
+    </string>
+    <string id="st_vektor_med_cit_killers">
+        <text>to the Mercenary medic in Dead City</text>
+    </string>
+    <string id="st_vektor_med_yan_smart_terrain_6_4">
+        <text>to the Ecologist bunker in Yantar</text>
+    </string>
+    <string id="st_vektor_med_mil_smart_terrain_7_7">
+        <text>to the Freedom medic at Army Warehouses</text>
+    </string>
+    <string id="st_vektor_med_bar_dolg_general">
+        <text>to the Duty medic in Rostok</text>
+    </string>
+    <string id="st_vektor_med_agr_smart_terrain_1_6">
+        <text>to the medic at the Agroprom base</text>
+    </string>
+    <string id="st_vektor_med_mar_smart_terrain_base">
+        <text>to the Clear Sky medic in the Great Swamp</text>
+    </string>
+    <string id="st_vektor_med_val_smart_terrain_7_3">
+        <text>to the medic in Dark Valley</text>
+    </string>
+    <string id="st_vektor_med_bar_visitors">
+        <text>to the medic at 100 Rads Bar</text>
+    </string>
+    <string id="st_vektor_med_esc_smart_terrain_2_12">
+        <text>to the medic at Rookie Village</text>
+    </string>
+    <string id="st_vektor_med_default">
+        <text>to the nearest base medic</text>
+    </string>
+    <string id="st_vektor_mut_gigant">
+        <text>a pseudogiant</text>
+    </string>
+    <string id="st_vektor_mut_chimera">
+        <text>a chimera</text>
+    </string>
+    <string id="st_vektor_mut_bibliotekar">
+        <text>a librarian</text>
+    </string>
+    <string id="st_vektor_mut_psysucker">
+        <text>a psysucker</text>
+    </string>
+    <string id="st_vektor_mut_bloodsucker">
+        <text>a bloodsucker</text>
+    </string>
+    <string id="st_vektor_mut_controller">
+        <text>a controller</text>
+    </string>
+    <string id="st_vektor_mut_burer">
+        <text>a burer</text>
+    </string>
+    <string id="st_vektor_mut_karlik">
+        <text>a karlik</text>
+    </string>
+    <string id="st_vektor_mut_poltergeist">
+        <text>a poltergeist</text>
+    </string>
+    <string id="st_vektor_mut_pseudodog">
+        <text>pseudodogs</text>
+    </string>
+    <string id="st_vektor_mut_snork">
+        <text>snorks</text>
+    </string>
+    <string id="st_vektor_mut_lurker">
+        <text>lurkers</text>
+    </string>
+    <string id="st_vektor_mut_fracture">
+        <text>fractures</text>
+    </string>
+    <string id="st_vektor_mut_boar">
+        <text>boars</text>
+    </string>
+    <string id="st_vektor_mut_flesh">
+        <text>fleshes</text>
+    </string>
+    <string id="st_vektor_mut_cat">
+        <text>cats</text>
+    </string>
+    <string id="st_vektor_mut_dog">
+        <text>blind dogs</text>
+    </string>
+    <string id="st_vektor_mut_tushkano">
+        <text>tushkanos</text>
+    </string>
+    <string id="st_vektor_mut_zombie">
+        <text>zombies</text>
+    </string>
+    <string id="st_vektor_mut_generic">
+        <text>mutants</text>
+    </string>
+    <string id="st_vektor_trader_dat_sidorovich">
+        <text>Sidorovich</text>
+    </string>
+    <string id="st_vektor_trader_dat_cold">
+        <text>Cold</text>
+    </string>
+    <string id="st_vektor_trader_dat_librarian">
+        <text>Librarian</text>
+    </string>
+    <string id="st_vektor_trader_dat_butcher">
+        <text>Butcher</text>
+    </string>
+    <string id="st_vektor_trader_dat_barman">
+        <text>Barkeep</text>
+    </string>
+    <string id="st_vektor_trader_dat_petrenko">
+        <text>Petrenko</text>
+    </string>
+    <string id="st_vektor_trader_dat_sultan">
+        <text>Sultan</text>
+    </string>
+    <string id="st_vektor_trader_dat_sakharov">
+        <text>Sakharov</text>
+    </string>
+    <string id="st_vektor_trader_dat_skinflint">
+        <text>Skinflint</text>
+    </string>
+    <string id="st_vektor_trader_dat_dushman">
+        <text>Dushman</text>
+    </string>
+    <string id="st_vektor_trader_dat_kuznetsov">
+        <text>Kuznetsov</text>
+    </string>
+    <string id="st_vektor_trader_dat_hawaiian">
+        <text>Hawaiian</text>
+    </string>
+    <string id="st_vektor_trader_dat_hermann">
+        <text>Hermann</text>
+    </string>
+    <string id="st_vektor_trader_dat_beard">
+        <text>Beard</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_done">
+        <text>Contract closed: Legend-rank target (%s) eliminated. Hit squad requesting coordinates for next contract...</text>
+    </string>
+    <string id="st_vektor_msg_exo_relief_wiped_solo">
+        <text>SKAT relief assault team was wiped out approaching the CNPP. Preparing a new reserve company at Agroprom will take 5 days.</text>
+    </string>
+    <string id="st_vektor_msg_exo_relief_wiped_hold">
+        <text>SKAT relief squad was lost en route to the CNPP. The active garrison continues holding the plant.</text>
+    </string>
+    <string id="st_vektor_msg_exo_shift_done">
+        <text>Scheduled SKAT shift rotation completed at the CNPP. The fresh company has taken over station patrols while the outgoing squad stood down.</text>
+    </string>
+    <string id="st_vektor_msg_exo_main_wiped">
+        <text>Contact with the CNPP assault company has been completely lost - last trooper KIA. Mobilizing a replacement at Agroprom will take 5 days.</text>
+    </string>
+    <string id="st_vektor_msg_exo_relief_deploy">
+        <text>A SKAT relief company (%s veterans) has departed Agroprom via Radar and Pripyat for scheduled shift rotation at the CNPP.</text>
+    </string>
+    <string id="st_vektor_msg_exo_main_deploy">
+        <text>A Military assault company (%s veterans in SKAT armor) has deployed from Agroprom. Route: Radar -&gt; Pripyat -&gt; CNPP sweep.</text>
+    </string>
+    <string id="st_vektor_msg_army_dc_deploy">
+        <text>Military strike forces (%s soldiers) have moved out to sweep Dead City!</text>
+    </string>
+    <string id="st_vektor_msg_army_dc_wiped">
+        <text>Dead City: our assault troopers are KIA. Send a new squad.</text>
+    </string>
+    <string id="st_vektor_msg_army_marsh_wiped">
+        <text>Great Swamp: our assault troopers are KIA. Send a new squad.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_base_alarm">
+        <text>Heads up, dudes! Duty is storming our base! Put out the joints and get back here to defend!</text>
+    </string>
+    <string id="st_vektor_msg_duty_base_captured">
+        <text>The Freedom base in Army Warehouses has been cleared! Duty strike forces have established perimeter defense inside the compound.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_base_freed">
+        <text>The Freedom base in Army Warehouses is liberated! Our squads pushed Duty occupiers out of headquarters.</text>
+    </string>
+    <string id="st_vektor_msg_duty_raid_aw">
+        <text>Offensive: a Duty strike column (%s fighters, %s squads) has marched out from Bar to storm and hold the Freedom base in Army Warehouses!</text>
+    </string>
+    <string id="st_vektor_msg_duty_raid_wiped">
+        <text>Duty's assault on Army Warehouses has failed — the strike column was completely wiped out. Preparing a new march from Bar will take %s days.</text>
+    </string>
+    <string id="st_vektor_msg_duty_raid_dc">
+        <text>A Duty punitive squad has been deployed to Dead City to clear out Syndicate positions.</text>
+    </string>
+    <string id="st_vektor_msg_merc_bounty_wiped">
+        <text>Contact lost with hit squad - the target eliminated the entire team. Re-issuing the contract has been postponed for %s days.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_next">
+        <text>New contract: Legend-rank target spotted (%s, sector: %s). Hit squad moving to intercept.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_traitor">
+        <text>Burn notice active. Target: rogue Syndicate Legend (%s, sector: %s). Liquidation team dispatched to collect the traitor's head.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_mono">
+        <text>High-value special contract accepted. Target: Monolith Legend commander (%s, sector: %s). Syndicate hit squad moving to intercept.</text>
+    </string>
+    <string id="st_vektor_msg_merc_legend_other">
+        <text>Contract accepted on Legend-rank stalker (%s, sector: %s). Syndicate liquidation team is tracking the target.</text>
+    </string>
+    <string id="st_vektor_msg_merc_bounty_actor">
+        <text>The Syndicate has put a bounty on your head. A hit squad (%s killers) is already hunting your trail.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_csky">
+        <text>Team 'Legacy': Yubileiny elevator unlocked, descending into %s (%s fighters). Facility placed under covert lockdown - leave no witnesses.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_relief_deploy">
+        <text>Team 'Legacy' (Relief): Departing Great Swamp via Yantar, Army Warehouses, and Radar for scheduled 20-day shift rotation at Lab X-8.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_garrison_wiped">
+        <text>Encrypted CS Channel: Contact with the Lab X-8 guard unit has been lost - garrison wiped out. Operation 'Legacy' is permanently concluded.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_enroute_wiped">
+        <text>Encrypted CS Channel: Team 'Legacy' was wiped out en route before reaching Lab X-8. A replacement squad will depart Great Swamp in %s days.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_witness_kill">
+        <text>Encrypted CS Frequency (X-8): Intruder detected inside the facility! Lebedev's directive stands - no one leaves here knowing the truth. Eliminate the trespasser!</text>
+    </string>
+    <string id="st_vektor_msg_duty_postlab_radar">
+        <text>Duty assault veterans (%s fighters) cleared medical recovery. New combat orders: pushing north to storm Radar and breach the Brain Scorcher bunker (X-19)!</text>
+    </string>
+    <string id="st_vektor_msg_duty_postlab_x19_in">
+        <text>Duty assault team (%s fighters) broke through the Radar antennas and descended into the Brain Scorcher bunker (X-19). Holding and purging the underground facility to the last man!</text>
+    </string>
+    <string id="st_vektor_msg_duty_postlab_bandits">
+        <text>Duty assault veterans (%s fighters) recovered after the lab sweep. New orders: marching into Dark Valley to storm the Bandit factory base and wipe them out!</text>
+    </string>
+    <string id="st_vektor_msg_merc_postlab_poless">
+        <text>Mercenary spec-ops veterans (%s fighters) finished medical recovery. Classified client contract received: moving to Polissya Hotel in Central Pripyat, then breaching the O-Consciousness Chamber.</text>
+    </string>
+    <string id="st_vektor_msg_merc_postlab_ocons_go">
+        <text>Polissya Hotel swept, access codes secured (%s fighters operational). Moving out to CNPP - target is the Monolith Control Center (O-Consciousness Chamber).</text>
+    </string>
+    <string id="st_vektor_msg_merc_postlab_ocons_in">
+        <text>Mercenary spec-ops team (%s fighters) cracked the coded door at CNPP and breached %s. Digging in inside the complex - no turning back.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_duty">
+        <text>Duty assault team (%s fighters) breached the airlock and entered %s. Full mutant extermination underway.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_merc">
+        <text>Mercenary spec-ops team (%s fighters) breached the sealed door and entered %s. Clearing the underground complex.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_csky_med">
+        <text>Team 'Legacy' exited %s (%s operational). We picked up heavy rads and nasty stuff down there - pulling back %s to recover.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_csky_ok">
+        <text>Team 'Legacy' fully cleared %s, secured the documents, and returned to the surface (%s operational). Heading back to base.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_duty_med">
+        <text>Exited %s (%s operational). The squad got hit hard by radiation and contamination - heading %s, we are done fighting for today.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_duty_ok">
+        <text>Duty assault team cleared %s of mutants and returned to the surface (%s fighters operational).</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_merc_med">
+        <text>Team exited %s (%s operational), intel secured. Half the squad is barely standing from underground exposure - falling back %s.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_merc_ok">
+        <text>Mercenary spec-ops cleared %s, extracted the files, and surfaced (%s fighters operational).</text>
+    </string>
+    <string id="st_vektor_msg_duty_labs_deploy">
+        <text>Major operation: %s Duty assault teams deployed from Rostok and Garbage to purge underground labs and the Jupiter Underground!</text>
+    </string>
+    <string id="st_vektor_msg_merc_lim_deploy">
+        <text>Mercenary assault teams (%s squads of %s fighters) have pushed into Limansk.</text>
+    </string>
+    <string id="st_vektor_msg_merc_labs_deploy">
+        <text>A Mercenary spec-ops team has deployed toward %s with breaching gear to enter the underground facility.</text>
+    </string>
+    <string id="st_vektor_msg_bandit_ambush">
+        <text>Bandits have set up ambushes along choke points in Garbage, Cordon, and Dark Valley.</text>
+    </string>
+    <string id="st_vektor_msg_bandit_night">
+        <text>Darkness is our best friend! Crews are rolling out to shake down loner camps.</text>
+    </string>
+    <string id="st_vektor_msg_bandit_night_target">
+        <text>Darkness is our best friend! A crew (%s strong) is moving in to hit "%s" (%s).</text>
+    </string>
+    <string id="st_vektor_msg_freedom_aw_ambush">
+        <text>Intel reports Duty squads advancing on Army Warehouses! A Freedom sniper team has taken positions at the roadside farmstead to ambush them on approach.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_duty_ambush_deploy">
+        <text>A Freedom squad headed to Garbage to sweep the Bar checkpoint, Depot, and Flea Market — hunting any Duty patrols they find.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_duty_ambush_done">
+        <text>Garbage is clear of Duty — Freedom's ambush squad finished their hit and melted back into the Zone.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_counter">
+        <text>Counterattack: %s Freedom strike squads have moved out to retake their Army Warehouses base from Duty!</text>
+    </string>
+    <string id="st_vektor_msg_freedom_ops">
+        <text>A Freedom combat squad has moved out to clear the Radar approaches and patrol key crossroads.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade">
+        <text>Attention all stalkers! A heavy Monolith fanatic strike force (%s fighters) is breaking south from the North!</text>
+    </string>
+    <string id="st_vektor_msg_sin_night">
+        <text>The night belongs to the Zone... A Sin hunting pack has emerged from the tunnels in Red Forest.</text>
+    </string>
+    <string id="st_vektor_msg_csky_x8_deploy">
+        <text>Team 'Legacy', orders confirmed. Moving out from Great Swamp through Agroprom, Yantar, and Radar to Pripyat Yubileiny and Lab X-8. Objective: erase Lebedev's trail and secure the data drives.</text>
+    </string>
+    <string id="st_vektor_msg_allied_sos">
+        <text>Received an allied SOS signal! Moving in to reinforce!</text>
+    </string>
+    <string id="st_vektor_msg_snitch">
+        <text>A loaded mark just walked through camp! Send the ambush team!</text>
+    </string>
+    <string id="st_vektor_msg_greed_threat">
+        <text>Hey pal, that is some sweet loot you got there, and nobody around to see... Nothing personal.</text>
+    </string>
+    <string id="st_vektor_msg_guard_rot">
+        <text>Guard shift complete: Post &lt;-&gt; Campfire swaps: %s | checkpoint squad rotations: %s | relief patrols dispatched: %s.</text>
+    </string>
+    <string id="st_vektor_msg_exo_mig">
+        <text>Dispatched new exoskeleton squads from the South and Center to the Deep North: %s (total en route: %s).</text>
+    </string>
+    <string id="st_vektor_msg_rad_sos_1">
+        <text>Guys, help me out... Wandered %s without a proper suit, took heavy rads, out of antirad - my legs are giving out!</text>
+    </string>
+    <string id="st_vektor_msg_rad_sos_2">
+        <text>SOS! Radiation sickness hit me hard %s, no medkits or vodka left... Anyone nearby, please help!</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_trophy_1">
+        <text>Put down %s %s - nearly bought it ourselves, almost dry on ammo. Cut '%s', pulling back to patch up.</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_trophy_2">
+        <text>Pure meatgrinder %s - barely dropped %s. Took '%s' as proof; whoever walks this trail next can breathe easy.</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_clear_1">
+        <text>Cornered and gunned down %s %s. Blew the carcass to shreds - nothing left to harvest, at least it won't tear anyone else apart.</text>
+    </string>
+    <string id="st_vektor_msg_mut_hunt_clear_2">
+        <text>Barely survived that run-in: finished off %s %s. Almost out of rounds, falling back to camp to regroup.</text>
+    </string>
+    <string id="st_vektor_msg_art_find_1">
+        <text>Pulled '%s' from an anomaly field %s. Detector did not let me down, heading back to base.</text>
+    </string>
+    <string id="st_vektor_msg_art_find_2">
+        <text>Scored '%s' %s - barely squeezed to the edge of the field. Carrying the haul to a trader.</text>
+    </string>
+    <string id="st_vektor_msg_art_find_3">
+        <text>Hey guys, an anomaly popped %s - grabbed '%s'. Heading back to camp.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_1">
+        <text>Combed the entire anomaly field %s - not a single artifact, detector didn't even beep.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_2">
+        <text>Nothing %s: ran through my bolts, scorched my suit, and the field is bone dry. Someone cleaned it out before us.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_3">
+        <text>Empty %s - soaked up radiation for nothing.</text>
+    </string>
+    <string id="st_vektor_msg_art_empty_4">
+        <text>Swept the anomaly field %s from end to end - dead quiet, walking away empty-handed.</text>
+    </string>
+    <string id="st_vektor_msg_npc_barter">
+        <text>Made a good trade %s with %s: gave '%s' and got '%s' in return.</text>
+    </string>
+    <string id="st_vektor_msg_recon_mono_enemy">
+        <text>Patrol %s: infidels spotted (%s, %s hostiles). Coordinates relayed to our brothers.</text>
+    </string>
+    <string id="st_vektor_msg_recon_mono_mut">
+        <text>Patrol %s: cluster of beasts detected (%s). Sector placed under observation.</text>
+    </string>
+    <string id="st_vektor_msg_recon_mono_clear">
+        <text>Patrol %s complete: no infidels found in sector. Report transmitted to our brothers, continuing watch.</text>
+    </string>
+    <string id="st_vektor_msg_recon_greh_enemy">
+        <text>Shadows %s report: outsiders (%s, %s hostiles) crossed the trail. Coordinates relayed, fading back into the shadows.</text>
+    </string>
+    <string id="st_vektor_msg_recon_greh_clear">
+        <text>Sweep %s complete: no outsiders on the trails. Fading back into the shadows.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_withdraw">
+        <text>Recon team (%s) %s: ran into heavy hostiles - %s (%s fighters)! Disengaging, coordinates transmitted, breaking off the route.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_enemy">
+        <text>Recon (%s) %s: spotted hostile movement (%s, around %s fighters). Intel relayed on the encrypted channel, moving on.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_mut">
+        <text>Recon team (%s) %s: mutant activity spotted (%s, ~%s creatures). Heads up to our guys on this route.</text>
+    </string>
+    <string id="st_vektor_msg_recon_gen_clear">
+        <text>Recon sortie (%s) %s complete: sector is clear, no ambushes spotted. Report transmitted, operating free.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done">
+        <text>Eliminated %s, %s. Photo attached.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short">
+        <text>Eliminated %s. Photo attached.</text>
+    </string>
+    <string id="st_vektor_slang_bandit_1">
+        <text>crook</text>
+    </string>
+    <string id="st_vektor_slang_killer_1">
+        <text>merc</text>
+    </string>
+    <string id="st_vektor_slang_renegade_1">
+        <text>frog</text>
+    </string>
+    <string id="st_vektor_slang_dolg_1">
+        <text>Duty grunt</text>
+    </string>
+    <string id="st_vektor_slang_dolg_2">
+        <text>Duty boy</text>
+    </string>
+    <string id="st_vektor_slang_freedom_1">
+        <text>anarchist</text>
+    </string>
+    <string id="st_vektor_slang_freedom_2">
+        <text>Freedomer</text>
+    </string>
+    <string id="st_vektor_slang_stalker_1">
+        <text>loner</text>
+    </string>
+    <string id="st_vektor_slang_stalker_2">
+        <text>tourist</text>
+    </string>
+    <string id="st_vektor_slang_stalker_3">
+        <text>free stalker</text>
+    </string>
+    <string id="st_vektor_slang_monolith_1">
+        <text>monochrome</text>
+    </string>
+    <string id="st_vektor_slang_isg_1">
+        <text>foreigner</text>
+    </string>
+    <string id="st_vektor_slang_ecolog_1">
+        <text>egghead</text>
+    </string>
+    <string id="st_vektor_slang_army_1">
+        <text>soldier</text>
+    </string>
+    <string id="st_vektor_slang_csky_1">
+        <text>swamper</text>
+    </string>
+    <string id="st_vektor_slang_csky_2">
+        <text>Clear Sky</text>
+    </string>
+    <string id="st_vektor_slang_greh_1">
+        <text>cultist</text>
+    </string>
+    <string id="st_vektor_msg_contract_art_done">
+        <text>Turned in to %s the '%s' (%s) — barely pulled it out of the anomaly, container is still ticking hot.</text>
+    </string>
+    <string id="st_vektor_msg_contract_art_done_2">
+        <text>Brought %s the '%s' (%s). Nasty anomaly field, but we got the job done.</text>
+    </string>
+    <string id="st_vektor_msg_contract_art_done_3">
+        <text>Delivered to %s the '%s' (%s), job is done. Time to catch a breath and patch up the gear.</text>
+    </string>
+    <string id="st_vektor_msg_contract_meat_done">
+        <text>Put down %s %s - barely made it out alive, burned half our ammo. Cut '%s' and turned it in to %s; earned that payout in blood.</text>
+    </string>
+    <string id="st_vektor_msg_contract_meat_done_2">
+        <text>Barely finished off %s %s - armor shredded, barrels smoking. Hauled '%s' back to %s; nothing easy about taking down a beast like that.</text>
+    </string>
+    <string id="st_vektor_lvl_l11_hospital">
+        <text>Deserted Hospital</text>
+    </string>
+    <string id="st_vektor_lvl_l12u_sarcofag">
+        <text>Sarcophagus</text>
+    </string>
+    <string id="st_vektor_lvl_l12u_control_monolith">
+        <text>Monolith Control Center (O-Consciousness)</text>
+    </string>
+    <string id="st_vektor_loc_in_l11_hospital">
+        <text>in Deserted Hospital</text>
+    </string>
+    <string id="st_vektor_loc_in_l12u_sarcofag">
+        <text>in the Sarcophagus</text>
+    </string>
+    <string id="st_vektor_loc_in_l12u_control_monolith">
+        <text>in the O-Consciousness Chamber</text>
+    </string>
+    <string id="st_vektor_lvl_north_fallback">
+        <text>the North</text>
+    </string>
+    <string id="st_vektor_ch_recon_enc_fmt">
+        <text>Encrypted Channel (%s)</text>
+    </string>
+    <string id="st_vektor_status_title">
+        <text>V.E.K.T.O.R. A-LIFE (v1.0 Modular)</text>
+    </string>
+    <string id="st_vektor_stat_01">
+        <text>1. Military SKAT Pros (15d shift / 5d after wipe): %s</text>
+    </string>
+    <string id="st_vektor_stat_02">
+        <text>2. Military (DC/Swamp, 1 sq each, 5d after wipe): %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_03">
+        <text>3. Duty (10d after wipe / 20d max, AW): %s</text>
+    </string>
+    <string id="st_vektor_stat_04">
+        <text>4. Mercenaries (Actor/Legend Hunt | Exiled Legends: %s sq | Limansk | Labs): %s | %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_04b">
+        <text>   [Duty - Underground Labs]: %s</text>
+    </string>
+    <string id="st_vektor_stat_05">
+        <text>5. Bandits: %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_07">
+        <text>6. Freedom (Barrier/Intercept/Duty Ambush): %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_08">
+        <text>7. Monolith (2 columns x 10 NPCs, 12h gap, 10d): %s</text>
+    </string>
+    <string id="st_vektor_stat_09">
+        <text>8. Sin (night patrol): %s</text>
+    </string>
+    <string id="st_vektor_stat_10">
+        <text>9. Clear Sky (X-8 garrison, 5d en-route wipe): %s</text>
+    </string>
+    <string id="st_vektor_stat_11">
+        <text>10. Pripyat Push (Loners/Military/Duty/Freedom): %s | %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_12">
+        <text>11. Pripyat Push (Bandits/Renegades/Ecologists): %s | %s | %s</text>
+    </string>
+    <string id="st_vektor_stat_14">
+        <text>12. Pripyat Ambush Bloodsuckers (3.5d): Central %s | Outskirts %s</text>
+    </string>
+    <string id="st_vektor_stat_15">
+        <text>13. NPC Routines: Arts (%s) | Mutants (%s) | Recon (%s) | Racket (%s) | Rest (%s) | Night (%s) | Barter: %s | Contracts: %s (done %s)</text>
+    </string>
+    <string id="st_vektor_ch_cleanup">
+        <text>V.E.K.T.O.R. A-LIFE (Optimization)</text>
+    </string>
+    <string id="st_vektor_msg_cleanup">
+        <text>Removed %s excess squads.</text>
+    </string>
+    <string id="st_vektor_ch_fix_bases">
+        <text>BASE RECOVERY (fix_bases)</text>
+    </string>
+    <string id="st_vektor_msg_fix_bases">
+        <text>Base audit complete: returned %s service/unique squads to home smarts, respawned missing base squads: %s.</text>
+    </string>
+    <string id="st_vektor_ch_total_run">
+        <text>V.E.K.T.O.R. A-LIFE TOTAL ZONE RUN</text>
+    </string>
+    <string id="st_vektor_msg_total_run">
+        <text>All raids have deployed along their routes! Additionally accelerated %s free simulation squads.</text>
+    </string>
+    <string id="st_vektor_msg_vultures">
+        <text>Heard gunfire nearby! Moving in to see what loot we can scavenge.</text>
+    </string>
+    <string id="st_vektor_msg_goldrush_init">
+        <text>Word that the Brain Scorcher on Radar went dark has swept through every southern camp! Heavily geared faction squads, loners, and scavengers have broken camp and pushed north toward Pripyat in search of untouched artifact fields.</text>
+    </string>
+    <string id="st_vektor_msg_csky_ocons_deploy">
+        <text>Encrypted CS Channel (Operation 'Legacy'): The Brain Scorcher is down — the corridor north is open. Master strike team (%s fighters) departing Great Swamp straight for CNPP with orders to breach the Sarcophagus and reach the Wish Granter.</text>
+    </string>
+    <string id="st_vektor_msg_csky_ocons_in">
+        <text>Encrypted CS Channel (Operation 'Legacy'): Strike team (%s fighters) broke into CNPP and breached %s. Pushing toward the Wish Granter — no turning back.</text>
+    </string>
+    <string id="st_vektor_msg_csky_wish_granter_reached">
+        <text>Encrypted CS Channel (Operation 'Legacy'): We made it! The surviving team (%s fighters) is standing right before the Wish Granter in the heart of the Sarcophagus! Lebedev was right — it's a cursed Monolith illusion... Holding the chamber to the bitter end!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_gr_hunters_init">
+        <text>Monolith Frequency Intercept: "The infidels rush toward the sacred city... Four Master hunter squads have taken positions across Central Pripyat and the Outskirts. Await the intruders and purge every last one."</text>
+    </string>
+    <string id="st_vektor_msg_monolith_cnpp_hunter_spawn">
+        <text>Monolith Frequency Intercept: "Intruders defile the CNPP perimeter. A Master purge squad has deployed — sweep the plant and eliminate every last one."</text>
+    </string>
+    <string id="st_vektor_msg_monolith_cnpp_hunter_wiped">
+        <text>Monolith Frequency Intercept: "The CNPP Master purge squad has fallen in battle... The Sarcophagus will raise five more brothers."</text>
+    </string>
+    <string id="st_vektor_msg_monolith_lim_deploy">
+        <text>Monolith Frequency Intercept: "Faithful strike teams (%s sq. of %s) are pushing into Limansk. Purge the mercenaries and infidels from the city."</text>
+    </string>
+    <!-- === Debug Map HUD Strings === -->
+    <string id="st_vektor_dbg_online">
+        <text>Online</text>
+    </string>
+    <string id="st_vektor_dbg_offline">
+        <text>Offline</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_free">
+        <text>Free A-Life</text>
+    </string>
+    <string id="st_vektor_dbg_surge_tag">
+        <text>[SHELTER: %s]</text>
+    </string>
+    <string id="st_vektor_dbg_hint_fmt">
+        <text>[V.E.K.T.O.R.] %s (ID:%s | %s NPCs | %s)\nTask: %s\nTarget: %s%s</text>
+    </string>
+    <string id="st_vektor_dbg_hint_mob_fmt">
+        <text>[V.E.K.T.O.R.] %s (ID:%s | %s %s | %s)\nTask: %s\nTarget: %s%s</text>
+    </string>
+    <string id="st_vektor_dbg_unit_mob_1">
+        <text>creature</text>
+    </string>
+    <string id="st_vektor_dbg_unit_mob_2">
+        <text>creatures</text>
+    </string>
+    <string id="st_vektor_dbg_unit_mob_5">
+        <text>creatures</text>
+    </string>
+    <string id="st_vektor_dbg_task_exo_main">
+        <text>Military SKAT CNPP (stage %s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_exo_relief">
+        <text>Military SKAT Relief (stage %s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_lab">
+        <text>Lab Expedition: %s (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_contract">
+        <text>Contract -&gt; %s: %s [%s]</text>
+    </string>
+    <string id="st_vektor_dbg_task_recon">
+        <text>Recon Patrol (pt %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_recon_ret">
+        <text>Recon: returning with report</text>
+    </string>
+    <string id="st_vektor_dbg_task_art_hunt">
+        <text>Artifact Hunt</text>
+    </string>
+    <string id="st_vektor_dbg_task_art_ret">
+        <text>Carrying artifact to base</text>
+    </string>
+    <string id="st_vektor_dbg_task_mut_hunt">
+        <text>Mutant Hunt (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_mut_ret">
+        <text>Carrying trophy to base</text>
+    </string>
+    <string id="st_vektor_dbg_task_racket">
+        <text>Trail Racket / Ambush</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_solo">
+        <text>Solo night shelter (indoors)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_solo_fight">
+        <text>Solo night shelter (clearing hostiles)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night">
+        <text>Night Campfire Rest</text>
+    </string>
+    <string id="st_vektor_dbg_task_reason">
+        <text>Operation: %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_free">
+        <text>Raid pool (free A-Life)</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_actor">
+        <text>Player</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_squad_fmt">
+        <text>Squad: %s (ID:%s)</text>
+    </string>
+    <string id="st_vektor_dbg_lab_muster">
+        <text>mustering at base</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_agroprom">
+        <text>via Agroprom</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_yantar">
+        <text>via Yantar</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_limansk">
+        <text>via Limansk</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_hospital">
+        <text>via Hospital</text>
+    </string>
+    <string id="st_vektor_dbg_lab_to_entrance">
+        <text>to entrance</text>
+    </string>
+    <string id="st_vektor_dbg_lab_inside">
+        <text>inside lab</text>
+    </string>
+    <string id="st_vektor_dbg_ct_kill_npc">
+        <text>elimination</text>
+    </string>
+    <string id="st_vektor_dbg_ct_mutant_meat">
+        <text>mutant meat</text>
+    </string>
+    <string id="st_vektor_dbg_ct_find_art">
+        <text>artifact search</text>
+    </string>
+    <string id="st_vektor_dbg_ct_ph_execute">
+        <text>active</text>
+    </string>
+    <string id="st_vektor_dbg_ct_ph_return">
+        <text>returning</text>
+    </string>
+    <string id="st_vektor_dbg_op_army_dc">
+        <text>Military Dead City Raid</text>
+    </string>
+    <string id="st_vektor_dbg_op_army_marsh">
+        <text>Military Swamps Raid</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_aw">
+        <text>Duty Assault on Freedom Base</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_occupy">
+        <text>Duty Occupation of Freedom Base</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_labs">
+        <text>Duty Lab Expedition</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_bounty">
+        <text>Syndicate Bounty Hunt (Player)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_legend">
+        <text>Syndicate Legend Hunt</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_exile">
+        <text>Exiled Mercenary Legends (Outskirts)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_lim">
+        <text>Mercenary Limansk Raid</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_lim_stealth">
+        <text>Syndicate: Stealth Patrol (Limansk)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_labs">
+        <text>Mercenary Lab Expedition</text>
+    </string>
+    <string id="st_vektor_dbg_op_bandit_ambush">
+        <text>Bandit Chokepoint Ambush</text>
+    </string>
+    <string id="st_vektor_dbg_op_bandit_night">
+        <text>Bandit Night Raid</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_barrier">
+        <text>Freedom Barrier Reinforcement</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_interc">
+        <text>Freedom Intercept Patrol</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_aw_ambush">
+        <text>Freedom Sniper Ambush (AW Farm)</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_duty_ambush">
+        <text>Ambush on Duty (Garbage)</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_duty_ambush_hunt">
+        <text>Ambush on Duty: Intercepting Squad</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_liberate">
+        <text>Freedom Base Defense / Counterattack</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_crus">
+        <text>Monolith Crusade</text>
+    </string>
+    <string id="st_vektor_dbg_op_sin_night">
+        <text>Sin Night Patrol</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8">
+        <text>Clear Sky Operation 'Legacy' (X-8)</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8_garrison">
+        <text>Clear Sky: Operation 'Legacy' (X-8)</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8_retire">
+        <text>Clear Sky (Relieved X-8 Shift): To Medic</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_x8_cnpp">
+        <text>Clear Sky (Relieved X-8 Shift): Final March to Sarcophagus (CNPP)</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_med">
+        <text>Duty (Post-Lab): To Medic</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_radar">
+        <text>Duty (Post-Medic): Radar Assault -&gt; X-19</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_x19">
+        <text>Duty: Permanent X-19 Bunker Purge</text>
+    </string>
+    <string id="st_vektor_dbg_op_duty_postlab_bandits">
+        <text>Duty (Post-Medic): Dark Valley Bandit Base Purge</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_med">
+        <text>Mercs (Post-Lab): To Medic</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_poless">
+        <text>Mercs: Polissya Hotel -&gt; O-Consciousness</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_ocons_app">
+        <text>Mercs: CNPP Push to O-Consciousness</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_postlab_ocons_in">
+        <text>Mercs: Holding O-Consciousness Chamber</text>
+    </string>
+    <string id="st_vektor_dbg_op_gold_rush">
+        <text>Pripyat Breakthrough (Gold Rush)</text>
+    </string>
+    <string id="st_vektor_dbg_op_pripyat_exp">
+        <text>Pripyat Expedition</text>
+    </string>
+    <string id="st_vektor_dbg_task_pripyat_exp">
+        <text>Expedition: %s (waypoint %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_ocons_app">
+        <text>Clear Sky 'Legacy' (12 Masters): Push to Sarcophagus</text>
+    </string>
+    <string id="st_vektor_dbg_op_csky_ocons_in">
+        <text>Clear Sky 'Legacy': Sarcophagus Assault (Wish Granter)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_gr_wait">
+        <text>Monolith (Masters): Awaiting Gold Rush Squads</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_gr_hunt">
+        <text>Monolith (Masters): Hunting Gold Rush Squads</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_cnpp_hunt">
+        <text>Monolith (CNPP Masters): Hunting Intruders</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_cnpp_patrol">
+        <text>Monolith (CNPP Masters): Sweeping Plant</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_lim">
+        <text>Monolith (Limansk Vet/Exp): City Sweep</text>
+    </string>
+    <string id="st_vektor_dbg_op_ctrl_escort">
+        <text>Controller Escort (Armed Zombied)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_sar_def">
+        <text>Monolith (Sarcophagus, 10 Masters): Defense</text>
+    </string>
+    <string id="st_vektor_dbg_op_army_agr_u_gar">
+        <text>Military (Agroprom Underground, Experienced): Garrison</text>
+    </string>
+    <string id="st_vektor_dbg_op_pripyat_bs">
+        <text>Pripyat Bloodsucker Lair</text>
+    </string>
+    <string id="st_vektor_dbg_op_lab_medic">
+        <text>Returning from Lab to Medic</text>
+    </string>
+    <string id="st_vektor_dbg_op_snitch">
+        <text>Snitch Ambush</text>
+    </string>
+    <string id="st_vektor_dbg_op_greed_actor">
+        <text>Player Robbery (Greed)</text>
+    </string>
+    <string id="st_vektor_dbg_op_greed_npc">
+        <text>NPC Robbery (Greed)</text>
+    </string>
+    <string id="st_vektor_dbg_op_allied_sos">
+        <text>Allied SOS Response</text>
+    </string>
+    <string id="st_vektor_dbg_op_vultures">
+        <text>Vultures: Looting Battleground</text>
+    </string>
+    <string id="st_vektor_dbg_op_urban_sweep">
+        <text>Urban Building Sweep</text>
+    </string>
+    <string id="st_vektor_dbg_op_guard_swap">
+        <text>Base Garrison Shift</text>
+    </string>
+    <string id="st_vektor_dbg_op_guard_patrol">
+        <text>Post-Shift Patrol Raid</text>
+    </string>
+    <string id="st_vektor_dbg_op_exo_migration">
+        <text>Exoskeleton North Migration</text>
+    </string>
+    <string id="st_vektor_dbg_op_faction_raid">
+        <text>Faction Raid</text>
+    </string>
+    <string id="st_vektor_fac_monster">
+        <text>Mutants</text>
+    </string>
+    <string id="st_vektor_dbg_tgt_pack_fmt">
+        <text>Pack: %s (ID:%s)</text>
+    </string>
+    <string id="st_vektor_mut_nom_gigant">
+        <text>Pseudogiant</text>
+    </string>
+    <string id="st_vektor_mut_nom_chimera">
+        <text>Chimera</text>
+    </string>
+    <string id="st_vektor_mut_nom_bibliotekar">
+        <text>Librarian</text>
+    </string>
+    <string id="st_vektor_mut_nom_psysucker">
+        <text>Psysucker</text>
+    </string>
+    <string id="st_vektor_mut_nom_bloodsucker">
+        <text>Bloodsuckers</text>
+    </string>
+    <string id="st_vektor_mut_nom_controller">
+        <text>Controller</text>
+    </string>
+    <string id="st_vektor_mut_nom_burer">
+        <text>Burer</text>
+    </string>
+    <string id="st_vektor_mut_nom_karlik">
+        <text>Karlik</text>
+    </string>
+    <string id="st_vektor_mut_nom_poltergeist">
+        <text>Poltergeist</text>
+    </string>
+    <string id="st_vektor_mut_nom_pseudodog">
+        <text>Pseudodogs</text>
+    </string>
+    <string id="st_vektor_mut_nom_snork">
+        <text>Snorks</text>
+    </string>
+    <string id="st_vektor_mut_nom_lurker">
+        <text>Lurkers</text>
+    </string>
+    <string id="st_vektor_mut_nom_fracture">
+        <text>Fractures</text>
+    </string>
+    <string id="st_vektor_mut_nom_boar">
+        <text>Boars</text>
+    </string>
+    <string id="st_vektor_mut_nom_flesh">
+        <text>Fleshes</text>
+    </string>
+    <string id="st_vektor_mut_nom_cat">
+        <text>Cats</text>
+    </string>
+    <string id="st_vektor_mut_nom_dog">
+        <text>Blind Dogs</text>
+    </string>
+    <string id="st_vektor_mut_nom_tushkano">
+        <text>Tushkanos</text>
+    </string>
+    <string id="st_vektor_mut_nom_zombie">
+        <text>Zombies</text>
+    </string>
+    <string id="st_vektor_mut_nom_generic">
+        <text>Mutants</text>
+    </string>
+    <string id="st_vektor_trader_dat_ozersky">
+        <text>Ozersky</text>
+    </string>
+    <string id="st_vektor_dbg_task_day_rest">
+        <text>Camp Rest</text>
+    </string>
+    <string id="st_vektor_dbg_task_eco_specimen">
+        <text>Biological Specimen Search (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_eco_specimen_ret">
+        <text>Returning with Specimen</text>
+    </string>
+    <string id="st_vektor_dbg_ct_ecolog_specimen">
+        <text>scientific specimen search</text>
+    </string>
+    <string id="st_vektor_msg_contract_specimen_done">
+        <text>Delivered a rare apex specimen to %s ('%s', %s). Barely tore it off the beast - escort is completely spent.</text>
+    </string>
+    <string id="st_vektor_msg_eco_specimen_ok_1">
+        <text>High-threat specimen (%s) neutralized %s, sample '%s' extracted. Escort pushed to the limit - pulling back to the bunker immediately.</text>
+    </string>
+    <string id="st_vektor_msg_eco_specimen_ok_2">
+        <text>Field sortie %s nearly cost us the team, but sample '%s' (%s) is secured. Returning to base.</text>
+    </string>
+    <string id="st_vektor_msg_eco_specimen_empty_1">
+        <text>Apex specimen (%s) destroyed %s, but heavy gunfire ruined all viable tissue samples. Falling back to base.</text>
+    </string>
+    <string id="st_vektor_trader_dat_voronin">
+        <text>Voronin</text>
+    </string>
+    <string id="st_vektor_trader_dat_lukash">
+        <text>Lukash</text>
+    </string>
+    <string id="st_vektor_trader_dat_loki">
+        <text>Loki</text>
+    </string>
+    <string id="st_vektor_trader_dat_cordon_cmd">
+        <text>the Checkpoint Commander</text>
+    </string>
+    <string id="st_vektor_dbg_ct_duty_purge">
+        <text>Extermination of Zone Spawns</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_purge">
+        <text>Extermination of Zone Spawns (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_purge_ret">
+        <text>Returning from Mutant Purge</text>
+    </string>
+    <string id="st_vektor_msg_contract_duty_purge_done">
+        <text>Reported to %s: cleared a lair (%s) %s. Zone spawns neutralized, sector clear.</text>
+    </string>
+    <string id="st_vektor_msg_contract_duty_purge_apex">
+        <text>Reported to %s: put down %s %s. The abomination fought to the bitter end, but the sector is purged.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_ok_1">
+        <text>Cleared a lair (%s) %s. Zone spawns have no place here - returning to base.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_ok_2">
+        <text>Purge %s complete: eliminated %s. The road is clear, heading back to base.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_apex_1">
+        <text>Engagement over: eliminated %s %s. The beast fought hard, but it stood no chance against Duty - returning to base.</text>
+    </string>
+    <string id="st_vektor_msg_duty_purge_apex_2">
+        <text>Heavy purge %s: took down %s. Barrels smoking, grid is dead silent - heading back to base.</text>
+    </string>
+    <string id="st_vektor_sick_psi_name">
+        <text>psi-migraine</text>
+    </string>
+    <string id="st_vektor_sick_psi_need">
+        <text>psy-block, caffeine, or scientific medkit</text>
+    </string>
+    <string id="st_vektor_sick_psi_plea">
+        <text>My head is splitting from the psi-field, everything is spinning... Limping %s. Anyone nearby with psy-block or a medkit — I will reward you!</text>
+    </string>
+    <string id="st_vektor_sick_close_plea">
+        <text>Hey stalker, wait! I have %s, losing my mind... Need: %s. Get over here and give me a dose — I will pay well!</text>
+    </string>
+    <string id="st_vektor_sick_thanks_paid">
+        <text>Phew, feeling better already... Thanks, friend, you really pulled me out! Take %s RU for the meds and kindness, I owe you one.</text>
+    </string>
+    <string id="st_vektor_sick_thanks_free">
+        <text>What a relief, thank you so much! Without those meds I would never have pulled through.</text>
+    </string>
+    <string id="st_vektor_tip_give_psi_med">
+        <text>Help stalker (administer psi-med / medkit)</text>
+    </string>
+    <string id="st_vektor_msg_psi_no_med">
+        <text>No suitable medicine in your backpack (need: %s).</text>
+    </string>
+    <string id="st_vektor_msg_psi_given_med">
+        <text>Administered: %s</text>
+    </string>
+    <string id="st_vektor_career_news_gear">
+        <text>Word is %s (%s) %s made a name on jobs and loot — climbing fast through the stalker ranks.</text>
+    </string>
+    <string id="st_vektor_career_news_north">
+        <text>Saw %s (%s) %s moving up in the ranks and deciding to push further north toward %s.</text>
+    </string>
+    <string id="st_vektor_dbg_ct_life_medic">
+        <text>Wounded: Retreating to Medic</text>
+    </string>
+    <string id="st_vektor_dbg_ct_life_career">
+        <text>Career: Moving North</text>
+    </string>
+    <string id="st_vektor_sm_hotel_poless_smart_alife">
+        <text>Polissya Hotel</text>
+    </string>
+    <string id="st_vektor_sm_kbo_terrain">
+        <text>Yubileiny Service Center</text>
+    </string>
+    <string id="st_vektor_sm_mlr_terrain">
+        <text>Energetik Palace of Culture</text>
+    </string>
+    <string id="st_vektor_sm_agr_u_monsters">
+        <text>Agroprom Underground</text>
+    </string>
+    <string id="st_vektor_sm_dar_control_poltergeist">
+        <text>Lab X-18</text>
+    </string>
+    <string id="st_vektor_sm_x162_st_poltergeist">
+        <text>Lab X-16</text>
+    </string>
+    <string id="st_vektor_sm_bun2_tushkano_lair">
+        <text>Lab X-19 (Bunker)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_hall">
+        <text>Jupiter Underground (Entry Hall)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_way">
+        <text>Jupiter Underground (Corridor)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_track">
+        <text>Jupiter Underground (Rail Hall)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_tunnel">
+        <text>Jupiter Underground (Tunnel)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_canalisation">
+        <text>Jupiter Underground (Canalisation)</text>
+    </string>
+    <string id="st_vektor_sm_pas_b400_elevator">
+        <text>Jupiter Underground (Pripyat Elevator)</text>
+    </string>
+    <string id="st_vektor_sm_pri_a15">
+        <text>Underpass Exit</text>
+    </string>
+    <string id="st_vektor_sm_lx8_smart_terrain">
+        <text>Lab X-8</text>
+    </string>
+    <string id="st_vektor_sm_katacomb_smart_terrain">
+        <text>Hospital</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_4_2">
+        <text>Northern Garbage Heap</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_2_4">
+        <text>Tunnels Ridge</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_4_5">
+        <text>Bus Stop opposite Depot</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_3_7">
+        <text>Vehicle Graveyard</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_5_2">
+        <text>Duty Bar Checkpoint</text>
+    </string>
+    <string id="st_vektor_sm_gar_smart_terrain_5_8">
+        <text>Southern Cordon Gate</text>
+    </string>
+    <string id="st_vektor_sm_esc_smart_terrain_3_16">
+        <text>Southern Military Checkpoint</text>
+    </string>
+    <string id="st_vektor_sm_esc_smart_terrain_2_12">
+        <text>Rookie Village</text>
+    </string>
+    <string id="st_vektor_sm_esc_smart_terrain_5_7">
+        <text>Farmstead</text>
+    </string>
+    <string id="st_vektor_sm_mar_smart_terrain_base">
+        <text>Clear Sky Base</text>
+    </string>
+    <string id="st_vektor_sm_pri_a28_school">
+        <text>School</text>
+    </string>
+    <string id="st_vektor_sm_pri_a25_smart_terrain">
+        <text>Kindergarten</text>
+    </string>
+    <string id="st_vektor_sm_pri_b35_military">
+        <text>Apartment Tower</text>
+    </string>
+    <string id="st_vektor_sm_pri_b306">
+        <text>Yubileiny Service Center</text>
+    </string>
+    <string id="st_vektor_sm_pri_depot">
+        <text>Bus Station</text>
+    </string>
+    <string id="st_vektor_dbg_route_step_fmt">
+        <text>Step %s/%s: %s -&gt; %s</text>
+    </string>
+    <string id="st_vektor_sm_jup_b46">
+        <text>Cooling Tower</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_memorial">
+        <text>In Memory of the Stranded Squad</text>
+    </string>
+    <string id="st_vektor_msg_duty_memorial_1">
+        <text>Visited the Cooling Tower in Jupiter to honor the missing squad and the first Duty fighters. Left vodka, bread, and our patch by the tower - we never forget our own.</text>
+    </string>
+    <string id="st_vektor_msg_duty_memorial_2">
+        <text>Stopped by the Cooling Tower in memory of our squad lost inside that anomaly. Stood in silence and left bread, vodka, and a Duty patch. Eternal memory.</text>
+    </string>
+    <string id="st_vektor_lvl_l10u_bunker">
+        <text>Lab X-19 Bunker</text>
+    </string>
+    <string id="st_vektor_lvl_labx8">
+        <text>Lab X-8</text>
+    </string>
+    <string id="st_vektor_lvl_l04u_labx18">
+        <text>Lab X-18</text>
+    </string>
+    <string id="st_vektor_lvl_l08u_brainlab">
+        <text>Lab X-16</text>
+    </string>
+    <string id="st_vektor_lvl_jupiter_underground">
+        <text>Pripyat-1 Underpass</text>
+    </string>
+    <string id="st_vektor_lvl_l03u_agr_underground">
+        <text>Agroprom Underground</text>
+    </string>
+    <string id="st_vektor_lvl_l13u_warlab">
+        <text>Warlab</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_dc_flank">
+        <text>Syndicate: Stealth Flank on Military</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_dc_stalk">
+        <text>Syndicate: Stealth Ambush Approach</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_deploy">
+        <text>Military spotted in Dead City. Dispatching a pro hit team along a flanking route - take them out quietly.</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_done">
+        <text>Dead City is clear - the military squad has been taken down from ambush. Syndicate team pulling out.</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_deploy_hostile">
+        <text>Hostile squad (%s) spotted in Dead City. Dispatching a pro hit team along a flanking route - take them out quietly.</text>
+    </string>
+    <string id="st_vektor_msg_merc_dc_stealth_done_hostile">
+        <text>Dead City is clear - the hostile squad (%s) has been taken down from ambush. Syndicate team pulling out.</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_hunt">
+        <text>Night Hunt (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_duty_purge">
+        <text>Exterminating Night Horrors (%s)</text>
+    </string>
+    <string id="st_vektor_msg_night_duty_1">
+        <text>Night purge complete: exterminated %s %s. Darkness will not save these abominations from Duty.</text>
+    </string>
+    <string id="st_vektor_msg_night_duty_2">
+        <text>Night sweep %s: neutralized %s. Sector is clear, continuing night watch.</text>
+    </string>
+    <string id="st_vektor_msg_night_eco_1">
+        <text>Nocturnal field sortie complete: neutralized specimen (%s) %s and collected night tissue samples.</text>
+    </string>
+    <string id="st_vektor_msg_night_hunt_1">
+        <text>Rough night %s - tracked down and dropped %s. Dawn is still a ways off, but the area is safer now.</text>
+    </string>
+    <string id="st_vektor_msg_night_hunt_2">
+        <text>Good night hunt: took down %s %s. Came out to feed in the dark, walked straight into our sights.</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_x19_app">
+        <text>Monolith: Punitive March to Bunker X-19</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_x19_in">
+        <text>Monolith: Purging Duty inside Bunker X-19</text>
+    </string>
+    <string id="st_vektor_msg_monolith_x19_deploy">
+        <text>Duty defilers detected inside the X-19 sanctuary. A punitive squad (%s fighters) is moving to purge the bunker.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_x19_in">
+        <text>Brothers (%s fighters) have breached Bunker X-19. Purging Duty forces inside.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_x19_out">
+        <text>Bunker X-19 has been cleansed of defilers. Survivors (%s fighters) ascended back to Radar and resumed free patrol.</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_west">
+        <text>Attention all stalkers! Monolith Crusade — the Western Column (%s fanatics) has marched out of Central Pripyat through Jupiter, Red Forest, Limansk, and Dead City toward the South!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_center">
+        <text>Red alert! The second column of the Monolith Crusade (%s fanatics) has deployed from Central Pripyat through Radar toward Army Warehouses (Freedom Base), Rostok Bar, and Cordon!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_west_wiped">
+        <text>Stalkers report: the Western Column of the Monolith Crusade has been completely wiped out %s!</text>
+    </string>
+    <string id="st_vektor_msg_monolith_crusade_center_wiped">
+        <text>Stalkers report: the Central Column of the Monolith Crusade has been completely wiped out %s!</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_crus_west">
+        <text>Monolith Crusade (Western Column)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_crus_center">
+        <text>Monolith Crusade (Central Column)</text>
+    </string>
+    <string id="st_vektor_dbg_task_monolith_west">
+        <text>Monolith Crusade — West [Stage %s/%s]</text>
+    </string>
+    <string id="st_vektor_dbg_task_monolith_center">
+        <text>Monolith Crusade — Center [Stage %s/%s]</text>
+    </string>
+    <string id="st_vektor_sick_psi_src_psysucker">
+        <text>a psysucker</text>
+    </string>
+    <string id="st_vektor_sick_psi_src_controller">
+        <text>a controller</text>
+    </string>
+    <string id="st_vektor_sick_psi_name_from">
+        <text>psi-sickness (hit by %s)</text>
+    </string>
+    <string id="st_vektor_sick_psi_mutant_sos">
+        <text>SOS! Took a heavy psi-blast from %s %s! Head is splitting, I'm down and can't get up... Anyone nearby — help, I need psy-block or a medkit!</text>
+    </string>
+    <string id="st_vektor_map_psi_sos_hint">
+        <text>SOS! %s (%s)\n%s\nGive meds up close [F] (~%s sec left)</text>
+    </string>
+    <string id="st_vektor_map_rad_sos_hint">
+        <text>SOS (Radiation)! %s (%s)\nSevere radiation exposure — needs medkit (~%s sec left)</text>
+    </string>
+    <string id="st_vektor_dbg_op_monolith_rad_gar">
+        <text>Monolith Garrison (Brain Scorcher)</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_2">
+        <text>Eliminated %s, %s. Hope you still recognize his ugly mug.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_3">
+        <text>Eliminated %s, %s. Pulled his gas mask off so you won't claim I'm lying and got the wrong guy.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_4">
+        <text>Eliminated %s, %s. No photo this time — clean headshot, you'll have to take my word for it.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short_2">
+        <text>Eliminated %s. Hope you still recognize his ugly mug.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short_3">
+        <text>Eliminated %s. Pulled his gas mask off so you won't claim I'm lying and got the wrong guy.</text>
+    </string>
+    <string id="st_vektor_msg_contract_kill_done_short_4">
+        <text>Eliminated %s. No photo this time — clean headshot, you'll have to take my word for it.</text>
+    </string>
+    <string id="st_vektor_msg_freedom_monolith_alarm">
+        <text>Red alert, guys! Monolith fanatics broke through from Radar into Army Warehouses and are pushing straight for our base! All Freedom squads in the sector — fall back to HQ and hold the line!</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_defend_mono">
+        <text>Freedom: Defending Base vs Monolith</text>
+    </string>
+    <string id="st_vektor_msg_freedom_radar_monolith_alarm">
+        <text>Alert, dudes! Monolith's pouring in from Radar! Set up the defense!</text>
+    </string>
+    <string id="st_vektor_dbg_op_free_barrier_mono">
+        <text>Freedom: Barrier Reinforcement (Radar Alert)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_hunt_roam">
+        <text>Night Hunt: Moving to %s</text>
+    </string>
+    <string id="st_vektor_dbg_ct_dushman_bandit_kill">
+        <text>wetwork</text>
+    </string>
+    <string id="st_vektor_dbg_ct_freedom_trophy">
+        <text>trophy hunt</text>
+    </string>
+    <string id="st_vektor_dbg_task_freedom_trophy">
+        <text>Trophy Hunt (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_freedom_trophy_ret">
+        <text>Trophy Hunt: returning to base</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_freedom_trophy">
+        <text>Night Trophy Hunt (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_freedom_trophy_roam">
+        <text>Night Trophy Hunt: Moving to %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_night_duty_purge_roam">
+        <text>Zone Spawn Purge: Moving to %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_mono_patrol">
+        <text>Patrol (pt %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_mono_patrol_ret">
+        <text>Patrol: returning to base</text>
+    </string>
+    <string id="st_vektor_dbg_task_duty_art_ecolog">
+        <text>Delivering artifact to scientists (%s)</text>
+    </string>
+    <string id="st_vektor_msg_contract_duty_art_ecolog">
+        <text>Handed over the found '%s' (%s) directly to %s for research — by Duty charter, Zone anomalies belong in scientists' hands, not traders'.</text>
+    </string>
+    <string id="st_vektor_dbg_op_predator_hunt">
+        <text>Predator Stalking Prey</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_ambush">
+        <text>Predator (%s): stealth stalking</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_scent">
+        <text>Predator (%s): tracking blood scent</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_psi">
+        <text>Psi-Predator (%s): stalking prey</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_attack">
+        <text>Predator (%s): ambush sprung!</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_mob_prey">
+        <text>Predator (%s): hunting %s</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_mob">
+        <text>Predator (%s): hunting mutant prey</text>
+    </string>
+    <string id="st_vektor_dbg_task_pred_feed">
+        <text>Predator (%s): feeding on kill</text>
+    </string>
+    <string id="st_vektor_dbg_op_predator_feed">
+        <text>Predator Feeding</text>
+    </string>
+    <string id="st_vektor_dbg_op_mutant_flee">
+        <text>Prey Fleeing Predator</text>
+    </string>
+    <string id="st_vektor_dbg_task_mutant_flee">
+        <text>Prey (%s): fleeing from %s!</text>
+    </string>
+    <string id="st_vektor_msg_pred_cry_ambush">
+        <text>Damn it, came right from behind! %s lunged straight out of the brush %s — barely dodged, fighting back!</text>
+    </string>
+    <string id="st_vektor_msg_pred_cry_scent">
+        <text>They were tracking our scent! %s jumped us %s on the trail — anyone nearby, cover us!</text>
+    </string>
+    <string id="st_vektor_msg_pred_cry_psi">
+        <text>My head is splitting... %s crept right up on us %s — getting overwhelmed, can't see where it's hitting from!</text>
+    </string>
+    <string id="st_vektor_dbg_op_dyn_retreat">
+        <text>Retreating to Base After Losses</text>
+    </string>
+    <string id="st_vektor_dbg_op_dyn_investigate">
+        <text>Investigating Squad Loss</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_inv_march">
+        <text>Investigators: Searching (%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_inv_inspect">
+        <text>Investigators: Inspecting Site</text>
+    </string>
+    <string id="st_vektor_dbg_op_dyn_inv_post">
+        <text>Investigators: Post-Report Hold</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_inv_post">
+        <text>Investigators: Report Sent (1h Hold)</text>
+    </string>
+    <string id="st_vektor_inv_wpn_sniper">
+        <text>high-caliber rifle wounds</text>
+    </string>
+    <string id="st_vektor_inv_wpn_shotgun">
+        <text>point-blank buckshot wounds</text>
+    </string>
+    <string id="st_vektor_inv_wpn_special_9x39">
+        <text>clean armor-piercing 9x39 holes</text>
+    </string>
+    <string id="st_vektor_inv_wpn_rifle">
+        <text>dense automatic rifle bursts</text>
+    </string>
+    <string id="st_vektor_inv_wpn_pistol">
+        <text>pistol-caliber wounds from close quarters</text>
+    </string>
+    <string id="st_vektor_inv_wpn_generic">
+        <text>fresh bullet wounds and spent casings</text>
+    </string>
+    <string id="st_vektor_inv_plan_art_hunt">
+        <text>Their messages before heading out said they were going to sweep the anomaly fields.</text>
+    </string>
+    <string id="st_vektor_inv_plan_mutant_hunt">
+        <text>A note in their PDA shows they planned to clear a nearby mutant lair.</text>
+    </string>
+    <string id="st_vektor_inv_plan_night_rest">
+        <text>Judging by their messages before setting out, they tried to reach camp for the night. Should've stayed by the fire.</text>
+    </string>
+    <string id="st_vektor_inv_plan_day_rest">
+        <text>Before leaving they agreed to take a breather at camp, but never made it there.</text>
+    </string>
+    <string id="st_vektor_inv_plan_recon">
+        <text>According to their route plan in the PDA, they were only supposed to scout the sector quietly.</text>
+    </string>
+    <string id="st_vektor_inv_plan_contract">
+        <text>Their notes before moving out mentioned a trader's contract — chased easy money into a bad spot.</text>
+    </string>
+    <string id="st_vektor_inv_plan_patrol">
+        <text>From their messages before setting out, it was a routine march and they weren't expecting trouble.</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_stalker">
+        <text>with Loners</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_dolg">
+        <text>with Duty</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_freedom">
+        <text>with Freedom</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_csky">
+        <text>with Clear Sky</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_ecolog">
+        <text>with Ecologists</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_army">
+        <text>with Military</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_bandit">
+        <text>with Bandits</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_renegade">
+        <text>with Renegades</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_killer">
+        <text>with Mercenaries</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_monolith">
+        <text>with Monolith</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_greh">
+        <text>with Sin</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_isg">
+        <text>with unknown professionals</text>
+    </string>
+    <string id="st_vektor_inv_fac_with_zombied">
+        <text>with Zombified</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_chimera">
+        <text>a chimera</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_bloodsucker">
+        <text>a bloodsucker</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_psysucker">
+        <text>a psysucker</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_gigant">
+        <text>a pseudogiant</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_controller">
+        <text>a controller</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_burer">
+        <text>a burer</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_snork">
+        <text>snorks</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_pseudodog">
+        <text>pseudodogs</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_lurker">
+        <text>lurkers</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_cat">
+        <text>bayun cats</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_boar">
+        <text>boars</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_flesh">
+        <text>fleshes</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_dog">
+        <text>blind dogs</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_fracture">
+        <text>a fracture</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_poltergeist">
+        <text>a poltergeist</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_karlik">
+        <text>a karlik</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_bibliotekar">
+        <text>a librarian</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_tushkano">
+        <text>tushkanos</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_zombie">
+        <text>zombies</text>
+    </string>
+    <string id="st_vektor_inv_mut_gen_generic">
+        <text>mutants</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_claws_1">
+        <text>Found our guys %s (near '%s'). Deep claw marks from %s all over their gear — good stalkers, just got careless. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_claws_2">
+        <text>Reached the site %s by '%s'. The squad didn't survive the ambush — torn armor, unmistakable marks of %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_crushed">
+        <text>Inspected where our squad fell %s (around '%s'). Armor crushed flat, everything smashed — work of %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mut_psi">
+        <text>Found the group %s near '%s'. No bullet holes, no claws, weapons dropped on the ground — hit by a psi-wave from %s. %s</text>
+    </string>
+    <string id="st_vektor_fac_isg_unknown">
+        <text>unknown operatives</text>
+    </string>
+    <string id="st_vektor_msg_inv_isg_1">
+        <text>Found our guys %s ('%s'). Clean takedown — fired from unfamiliar weapons. Professionals did this, and not even mercs. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_isg_2">
+        <text>Checked the sector %s near '%s' — squad wiped out. Strange wounds from an unfamiliar caliber, done cold without a single wasted shot. Top-tier pros, and definitely not mercs — someone foreign is operating in the Zone. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_isg">
+        <text>Reached '%s' %s — the guys are gone, leaving only a dropped PDA, bloodstains, and casings from unfamiliar weapons. Professionals worked here, and not even mercs. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_isg">
+        <text>Brothers fell %s near '%s' to unfamiliar weapons. Unknown outsiders dared step onto Monolith lands — they will pay in blood! For the Monolith!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_isg">
+        <text>Brothers departed to the Light %s ('%s') — only strange casings of an unfamiliar caliber remain. Unknown outsiders will pay in blood! For the Monolith!</text>
+    </string>
+    <string id="st_vektor_msg_inv_fac_1">
+        <text>Located our squad %s near '%s'. They took %s — judging by the casings and positions, it was an uneven fight %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_fac_2">
+        <text>Checked the sector %s ('%s') — the squad is gone. Saw %s all over, clearly a hard firefight %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_actor_1">
+        <text>Found our guys %s around '%s'. They took %s — fast, accurate, zero panic. Looks like a seasoned lone gunman did this. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_actor_2">
+        <text>Reached our squad %s near '%s'. It was over in seconds: %s, not a single wasted shot. Whoever did this knows their trade. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_anomaly">
+        <text>Found our squad %s by '%s'. Guns untouched, no signs of a firefight — looks like an anomaly claimed them. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_unknown">
+        <text>Reached '%s' %s — our guys didn't make it. Gear is scattered, impossible to tell what caught them. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_faction">
+        <text>Brothers departed from us %s near '%s' after battle %s (%s). Grant them peace, Monolith! The infidels will pay in blood — for Monolith, brothers!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_actor">
+        <text>Found fallen brothers %s by '%s' — their armor bears %s. A lone heretic dared strike the faithful. The Will of Monolith will find him! For Monolith!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_mutant">
+        <text>Brothers fell %s near '%s' fighting the Zone's spawn — marks of %s on their gear. Receive their souls, Monolith, while we cleanse this sector. Glory to Monolith!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_other">
+        <text>Brothers have returned to the Light %s near '%s'. Monolith has accepted their sacrifice. Hold the vigil, brothers — for Monolith!</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_retreat">
+        <text>Retreating to Base (losses %s/%s)</text>
+    </string>
+    <string id="st_vektor_dbg_task_dyn_retreat_shelter">
+        <text>Retreating to Shelter (losses %s/%s)</text>
+    </string>
+    <string id="st_vektor_msg_dyn_surge_wave">
+        <text>The emission has passed — anomaly fields are fresh! Artifact hunters are already pouring out, with bandits and predators close behind.</text>
+    </string>
+    <string id="st_vektor_msg_dyn_retreat">
+        <text>Calling it off %s — we lost %s of %s, no point pushing further. Pulling back toward %s.</text>
+    </string>
+    <string id="st_vektor_msg_living_medic_1">
+        <text>Got chewed up pretty bad %s — heading for the medic at %s to get patched up.</text>
+    </string>
+    <string id="st_vektor_msg_living_medic_2">
+        <text>Squad took hits %s and we're completely out of medkits. Pulling back to the medic at %s.</text>
+    </string>
+    <string id="st_vektor_inv_shell_sniper">
+        <text>high-caliber rifle casings</text>
+    </string>
+    <string id="st_vektor_inv_shell_shotgun">
+        <text>spent buckshot shells</text>
+    </string>
+    <string id="st_vektor_inv_shell_special_9x39">
+        <text>spent armor-piercing 9x39 casings</text>
+    </string>
+    <string id="st_vektor_inv_shell_rifle">
+        <text>scattered assault rifle casings</text>
+    </string>
+    <string id="st_vektor_inv_shell_pistol">
+        <text>spent pistol casings</text>
+    </string>
+    <string id="st_vektor_inv_shell_generic">
+        <text>scattered spent casings</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_mut">
+        <text>Reached '%s' %s — the guys are already gone, probably dragged off. Found a dropped PDA in the grass, torn suit scraps, and fresh tracks of %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_mut_psi">
+        <text>Checked around '%s' %s — couldn't find our guys, only a dropped PDA and abandoned gear without a single shell casing. Looks like a psi-strike from %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_fac">
+        <text>Got to '%s' %s — no sign of our guys left, only %s, blood trails, and a dropped PDA. Clearly ran into a fight %s. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_actor">
+        <text>Checked the sector by '%s' %s — our guys are gone, leaving only %s, bloodstains, and a dropped PDA. Judging by the tight firing spots, a seasoned lone gunman hit them. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_anomaly">
+        <text>Reached '%s' %s — found no bodies, only a dropped PDA and scorched gear scraps right on the edge of an anomaly. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_nob_unknown">
+        <text>Checked around '%s' %s — no trace of the squad left, just a cracked PDA in the grass and signs of a struggle. %s</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_fac">
+        <text>Brothers returned to the Light %s near '%s' — the Zone claimed their flesh, leaving only %s after battle %s. The infidels will pay in blood — for Monolith, brothers!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_actor">
+        <text>Reached '%s' %s — the Zone swallowed our brothers' flesh, leaving only %s on the ground. The lone heretic will answer to Monolith! For Monolith!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_mut">
+        <text>Brothers perished %s near '%s' — no bodies remain, only tracks of %s on the ground. Receive their souls, Monolith, while we cleanse this sector. Glory to Monolith!</text>
+    </string>
+    <string id="st_vektor_msg_inv_mono_nob_other">
+        <text>Brothers returned to the Light %s near '%s' — the Zone hid their bodies, leaving only their mark. Hold the vigil — for Monolith!</text>
+    </string>
+    <string id="st_vektor_dbg_op_isg_labs">
+        <text>UNISG Underground Lab Sortie</text>
+    </string>
+    <string id="st_vektor_dbg_op_isg_jup_plant">
+        <text>UNISG Recon: Jupiter Plant</text>
+    </string>
+    <string id="st_vektor_dbg_task_isg_jup_plant">
+        <text>Jupiter Plant Sweep (sector %s/%s)</text>
+    </string>
+    <string id="st_vektor_msg_isg_labs_deploy">
+        <text>Spotted a squad of unknown stalkers (%s strong) in strange gear quietly moving toward %s. Mercs? Doesn't look like it — their kit isn't anything local.</text>
+    </string>
+    <string id="st_vektor_msg_isg_jupiter_plant_deploy">
+        <text>A covert group of unknown stalkers (%s strong) was seen inside the Jupiter Plant methodically sweeping the workshops and archives. Nobody knows who they are.</text>
+    </string>
+    <string id="st_vektor_msg_lab_desc_isg">
+        <text>Word is a squad of unknown stalkers (%s strong) with no patches cracked the airlock and descended into %s. Complete radio silence.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_isg_med">
+        <text>From %s, unknown stalkers (%s strong) emerged — clearly battered, carrying some kind of sealed containers. Headed %s, keeping off the main trails.</text>
+    </string>
+    <string id="st_vektor_msg_lab_asc_isg_ok">
+        <text>A group of unknown stalkers surfaced from %s (%s strong) and immediately vanished into the area. No telling what they were looking for down there.</text>
+    </string>
+    <string id="st_vektor_ch_disguise_pda">
+        <text>PDA Scanner (Warning)</text>
+    </string>
+    <string id="st_vektor_msg_merc_bounty_undercover">
+        <text>Word is the Syndicate took a contract on your head — and sent silent assassins wearing your own faction's colors. Could be a lone killer or a three-man cell. Don't drop your guard even among allies.</text>
+    </string>
+    <string id="st_vektor_msg_disguise_sleeper_reveal">
+        <text>Your conversation partner slipped up! That 'friendly' fighter is a Syndicate sleeper assassin sent for your head! Weapons free!</text>
+    </string>
+    <string id="st_vektor_dbg_disguise_sleeper_fmt">
+        <text>%s [sleeper agent]</text>
+    </string>
+    <string id="st_vektor_msg_disguise_actor_spotted">
+        <text>A foreign accent and a slip of the tongue gave them away! That is a disguised operative (%s posing as %s)! Cover blown!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_1">
+        <text>Rabota? Uh... sorry, pal, no work here— wait, damn it, the accent!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_2">
+        <text>Nothing new, my friend... uh, stalker. Damn it, why are you staring?! Cover's blown!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_3">
+        <text>What job, buddy? I'm just passing through... fuck, abort the cover!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_merc_4">
+        <text>Zone's quiet, brother... I mean, brat. Shit, slipped up!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_isg_1">
+        <text>Negative, citizen— I mean, nothing new, stalker! Damn it, cover compromised!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_isg_2">
+        <text>No assignments available, sir... uh, buddy. Abort cover, we're made!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_slip_isg_3">
+        <text>Sector nominal, nothing to report... shit, blew my cover!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_ambush_actor">
+        <text>Close-range ambush! The stranger dropped their cover — it's a %s operative disguised as %s!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_shot_first">
+        <text>Clean hit: PDA signature scan confirmed a spoofed ID — that was a %s operative wearing %s gear.</text>
+    </string>
+    <string id="st_vektor_msg_disguise_guard_news">
+        <text>Alert %s: guards just exposed a disguised operative (%s in %s gear)! Firefight at the perimeter!</text>
+    </string>
+    <string id="st_vektor_msg_disguise_spy_exfil">
+        <text>Encrypted packet intercept: operative exfiltrated from '%s' unexposed; garrison intel delivered to client.</text>
+    </string>
+    <string id="st_vektor_dbg_disguise_fac_fmt">
+        <text>%s [disguised: %s]</text>
+    </string>
+    <string id="st_vektor_dbg_op_disguise_assassin">
+        <text>Silent Assassin (Undercover)</text>
+    </string>
+    <string id="st_vektor_dbg_op_disguise_stakeout">
+        <text>Undercover Assassin (Staking Out Target at Base)</text>
+    </string>
+    <string id="st_vektor_dbg_op_base_spy">
+        <text>Base Spy (Intel Gathering)</text>
+    </string>
+    <string id="st_vektor_dbg_op_base_spy_exfil">
+        <text>Base Spy (Exfiltrating)</text>
+    </string>
+    <string id="st_vektor_dbg_op_snitch_wait">
+        <text>Snitch Ambush (Waiting on Neighboring Level)</text>
+    </string>
+    <string id="st_vektor_dbg_op_merc_ambush_wait">
+        <text>Syndicate Hunt (Waiting on Neighboring Level)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_supply">
+        <text>Resupply Run (Out of Food)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_forage">
+        <text>Foraging for Food (Hungry)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_forage_cook">
+        <text>Foraging for Food: Roasting Meat at Campfire</text>
+    </string>
+    <string id="st_vektor_dbg_op_rad_evac">
+        <text>Evacuating radiation zone (self-preservation)</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_evade">
+        <text>Evading Nearby Threat</text>
+    </string>
+    <string id="st_vektor_dbg_op_living_assist">
+        <text>Moving to Allied Gunfire</text>
+    </string>
+    <string id="st_vektor_word_heavy_firefight">
+        <text>heavy firefight</text>
+    </string>
+    <string id="st_vektor_msg_living_evade">
+        <text>Heads up everyone — %s right next to us %s! We're lightly geared and pulling back toward "%s", don't push in without heavy firepower.</text>
+    </string>
+    <string id="st_vektor_ch_mcm">
+        <text>V.E.K.T.O.R. A-LIFE (MCM)</text>
+    </string>
+    <string id="st_vektor_msg_mcm_reset_done">
+        <text>All V.E.K.T.O.R. A-LIFE settings (%s options across all 7 tabs) have been reset to current %s defaults and applied. Reopen the MCM menu to visually refresh sliders.</text>
+    </string>
+    <string id="st_vektor_msg_mcm_migrated">
+        <text>MCM settings auto-migrated to %s: updated %s outdated default(s) while preserving your custom tweaks.</text>
+    </string>
+    <string id="st_vektor_underpass_dest_pri">
+        <text>into Pripyat Outskirts</text>
+    </string>
+    <string id="st_vektor_underpass_dest_jup">
+        <text>at Jupiter Plant</text>
+    </string>
+    <string id="st_vektor_msg_underpass_exit_1">
+        <text>Barely made it out of the Pripyat-1 Underpass %s... Pitch dark down there, toxic fumes, and mutants everywhere — filters are nearly spent. Not going back without triple ammo.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_exit_2">
+        <text>Just emerged from the Pripyat-1 Underpass %s. What a meat grinder underground — had to fight through almost every tunnel to get out alive.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_exit_3">
+        <text>Finally breathing fresh air — crawled out of the Pripyat-1 Underpass %s. Pure hell down there; anyone heading through next, watch your corners.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_in_jup">
+        <text>Someone spotted a strange squad near Jupiter Plant — dark gear, no patches, moving fast and silent. They headed straight down into the Pripyat-1 Underpass.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_in_pri">
+        <text>An unidentified group in unmarked dark tactical gear was seen in Pripyat Outskirts. They descended into the Pripyat-1 Underpass shaft and vanished.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_out_jup">
+        <text>Unmarked heavily armed fighters in foreign gear just emerged from the Pripyat-1 Underpass at Jupiter Plant. Slipped between the buildings with complete radio silence.</text>
+    </string>
+    <string id="st_vektor_msg_underpass_isg_out_pri">
+        <text>Word from Pripyat Outskirts — an unknown squad with no insignia just came up out of the Pripyat-1 Underpass and disappeared into the apartment blocks.</text>
+    </string>
+</string_table>

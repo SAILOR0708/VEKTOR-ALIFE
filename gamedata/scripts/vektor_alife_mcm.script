@@ -1,0 +1,1090 @@
+-- ==============================================================================
+-- V.E.K.T.O.R. A-LIFE v1.0 (Modular, Standalone Anomaly 1.5.3)
+-- MODULE MCM: vektor_alife_mcm.script (Mod Configuration Menu)
+--   Автоматически подхватывается MCM (on_mcm_load) и синхронизирует настройки
+--   с vektor_alife_core.CONFIG в реальном времени без перезапуска игры.
+--   Полностью безопасен при отсутствии установленного MCM (используются дефолты).
+-- ==============================================================================
+
+-- Таблица соответствия путей MCM -> ключей vektor_alife_core.CONFIG
+local SETTINGS_MAP = {
+    { path = "vektor_alife/va_general/stalker_activity_scale_pct", key = "stalker_activity_scale_pct", kind = "track", min = 25, max = 250, scale = 1 },
+    { path = "vektor_alife/va_general/mutant_activity_scale_pct", key = "mutant_activity_scale_pct", kind = "track", min = 25, max = 250, scale = 1 },
+    { path = "vektor_alife/va_general/dynamic_multi_squad_chance", key = "dynamic_multi_squad_chance", kind = "track", min = 0, max = 100, scale = 1 },
+    { path = "vektor_alife/va_general/console_log_enabled", key = "console_log_enabled", kind = "check" },
+    { path = "vektor_alife/va_general/debug_map_hud_enabled", key = "debug_map_hud_enabled", kind = "check" },
+    { path = "vektor_alife/va_general/debug_map_hud_show_mutants", key = "debug_map_hud_show_mutants", kind = "check" },
+    { path = "vektor_alife/va_general/debug_map_hud_show_isg", key = "debug_map_hud_show_isg", kind = "check" },
+    { path = "vektor_alife/va_general/pda_raid_news_enabled", key = "pda_raid_news_enabled", kind = "check" },
+    { path = "vektor_alife/va_general/pda_news_filter", key = "pda_news_filter", kind = "list", min = 0, max = 2 },
+    { path = "vektor_alife/va_general/raid_hold_game_hours", key = "raid_hold_game_hours", kind = "track", min = 0.5, max = 12, scale = 1 },
+    { path = "vektor_alife/va_general/dynamic_hold_game_mins", key = "dynamic_hold_game_mins", kind = "track", min = 5, max = 120, scale = 1 },
+    { path = "vektor_alife/va_general/offline_raid_combat", key = "offline_raid_combat", kind = "check" },
+    { path = "vektor_alife/va_general/offline_combat_dist", key = "offline_combat_dist", kind = "track", min = 15, max = 80, scale = 1 },
+    { path = "vektor_alife/va_general/surge_shelter_enabled", key = "surge_shelter_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/exo_raid_enabled", key = "exo_raid_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/exo_raid_cd_days", key = "exo_raid_cooldown_sec", kind = "track", min = 1, max = 20, scale = 86400 },
+    { path = "vektor_alife/va_raids/exo_raid_shift_days", key = "exo_raid_shift_sec", kind = "track", min = 5, max = 30, scale = 86400 },
+    { path = "vektor_alife/va_raids/exo_raid_size", key = "exo_raid_size", kind = "track", min = 4, max = 14, scale = 1 },
+    { path = "vektor_alife/va_raids/exo_raid_force_skat_vis", key = "exo_raid_force_skat_vis", kind = "check" },
+    { path = "vektor_alife/va_raids/army_deadcity_enabled", key = "army_deadcity_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/army_deadcity_cd_days", key = "army_deadcity_cd_sec", kind = "track", min = 1, max = 20, scale = 86400 },
+    { path = "vektor_alife/va_raids/army_deadcity_sq_size", key = "army_deadcity_sq_size", kind = "track", min = 3, max = 10, scale = 1 },
+    { path = "vektor_alife/va_raids/army_marsh_enabled", key = "army_marsh_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/army_marsh_cd_days", key = "army_marsh_cd_sec", kind = "track", min = 1, max = 20, scale = 86400 },
+    { path = "vektor_alife/va_raids/army_marsh_sq_size", key = "army_marsh_sq_size", kind = "track", min = 3, max = 10, scale = 1 },
+    { path = "vektor_alife/va_raids/duty_raids_enabled", key = "duty_raids_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/duty_raids_cd_days", key = "duty_raids_cd_sec", kind = "track", min = 2, max = 25, scale = 86400 },
+    { path = "vektor_alife/va_raids/duty_raids_max_cycle_days", key = "duty_raids_max_cycle_sec", kind = "track", min = 5, max = 40, scale = 86400 },
+    { path = "vektor_alife/va_raids/duty_raids_max_sq", key = "duty_raids_max_sq", kind = "track", min = 1, max = 3, scale = 1 },
+    { path = "vektor_alife/va_raids/duty_raids_sq_size", key = "duty_raids_sq_size", kind = "track", min = 3, max = 10, scale = 1 },
+    { path = "vektor_alife/va_raids/freedom_counter_cd_hours", key = "freedom_counter_cd_sec", kind = "track", min = 2, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_raids/freedom_ops_enabled", key = "freedom_ops_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/freedom_ops_cd_days", key = "freedom_ops_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/freedom_aw_ambush_enabled", key = "freedom_aw_ambush_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/freedom_duty_ambush_enabled", key = "freedom_duty_ambush_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/freedom_duty_ambush_cd_hours", key = "freedom_duty_ambush_cd_sec", kind = "track", min = 2, max = 48, scale = 3600 },
+    { path = "vektor_alife/va_raids/merc_bounty_enabled", key = "merc_bounty_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/merc_bounty_min_rank", key = "merc_bounty_min_rank", kind = "track", min = 1000, max = 30000, scale = 1 },
+    { path = "vektor_alife/va_raids/merc_bounty_cd_days", key = "merc_bounty_cd_sec", kind = "track", min = 1, max = 21, scale = 86400 },
+    { path = "vektor_alife/va_raids/merc_bounty_chance", key = "merc_bounty_chance", kind = "track", min = 10, max = 100, scale = 1 },
+    { path = "vektor_alife/va_raids/merc_bounty_sq_size", key = "merc_bounty_sq_size", kind = "track", min = 2, max = 8, scale = 1 },
+    { path = "vektor_alife/va_raids/merc_legend_hunt_enabled", key = "merc_legend_hunt_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/merc_legend_cd_days", key = "merc_legend_cd_sec", kind = "track", min = 1, max = 15, scale = 86400 },
+    { path = "vektor_alife/va_raids/merc_exile_max_sq", key = "merc_exile_max_sq", kind = "track", min = 1, max = 6, scale = 1 },
+    { path = "vektor_alife/va_raids/merc_limansk_enabled", key = "merc_limansk_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/merc_limansk_cd_days", key = "merc_limansk_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/lab_descent_enabled", key = "lab_descent_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/lab_inside_hold_hours", key = "lab_inside_hold_hours", kind = "track", min = 1, max = 12, scale = 1 },
+    { path = "vektor_alife/va_raids/lab_raids_max_cycle_days", key = "lab_raids_max_cycle_sec", kind = "track", min = 7, max = 60, scale = 86400 },
+    { path = "vektor_alife/va_raids/merc_labs_enabled", key = "merc_labs_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/merc_labs_cd_days", key = "merc_labs_cd_sec", kind = "track", min = 2, max = 20, scale = 86400 },
+    { path = "vektor_alife/va_raids/duty_labs_enabled", key = "duty_labs_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/duty_labs_cd_days", key = "duty_labs_cd_sec", kind = "track", min = 2, max = 20, scale = 86400 },
+    { path = "vektor_alife/va_raids/isg_labs_enabled", key = "isg_labs_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/isg_labs_cd_days", key = "isg_labs_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/csky_x8_enabled", key = "csky_x8_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/csky_x8_cd_days", key = "csky_x8_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/bandit_ops_enabled", key = "bandit_ops_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/bandit_ambush_cd_days", key = "bandit_ambush_cd_sec", kind = "track", min = 1, max = 10, scale = 86400 },
+    { path = "vektor_alife/va_raids/bandit_night_cd_hours", key = "bandit_night_cd_sec", kind = "track", min = 6, max = 96, scale = 3600 },
+    { path = "vektor_alife/va_raids/bandit_night_max_sq", key = "bandit_night_max_sq", kind = "track", min = 1, max = 4, scale = 1 },
+    { path = "vektor_alife/va_raids/monolith_crusade_enabled", key = "monolith_crusade_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/monolith_crusade_cd_days", key = "monolith_crusade_cd_sec", kind = "track", min = 1, max = 30, scale = 86400 },
+    { path = "vektor_alife/va_raids/monolith_crusade_sq_size", key = "monolith_crusade_sq_size", kind = "track", min = 4, max = 15, scale = 1 },
+    { path = "vektor_alife/va_raids/monolith_radar_garrison_enabled", key = "monolith_radar_garrison_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/monolith_radar_garrison_cd_days", key = "monolith_radar_garrison_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/monolith_cnpp_hunter_enabled", key = "monolith_cnpp_hunter_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/monolith_cnpp_hunter_cd_days", key = "monolith_cnpp_hunter_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/monolith_limansk_enabled", key = "monolith_limansk_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/monolith_limansk_cd_days", key = "monolith_limansk_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_raids/sin_ops_enabled", key = "sin_ops_enabled", kind = "check" },
+    { path = "vektor_alife/va_raids/sin_night_cd_days", key = "sin_night_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_tactics/greed_enabled", key = "greed_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/greed_npc_vs_npc_enabled", key = "greed_npc_vs_npc_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/greed_base_chance", key = "greed_base_chance", kind = "track", min = 5, max = 100, scale = 1 },
+    { path = "vektor_alife/va_tactics/greed_min_money", key = "greed_min_money", kind = "track", min = 5000, max = 150000, scale = 1 },
+    { path = "vektor_alife/va_tactics/greed_witness_radius", key = "greed_witness_radius", kind = "track", min = 20, max = 100, scale = 1 },
+    { path = "vektor_alife/va_tactics/greed_base_safe_radius", key = "greed_base_safe_radius", kind = "track", min = 20, max = 120, scale = 1 },
+    { path = "vektor_alife/va_tactics/greed_send_pda_warning", key = "greed_send_pda_warning", kind = "check" },
+    { path = "vektor_alife/va_tactics/urban_sweep_enabled", key = "urban_sweep_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/vultures_enabled", key = "vultures_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/protect_actor_loot", key = "protect_actor_loot", kind = "check" },
+    { path = "vektor_alife/va_tactics/protect_actor_loot_dist", key = "protect_actor_loot_dist", kind = "track", min = 15, max = 150, scale = 1 },
+    { path = "vektor_alife/va_tactics/allied_sos_enabled", key = "allied_sos_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/sos_only_actor_faction", key = "sos_only_actor_faction", kind = "check" },
+    { path = "vektor_alife/va_tactics/base_post_alert_enabled", key = "base_post_alert_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/base_post_alert_dist", key = "base_post_alert_dist", kind = "track", min = 15, max = 90, scale = 1 },
+    { path = "vektor_alife/va_tactics/snitch_enabled", key = "snitch_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/snitch_min_money", key = "snitch_min_money", kind = "track", min = 10000, max = 250000, scale = 1 },
+    { path = "vektor_alife/va_tactics/snitch_chance", key = "snitch_chance", kind = "track", min = 5, max = 100, scale = 1 },
+    { path = "vektor_alife/va_tactics/guard_rotation_enabled", key = "guard_rotation_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/guard_post_shift_hours", key = "guard_post_shift_sec", kind = "track", min = 2, max = 12, scale = 3600 },
+    { path = "vektor_alife/va_tactics/guard_squad_relief_hours", key = "guard_squad_relief_sec", kind = "track", min = 4, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_tactics/exo_north_migration_enabled", key = "exo_north_migration_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/rad_sickness_enabled", key = "rad_sickness_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/rad_sickness_threshold", key = "rad_sickness_threshold", kind = "track", min = 40, max = 250, scale = 1 },
+    { path = "vektor_alife/va_tactics/rad_sickness_recovery_cd_mins", key = "rad_sickness_recovery_cd_ms", kind = "track", min = 1, max = 30, scale = 60000 },
+    { path = "vektor_alife/va_tactics/rad_sickness_pda_news", key = "rad_sickness_pda_news", kind = "check" },
+    { path = "vektor_alife/va_tactics/dynamics_enabled", key = "dynamics_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/dynamics_hotspots_enabled", key = "dynamics_hotspots_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/dynamics_hotspot_ttl_hours", key = "dynamics_hotspot_ttl_sec", kind = "track", min = 6, max = 48, scale = 3600 },
+    { path = "vektor_alife/va_tactics/dynamics_surge_waves_enabled", key = "dynamics_surge_waves_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/dynamics_surge_wave_hours", key = "dynamics_surge_wave_hours", kind = "track", min = 1, max = 12, scale = 1 },
+    { path = "vektor_alife/va_tactics/dynamics_retreat_enabled", key = "dynamics_retreat_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/dynamics_retreat_chance", key = "dynamics_retreat_chance", kind = "track", min = 0, max = 100, scale = 1 },
+    { path = "vektor_alife/va_tactics/dynamics_retreat_base_max_npcs", key = "dynamics_retreat_base_max_npcs", kind = "track", min = 4, max = 30, scale = 1 },
+    { path = "vektor_alife/va_tactics/dynamics_investigators_enabled", key = "dynamics_investigators_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/dynamics_investigators_max_squads", key = "dynamics_investigators_max_squads", kind = "track", min = 1, max = 7, scale = 1 },
+    { path = "vektor_alife/va_tactics/dynamics_pda_news", key = "dynamics_pda_news", kind = "check" },
+    { path = "vektor_alife/va_tactics/living_stalkers_enabled", key = "living_stalkers_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/living_camp_acts_enabled", key = "living_camp_acts_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/living_supply_run_enabled", key = "living_supply_run_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/living_medic_evac_enabled", key = "living_medic_evac_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/living_danger_evade_enabled", key = "living_danger_evade_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/living_combat_assist_enabled", key = "living_combat_assist_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/disguise_enabled", key = "disguise_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/disguise_merc_bounty_chance", key = "disguise_merc_bounty_chance", kind = "track", min = 0, max = 100, scale = 1 },
+    { path = "vektor_alife/va_tactics/disguise_isg_labs_enabled", key = "disguise_isg_labs_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/disguise_base_spy_enabled", key = "disguise_base_spy_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/disguise_base_spy_cd_days", key = "disguise_base_spy_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_tactics/disguise_guard_detect_enabled", key = "disguise_guard_detect_enabled", kind = "check" },
+    { path = "vektor_alife/va_tactics/disguise_pda_news_enabled", key = "disguise_pda_news_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/art_hunt_enabled", key = "art_hunt_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/art_hunt_max_squads", key = "art_hunt_max_squads", kind = "track", min = 1, max = 16, scale = 1 },
+    { path = "vektor_alife/va_routines/art_hunt_max_per_level", key = "art_hunt_max_per_level", kind = "track", min = 1, max = 5, scale = 1 },
+    { path = "vektor_alife/va_routines/art_hunt_find_chance", key = "art_hunt_find_chance", kind = "track", min = 1, max = 90, scale = 1 },
+    { path = "vektor_alife/va_routines/art_hunt_actor_safe_dist", key = "art_hunt_actor_safe_dist", kind = "track", min = 10, max = 120, scale = 1 },
+    { path = "vektor_alife/va_routines/art_hunt_squad_cd_hours", key = "art_hunt_squad_cd_sec", kind = "track", min = 1, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_routines/art_hunt_issue_detector", key = "art_hunt_issue_detector", kind = "check" },
+    { path = "vektor_alife/va_routines/art_hunt_pda_news", key = "art_hunt_pda_news", kind = "check" },
+    { path = "vektor_alife/va_routines/bandit_racket_enabled", key = "bandit_racket_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/bandit_racket_max_squads", key = "bandit_racket_max_squads", kind = "track", min = 1, max = 10, scale = 1 },
+    { path = "vektor_alife/va_routines/mutant_hunt_enabled", key = "mutant_hunt_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/mutant_hunt_max_squads", key = "mutant_hunt_max_squads", kind = "track", min = 1, max = 14, scale = 1 },
+    { path = "vektor_alife/va_routines/mutant_hunt_max_per_level", key = "mutant_hunt_max_per_level", kind = "track", min = 1, max = 5, scale = 1 },
+    { path = "vektor_alife/va_routines/mutant_hunt_trophy_chance", key = "mutant_hunt_trophy_chance", kind = "track", min = 10, max = 100, scale = 1 },
+    { path = "vektor_alife/va_routines/mutant_hunt_squad_cd_hours", key = "mutant_hunt_squad_cd_sec", kind = "track", min = 1, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_routines/mutant_hunt_pda_news", key = "mutant_hunt_pda_news", kind = "check" },
+    { path = "vektor_alife/va_routines/recon_enabled", key = "recon_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/recon_max_squads", key = "recon_max_squads", kind = "track", min = 1, max = 14, scale = 1 },
+    { path = "vektor_alife/va_routines/recon_max_per_level", key = "recon_max_per_level", kind = "track", min = 1, max = 5, scale = 1 },
+    { path = "vektor_alife/va_routines/recon_points_min", key = "recon_points_min", kind = "track", min = 1, max = 4, scale = 1 },
+    { path = "vektor_alife/va_routines/recon_points_max", key = "recon_points_max", kind = "track", min = 1, max = 5, scale = 1 },
+    { path = "vektor_alife/va_routines/recon_point_hold_mins", key = "recon_point_hold_sec", kind = "track", min = 5, max = 60, scale = 60 },
+    { path = "vektor_alife/va_routines/recon_scan_radius", key = "recon_scan_radius", kind = "track", min = 50, max = 250, scale = 1 },
+    { path = "vektor_alife/va_routines/recon_squad_cd_hours", key = "recon_squad_cd_sec", kind = "track", min = 1, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_routines/recon_pda_news", key = "recon_pda_news", kind = "check" },
+    { path = "vektor_alife/va_routines/night_rest_enabled", key = "night_rest_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/night_rest_start_hour", key = "night_rest_start_hour", kind = "track", min = 19, max = 23, scale = 1 },
+    { path = "vektor_alife/va_routines/night_rest_end_hour", key = "night_rest_end_hour", kind = "track", min = 4, max = 9, scale = 1 },
+    { path = "vektor_alife/va_routines/night_rest_max_squads", key = "night_rest_max_squads", kind = "track", min = 2, max = 24, scale = 1 },
+    { path = "vektor_alife/va_routines/night_rest_sleep_enabled", key = "night_rest_sleep_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/night_rest_ambient_sleep", key = "night_rest_ambient_sleep", kind = "check" },
+    { path = "vektor_alife/va_routines/night_rest_light_campfire", key = "night_rest_light_campfire", kind = "check" },
+    { path = "vektor_alife/va_routines/night_hunt_enabled", key = "night_hunt_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/night_hunt_max_squads", key = "night_hunt_max_squads", kind = "track", min = 0, max = 16, scale = 1 },
+    { path = "vektor_alife/va_routines/day_rest_enabled", key = "day_rest_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/day_rest_max_squads", key = "day_rest_max_squads", kind = "track", min = 1, max = 20, scale = 1 },
+    { path = "vektor_alife/va_routines/day_rest_max_per_level", key = "day_rest_max_per_level", kind = "track", min = 1, max = 6, scale = 1 },
+    { path = "vektor_alife/va_routines/day_rest_hold_mins", key = "day_rest_hold_sec", kind = "track", min = 20, max = 240, scale = 60 },
+    { path = "vektor_alife/va_routines/day_rest_squad_cd_hours", key = "day_rest_squad_cd_sec", kind = "track", min = 1, max = 16, scale = 3600 },
+    { path = "vektor_alife/va_routines/day_rest_light_campfire", key = "day_rest_light_campfire", kind = "check" },
+    { path = "vektor_alife/va_routines/camp_corpse_drag_enabled", key = "camp_corpse_drag_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/npc_trade_enabled", key = "npc_trade_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/npc_trade_max_dist", key = "npc_trade_max_dist", kind = "track", min = 5, max = 30, scale = 1 },
+    { path = "vektor_alife/va_routines/npc_trade_chance", key = "npc_trade_chance", kind = "track", min = 10, max = 100, scale = 1 },
+    { path = "vektor_alife/va_routines/npc_trade_npc_cd_hours", key = "npc_trade_npc_cd_sec", kind = "track", min = 1, max = 12, scale = 3600 },
+    { path = "vektor_alife/va_routines/npc_trade_pda_news", key = "npc_trade_pda_news", kind = "check" },
+    { path = "vektor_alife/va_routines/npc_loot_cleanup_enabled", key = "npc_loot_cleanup_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/career_enabled", key = "career_enabled", kind = "check" },
+    { path = "vektor_alife/va_routines/career_points_needed", key = "career_points_needed", kind = "track", min = 6, max = 30, scale = 1 },
+    { path = "vektor_alife/va_routines/career_daily_cap", key = "career_daily_cap", kind = "track", min = 1, max = 5, scale = 1 },
+    { path = "vektor_alife/va_routines/career_north_push", key = "career_north_push", kind = "check" },
+    { path = "vektor_alife/va_routines/career_pda_news", key = "career_pda_news", kind = "check" },
+    { path = "vektor_alife/va_mutants/mutants_management_enabled", key = "mutants_management_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/predator_hunt_enabled", key = "predator_hunt_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/predator_hunt_actor_enabled", key = "predator_hunt_actor_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/predator_hunt_max_squads", key = "predator_hunt_max_squads", kind = "track", min = 1, max = 25, scale = 1 },
+    { path = "vektor_alife/va_mutants/predator_hunt_max_per_level", key = "predator_hunt_max_per_level", kind = "track", min = 1, max = 6, scale = 1 },
+    { path = "vektor_alife/va_mutants/predator_hunt_actor_cd_hours", key = "predator_hunt_actor_cd_sec", kind = "track", min = 0, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_mutants/predator_hunt_pda_news", key = "predator_hunt_pda_news", kind = "check" },
+    { path = "vektor_alife/va_mutants/mutant_ecosystem_enabled", key = "mutant_ecosystem_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/mutant_food_chain_hunt_enabled", key = "mutant_food_chain_hunt_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/mutant_prey_flee_enabled", key = "mutant_prey_flee_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/mutant_satiety_hold_mins", key = "mutant_satiety_hold_mins", kind = "track", min = 5, max = 60, scale = 1 },
+    { path = "vektor_alife/va_mutants/mutant_offline_clash_enabled", key = "mutant_offline_clash_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/pripyat_bs_enabled", key = "pripyat_bs_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/pripyat_bs_lairs_central", key = "pripyat_bs_lairs_central", kind = "track", min = 0, max = 4, scale = 1 },
+    { path = "vektor_alife/va_mutants/pripyat_bs_lairs_outskirts", key = "pripyat_bs_lairs_outskirts", kind = "track", min = 0, max = 5, scale = 1 },
+    { path = "vektor_alife/va_mutants/pripyat_bs_respawn_cd_days", key = "pripyat_bs_respawn_cd_sec", kind = "track", min = 1, max = 14, scale = 86400 },
+    { path = "vektor_alife/va_mutants/pripyat_bs_wake_dist", key = "pripyat_bs_wake_dist", kind = "track", min = 10, max = 45, scale = 1 },
+    { path = "vektor_alife/va_mutants/pripyat_bs_indoor_wake_dist", key = "pripyat_bs_indoor_wake_dist", kind = "track", min = 15, max = 60, scale = 1 },
+    { path = "vektor_alife/va_mutants/sickness_enabled", key = "sickness_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/sickness_psi_combat_sec", key = "sickness_psi_combat_sec", kind = "track", min = 5, max = 30, scale = 1 },
+    { path = "vektor_alife/va_mutants/sickness_max_active", key = "sickness_max_active", kind = "track", min = 1, max = 8, scale = 1 },
+    { path = "vektor_alife/va_mutants/sickness_pda_news", key = "sickness_pda_news", kind = "check" },
+    { path = "vektor_alife/va_mutants/controller_escort_enabled", key = "controller_escort_enabled", kind = "check" },
+    { path = "vektor_alife/va_mutants/controller_escort_chance", key = "controller_escort_chance", kind = "track", min = 0, max = 100, scale = 1 },
+    { path = "vektor_alife/va_mutants/sin_mutants_neutral", key = "sin_mutants_neutral", kind = "check" },
+    { path = "vektor_alife/va_traders/trader_contracts_enabled", key = "trader_contracts_enabled", kind = "check" },
+    { path = "vektor_alife/va_traders/trader_contract_max_squads", key = "trader_contract_max_squads", kind = "track", min = 1, max = 25, scale = 1 },
+    { path = "vektor_alife/va_traders/trader_contract_max_per_level", key = "trader_contract_max_per_level", kind = "track", min = 1, max = 8, scale = 1 },
+    { path = "vektor_alife/va_traders/trader_contract_online_priority", key = "trader_contract_online_priority", kind = "check" },
+    { path = "vektor_alife/va_traders/trader_contract_allow_offline", key = "trader_contract_allow_offline", kind = "check" },
+    { path = "vektor_alife/va_traders/trader_contract_art_chance", key = "trader_contract_art_chance", kind = "track", min = 5, max = 95, scale = 1 },
+    { path = "vektor_alife/va_traders/trader_contract_max_dur_hours", key = "trader_contract_max_dur_sec", kind = "track", min = 2, max = 12, scale = 3600 },
+    { path = "vektor_alife/va_traders/trader_contract_squad_cd_hours", key = "trader_contract_squad_cd_sec", kind = "track", min = 2, max = 24, scale = 3600 },
+    { path = "vektor_alife/va_traders/trader_contract_pda_news", key = "trader_contract_pda_news", kind = "check" },
+    { path = "vektor_alife/va_events/north_gold_rush_enabled", key = "north_gold_rush_enabled", kind = "check" },
+    { path = "vektor_alife/va_events/north_gold_rush_delay_hours", key = "north_gold_rush_delay_sec", kind = "track", min = 1, max = 72, scale = 3600 },
+    { path = "vektor_alife/va_events/north_gold_rush_sq_size", key = "north_gold_rush_sq_size", kind = "track", min = 3, max = 8, scale = 1 },
+    { path = "vektor_alife/va_events/north_gold_rush_seva_cnt", key = "north_gold_rush_seva_cnt", kind = "track", min = 0, max = 8, scale = 1 },
+    { path = "vektor_alife/va_events/pripyat_expeditions_enabled", key = "pripyat_expeditions_enabled", kind = "check" },
+    { path = "vektor_alife/va_events/pripyat_expeditions_max_sq", key = "pripyat_expeditions_max_sq", kind = "track", min = 1, max = 8, scale = 1 },
+    { path = "vektor_alife/va_events/pripyat_expeditions_cd_hours", key = "pripyat_expeditions_cd_sec", kind = "track", min = 2, max = 48, scale = 3600 },
+}
+
+function on_mcm_load()
+    local op = {
+        id = "vektor_alife",
+        gr = {
+            { id = "va_general", sh = true, gr = {
+                { id = "title_gen_scale", type = "title", text = "ui_mcm_vektor_alife_title_gen_scale", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "stalker_activity_scale_pct", type = "track", val = 2, min = 25, max = 250, step = 25, def = 100 },
+                { id = "mutant_activity_scale_pct", type = "track", val = 2, min = 25, max = 250, step = 25, def = 100 },
+                { id = "dynamic_multi_squad_chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = 70 },
+                { id = "line_va_general_maint", type = "line" },
+                { id = "title_gen_maintenance", type = "title", text = "ui_mcm_vektor_alife_title_gen_maintenance", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "reset_all_to_defaults", type = "check", val = 1, def = false },
+                { id = "line_va_general_scale", type = "line" },
+                { id = "title_gen_core", type = "title", text = "ui_mcm_vektor_alife_title_gen_core", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "console_log_enabled", type = "check", val = 1, def = true },
+                { id = "debug_map_hud_enabled", type = "check", val = 1, def = false },
+                { id = "debug_map_hud_show_mutants", type = "check", val = 1, def = true },
+                { id = "debug_map_hud_show_isg", type = "check", val = 1, def = false },
+                { id = "pda_raid_news_enabled", type = "check", val = 1, def = true },
+                { id = "pda_news_filter", type = "list", val = 2, def = 0, content = {
+                    { 0, "va_news_all" },
+                    { 1, "va_news_friendly" },
+                    { 2, "va_news_own" },
+                } },
+                { id = "line_va_general_1", type = "line" },
+                { id = "title_gen_alife", type = "title", text = "ui_mcm_vektor_alife_title_gen_alife", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "raid_hold_game_hours", type = "track", val = 2, min = 0.5, max = 12, step = 0.5, def = 2 },
+                { id = "dynamic_hold_game_mins", type = "track", val = 2, min = 5, max = 120, step = 5, def = 20 },
+                { id = "offline_raid_combat", type = "check", val = 1, def = true },
+                { id = "offline_combat_dist", type = "track", val = 2, min = 15, max = 80, step = 5, def = 30 },
+                { id = "surge_shelter_enabled", type = "check", val = 1, def = true },
+            } },
+            { id = "va_raids", sh = true, gr = {
+                { id = "title_raids_army", type = "title", text = "ui_mcm_vektor_alife_title_raids_army", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "exo_raid_enabled", type = "check", val = 1, def = true },
+                { id = "exo_raid_cd_days", type = "track", val = 2, min = 1, max = 20, step = 1, def = 5 },
+                { id = "exo_raid_shift_days", type = "track", val = 2, min = 5, max = 30, step = 1, def = 15 },
+                { id = "exo_raid_size", type = "track", val = 2, min = 4, max = 14, step = 1, def = 10 },
+                { id = "exo_raid_force_skat_vis", type = "check", val = 1, def = true },
+                { id = "army_deadcity_enabled", type = "check", val = 1, def = true },
+                { id = "army_deadcity_cd_days", type = "track", val = 2, min = 1, max = 20, step = 1, def = 5 },
+                { id = "army_deadcity_sq_size", type = "track", val = 2, min = 3, max = 10, step = 1, def = 6 },
+                { id = "army_marsh_enabled", type = "check", val = 1, def = true },
+                { id = "army_marsh_cd_days", type = "track", val = 2, min = 1, max = 20, step = 1, def = 5 },
+                { id = "army_marsh_sq_size", type = "track", val = 2, min = 3, max = 10, step = 1, def = 5 },
+                { id = "line_va_raids_1", type = "line" },
+                { id = "title_raids_duty_freedom", type = "title", text = "ui_mcm_vektor_alife_title_raids_duty_freedom", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "duty_raids_enabled", type = "check", val = 1, def = true },
+                { id = "duty_raids_cd_days", type = "track", val = 2, min = 2, max = 25, step = 1, def = 10 },
+                { id = "duty_raids_max_cycle_days", type = "track", val = 2, min = 5, max = 40, step = 1, def = 20 },
+                { id = "duty_raids_max_sq", type = "track", val = 2, min = 1, max = 3, step = 1, def = 2 },
+                { id = "duty_raids_sq_size", type = "track", val = 2, min = 3, max = 10, step = 1, def = 6 },
+                { id = "freedom_counter_cd_hours", type = "track", val = 2, min = 2, max = 24, step = 1, def = 6 },
+                { id = "freedom_ops_enabled", type = "check", val = 1, def = true },
+                { id = "freedom_ops_cd_days", type = "track", val = 2, min = 1, max = 14, step = 0.5, def = 2.5 },
+                { id = "freedom_aw_ambush_enabled", type = "check", val = 1, def = true },
+                { id = "freedom_duty_ambush_enabled", type = "check", val = 1, def = true },
+                { id = "freedom_duty_ambush_cd_hours", type = "track", val = 2, min = 2, max = 48, step = 2, def = 12 },
+                { id = "line_va_raids_2", type = "line" },
+                { id = "title_raids_mercs", type = "title", text = "ui_mcm_vektor_alife_title_raids_mercs", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "merc_bounty_enabled", type = "check", val = 1, def = true },
+                { id = "merc_bounty_min_rank", type = "track", val = 2, min = 1000, max = 30000, step = 1000, def = 4000 },
+                { id = "merc_bounty_cd_days", type = "track", val = 2, min = 1, max = 21, step = 1, def = 2 },
+                { id = "merc_bounty_chance", type = "track", val = 2, min = 10, max = 100, step = 5, def = 70 },
+                { id = "merc_bounty_sq_size", type = "track", val = 2, min = 2, max = 8, step = 1, def = 4 },
+                { id = "merc_legend_hunt_enabled", type = "check", val = 1, def = true },
+                { id = "merc_legend_cd_days", type = "track", val = 2, min = 1, max = 15, step = 1, def = 2 },
+                { id = "merc_exile_max_sq", type = "track", val = 2, min = 1, max = 6, step = 1, def = 3 },
+                { id = "merc_limansk_enabled", type = "check", val = 1, def = true },
+                { id = "merc_limansk_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 2 },
+                { id = "line_va_raids_3", type = "line" },
+                { id = "title_raids_labs", type = "title", text = "ui_mcm_vektor_alife_title_raids_labs", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "lab_descent_enabled", type = "check", val = 1, def = true },
+                { id = "lab_inside_hold_hours", type = "track", val = 2, min = 1, max = 12, step = 0.5, def = 6 },
+                { id = "lab_raids_max_cycle_days", type = "track", val = 2, min = 7, max = 60, step = 1, def = 12 },
+                { id = "merc_labs_enabled", type = "check", val = 1, def = true },
+                { id = "merc_labs_cd_days", type = "track", val = 2, min = 2, max = 20, step = 1, def = 8 },
+                { id = "duty_labs_enabled", type = "check", val = 1, def = true },
+                { id = "duty_labs_cd_days", type = "track", val = 2, min = 2, max = 20, step = 1, def = 7 },
+                { id = "isg_labs_enabled", type = "check", val = 1, def = true },
+                { id = "isg_labs_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 1 },
+                { id = "csky_x8_enabled", type = "check", val = 1, def = true },
+                { id = "csky_x8_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 5 },
+                { id = "line_va_raids_4", type = "line" },
+                { id = "title_raids_other", type = "title", text = "ui_mcm_vektor_alife_title_raids_other", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "bandit_ops_enabled", type = "check", val = 1, def = true },
+                { id = "bandit_ambush_cd_days", type = "track", val = 2, min = 1, max = 10, step = 1, def = 2 },
+                { id = "bandit_night_cd_hours", type = "track", val = 2, min = 6, max = 96, step = 6, def = 18 },
+                { id = "bandit_night_max_sq", type = "track", val = 2, min = 1, max = 4, step = 1, def = 2 },
+                { id = "monolith_crusade_enabled", type = "check", val = 1, def = true },
+                { id = "monolith_crusade_cd_days", type = "track", val = 2, min = 1, max = 30, step = 1, def = 10 },
+                { id = "monolith_crusade_sq_size", type = "track", val = 2, min = 4, max = 15, step = 1, def = 10 },
+                { id = "monolith_radar_garrison_enabled", type = "check", val = 1, def = true },
+                { id = "monolith_radar_garrison_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 3 },
+                { id = "monolith_cnpp_hunter_enabled", type = "check", val = 1, def = true },
+                { id = "monolith_cnpp_hunter_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 5 },
+                { id = "monolith_limansk_enabled", type = "check", val = 1, def = true },
+                { id = "monolith_limansk_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 3 },
+                { id = "sin_ops_enabled", type = "check", val = 1, def = true },
+                { id = "sin_night_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 3 },
+            } },
+            { id = "va_tactics", sh = true, gr = {
+                { id = "title_tac_greed", type = "title", text = "ui_mcm_vektor_alife_title_tac_greed", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "greed_enabled", type = "check", val = 1, def = true },
+                { id = "greed_npc_vs_npc_enabled", type = "check", val = 1, def = true },
+                { id = "greed_base_chance", type = "track", val = 2, min = 5, max = 100, step = 5, def = 50 },
+                { id = "greed_min_money", type = "track", val = 2, min = 5000, max = 150000, step = 5000, def = 20000 },
+                { id = "greed_witness_radius", type = "track", val = 2, min = 20, max = 100, step = 5, def = 45 },
+                { id = "greed_base_safe_radius", type = "track", val = 2, min = 20, max = 120, step = 5, def = 45 },
+                { id = "greed_send_pda_warning", type = "check", val = 1, def = true },
+                { id = "line_va_tactics_1", type = "line" },
+                { id = "title_tac_live", type = "title", text = "ui_mcm_vektor_alife_title_tac_live", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "urban_sweep_enabled", type = "check", val = 1, def = true },
+                { id = "vultures_enabled", type = "check", val = 1, def = true },
+                { id = "protect_actor_loot", type = "check", val = 1, def = true },
+                { id = "protect_actor_loot_dist", type = "track", val = 2, min = 15, max = 150, step = 5, def = 65 },
+                { id = "allied_sos_enabled", type = "check", val = 1, def = true },
+                { id = "sos_only_actor_faction", type = "check", val = 1, def = true },
+                { id = "base_post_alert_enabled", type = "check", val = 1, def = true },
+                { id = "base_post_alert_dist", type = "track", val = 2, min = 15, max = 90, step = 5, def = 45 },
+                { id = "snitch_enabled", type = "check", val = 1, def = true },
+                { id = "snitch_min_money", type = "track", val = 2, min = 10000, max = 250000, step = 10000, def = 50000 },
+                { id = "snitch_chance", type = "track", val = 2, min = 5, max = 100, step = 5, def = 45 },
+                { id = "line_va_tactics_2", type = "line" },
+                { id = "title_tac_rotation_rad", type = "title", text = "ui_mcm_vektor_alife_title_tac_rotation_rad", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "guard_rotation_enabled", type = "check", val = 1, def = true },
+                { id = "guard_post_shift_hours", type = "track", val = 2, min = 2, max = 12, step = 1, def = 6 },
+                { id = "guard_squad_relief_hours", type = "track", val = 2, min = 4, max = 24, step = 2, def = 12 },
+                { id = "exo_north_migration_enabled", type = "check", val = 1, def = true },
+                { id = "rad_sickness_enabled", type = "check", val = 1, def = true },
+                { id = "rad_sickness_threshold", type = "track", val = 2, min = 40, max = 250, step = 10, def = 100 },
+                { id = "rad_sickness_recovery_cd_mins", type = "track", val = 2, min = 1, max = 30, step = 1, def = 2 },
+                { id = "rad_sickness_pda_news", type = "check", val = 1, def = true },
+                { id = "line_va_tactics_3", type = "line" },
+                { id = "title_tac_dynamics", type = "title", text = "ui_mcm_vektor_alife_title_tac_dynamics", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "dynamics_enabled", type = "check", val = 1, def = true },
+                { id = "dynamics_hotspots_enabled", type = "check", val = 1, def = true },
+                { id = "dynamics_hotspot_ttl_hours", type = "track", val = 2, min = 6, max = 48, step = 2, def = 18 },
+                { id = "dynamics_surge_waves_enabled", type = "check", val = 1, def = true },
+                { id = "dynamics_surge_wave_hours", type = "track", val = 2, min = 1, max = 12, step = 1, def = 4 },
+                { id = "dynamics_retreat_enabled", type = "check", val = 1, def = true },
+                { id = "dynamics_retreat_chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = 30 },
+                { id = "dynamics_retreat_base_max_npcs", type = "track", val = 2, min = 4, max = 30, step = 1, def = 15 },
+                { id = "dynamics_investigators_enabled", type = "check", val = 1, def = true },
+                { id = "dynamics_investigators_max_squads", type = "track", val = 2, min = 1, max = 7, step = 1, def = 3 },
+                { id = "dynamics_pda_news", type = "check", val = 1, def = true },
+                { id = "line_va_tactics_living", type = "line" },
+                { id = "title_tac_living", type = "title", text = "ui_mcm_vektor_alife_title_tac_living", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "living_stalkers_enabled", type = "check", val = 1, def = true },
+                { id = "living_camp_acts_enabled", type = "check", val = 1, def = true },
+                { id = "living_supply_run_enabled", type = "check", val = 1, def = true },
+                { id = "living_medic_evac_enabled", type = "check", val = 1, def = true },
+                { id = "living_danger_evade_enabled", type = "check", val = 1, def = true },
+                { id = "living_combat_assist_enabled", type = "check", val = 1, def = true },
+                { id = "line_va_tactics_4", type = "line" },
+                { id = "title_tac_disguise", type = "title", text = "ui_mcm_vektor_alife_title_tac_disguise", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "disguise_enabled", type = "check", val = 1, def = true },
+                { id = "disguise_merc_bounty_chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = 100 },
+                { id = "disguise_isg_labs_enabled", type = "check", val = 1, def = true },
+                { id = "disguise_base_spy_enabled", type = "check", val = 1, def = true },
+                { id = "disguise_base_spy_cd_days", type = "track", val = 2, min = 1, max = 14, step = 1, def = 4 },
+                { id = "disguise_guard_detect_enabled", type = "check", val = 1, def = true },
+                { id = "disguise_pda_news_enabled", type = "check", val = 1, def = true },
+            } },
+            { id = "va_routines", sh = true, gr = {
+                { id = "title_rt_art", type = "title", text = "ui_mcm_vektor_alife_title_rt_art", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "art_hunt_enabled", type = "check", val = 1, def = true },
+                { id = "art_hunt_max_squads", type = "track", val = 2, min = 1, max = 16, step = 1, def = 8 },
+                { id = "art_hunt_max_per_level", type = "track", val = 2, min = 1, max = 5, step = 1, def = 2 },
+                { id = "art_hunt_find_chance", type = "track", val = 2, min = 1, max = 90, step = 1, def = 5 },
+                { id = "art_hunt_actor_safe_dist", type = "track", val = 2, min = 10, max = 120, step = 5, def = 40 },
+                { id = "art_hunt_squad_cd_hours", type = "track", val = 2, min = 1, max = 24, step = 1, def = 6 },
+                { id = "art_hunt_issue_detector", type = "check", val = 1, def = true },
+                { id = "art_hunt_pda_news", type = "check", val = 1, def = true },
+                { id = "bandit_racket_enabled", type = "check", val = 1, def = true },
+                { id = "bandit_racket_max_squads", type = "track", val = 2, min = 1, max = 10, step = 1, def = 4 },
+                { id = "line_va_routines_1", type = "line" },
+                { id = "title_rt_mutant", type = "title", text = "ui_mcm_vektor_alife_title_rt_mutant", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "mutant_hunt_enabled", type = "check", val = 1, def = true },
+                { id = "mutant_hunt_max_squads", type = "track", val = 2, min = 1, max = 14, step = 1, def = 6 },
+                { id = "mutant_hunt_max_per_level", type = "track", val = 2, min = 1, max = 5, step = 1, def = 2 },
+                { id = "mutant_hunt_trophy_chance", type = "track", val = 2, min = 10, max = 100, step = 5, def = 70 },
+                { id = "mutant_hunt_squad_cd_hours", type = "track", val = 2, min = 1, max = 24, step = 1, def = 5 },
+                { id = "mutant_hunt_pda_news", type = "check", val = 1, def = true },
+                { id = "line_va_routines_2", type = "line" },
+                { id = "title_rt_recon", type = "title", text = "ui_mcm_vektor_alife_title_rt_recon", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "recon_enabled", type = "check", val = 1, def = true },
+                { id = "recon_max_squads", type = "track", val = 2, min = 1, max = 14, step = 1, def = 6 },
+                { id = "recon_max_per_level", type = "track", val = 2, min = 1, max = 5, step = 1, def = 2 },
+                { id = "recon_points_min", type = "track", val = 2, min = 1, max = 4, step = 1, def = 2 },
+                { id = "recon_points_max", type = "track", val = 2, min = 1, max = 5, step = 1, def = 3 },
+                { id = "recon_point_hold_mins", type = "track", val = 2, min = 5, max = 60, step = 5, def = 15 },
+                { id = "recon_scan_radius", type = "track", val = 2, min = 50, max = 250, step = 10, def = 120 },
+                { id = "recon_squad_cd_hours", type = "track", val = 2, min = 1, max = 24, step = 1, def = 6 },
+                { id = "recon_pda_news", type = "check", val = 1, def = true },
+                { id = "line_va_routines_3", type = "line" },
+                { id = "title_rt_night_trade", type = "title", text = "ui_mcm_vektor_alife_title_rt_night_trade", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "night_rest_enabled", type = "check", val = 1, def = true },
+                { id = "night_rest_start_hour", type = "track", val = 2, min = 19, max = 23, step = 1, def = 23 },
+                { id = "night_rest_end_hour", type = "track", val = 2, min = 4, max = 9, step = 1, def = 6 },
+                { id = "night_rest_max_squads", type = "track", val = 2, min = 2, max = 24, step = 1, def = 14 },
+                { id = "night_rest_sleep_enabled", type = "check", val = 1, def = true },
+                { id = "night_rest_ambient_sleep", type = "check", val = 1, def = true },
+                { id = "night_rest_light_campfire", type = "check", val = 1, def = true },
+                { id = "night_hunt_enabled", type = "check", val = 1, def = true },
+                { id = "night_hunt_max_squads", type = "track", val = 2, min = 0, max = 16, step = 1, def = 5 },
+                { id = "day_rest_enabled", type = "check", val = 1, def = true },
+                { id = "day_rest_max_squads", type = "track", val = 2, min = 1, max = 20, step = 1, def = 10 },
+                { id = "day_rest_max_per_level", type = "track", val = 2, min = 1, max = 6, step = 1, def = 3 },
+                { id = "day_rest_hold_mins", type = "track", val = 2, min = 20, max = 240, step = 10, def = 90 },
+                { id = "day_rest_squad_cd_hours", type = "track", val = 2, min = 1, max = 16, step = 1, def = 4 },
+                { id = "day_rest_light_campfire", type = "check", val = 1, def = true },
+                { id = "camp_corpse_drag_enabled", type = "check", val = 1, def = true },
+                { id = "npc_trade_enabled", type = "check", val = 1, def = true },
+                { id = "npc_trade_max_dist", type = "track", val = 2, min = 5, max = 30, step = 1, def = 14 },
+                { id = "npc_trade_chance", type = "track", val = 2, min = 10, max = 100, step = 5, def = 50 },
+                { id = "npc_trade_npc_cd_hours", type = "track", val = 2, min = 1, max = 12, step = 1, def = 3 },
+                { id = "npc_trade_pda_news", type = "check", val = 1, def = false },
+                { id = "npc_loot_cleanup_enabled", type = "check", val = 1, def = true },
+                { id = "line_va_routines_4", type = "line" },
+                { id = "title_rt_life", type = "title", text = "ui_mcm_vektor_alife_title_rt_life", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "career_enabled", type = "check", val = 1, def = true },
+                { id = "career_points_needed", type = "track", val = 2, min = 6, max = 30, step = 1, def = 12 },
+                { id = "career_daily_cap", type = "track", val = 2, min = 1, max = 5, step = 1, def = 1 },
+                { id = "career_north_push", type = "check", val = 1, def = true },
+                { id = "career_pda_news", type = "check", val = 1, def = true },
+            } },
+            { id = "va_mutants", sh = true, gr = {
+                { id = "title_mut_master", type = "title", text = "ui_mcm_vektor_alife_title_mut_master", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "mutants_management_enabled", type = "check", val = 1, def = true },
+                { id = "line_va_mutants_0", type = "line" },
+                { id = "title_mut_predators", type = "title", text = "ui_mcm_vektor_alife_title_mut_predators", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "predator_hunt_enabled", type = "check", val = 1, def = true },
+                { id = "predator_hunt_actor_enabled", type = "check", val = 1, def = true },
+                { id = "predator_hunt_max_squads", type = "track", val = 2, min = 1, max = 25, step = 1, def = 10 },
+                { id = "predator_hunt_max_per_level", type = "track", val = 2, min = 1, max = 6, step = 1, def = 2 },
+                { id = "predator_hunt_actor_cd_hours", type = "track", val = 2, min = 0, max = 24, step = 0.5, def = 0 },
+                { id = "predator_hunt_pda_news", type = "check", val = 1, def = true },
+                { id = "line_va_mutants_eco", type = "line" },
+                { id = "title_mut_ecosystem", type = "title", text = "ui_mcm_vektor_alife_title_mut_ecosystem", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "mutant_ecosystem_enabled", type = "check", val = 1, def = true },
+                { id = "mutant_food_chain_hunt_enabled", type = "check", val = 1, def = true },
+                { id = "mutant_prey_flee_enabled", type = "check", val = 1, def = true },
+                { id = "mutant_satiety_hold_mins", type = "track", val = 2, min = 5, max = 60, step = 5, def = 20 },
+                { id = "mutant_offline_clash_enabled", type = "check", val = 1, def = true },
+                { id = "line_va_mutants_1", type = "line" },
+                { id = "title_mut_bloodsuckers", type = "title", text = "ui_mcm_vektor_alife_title_mut_bloodsuckers", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "pripyat_bs_enabled", type = "check", val = 1, def = true },
+                { id = "pripyat_bs_lairs_central", type = "track", val = 2, min = 0, max = 4, step = 1, def = 2 },
+                { id = "pripyat_bs_lairs_outskirts", type = "track", val = 2, min = 0, max = 5, step = 1, def = 3 },
+                { id = "pripyat_bs_respawn_cd_days", type = "track", val = 2, min = 1, max = 14, step = 0.5, def = 3.5 },
+                { id = "pripyat_bs_wake_dist", type = "track", val = 2, min = 10, max = 45, step = 1, def = 23 },
+                { id = "pripyat_bs_indoor_wake_dist", type = "track", val = 2, min = 15, max = 60, step = 1, def = 32 },
+                { id = "line_va_mutants_2", type = "line" },
+                { id = "title_mut_psi_sin", type = "title", text = "ui_mcm_vektor_alife_title_mut_psi_sin", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "sickness_enabled", type = "check", val = 1, def = true },
+                { id = "sickness_psi_combat_sec", type = "track", val = 2, min = 5, max = 30, step = 1, def = 10 },
+                { id = "sickness_max_active", type = "track", val = 2, min = 1, max = 8, step = 1, def = 4 },
+                { id = "sickness_pda_news", type = "check", val = 1, def = true },
+                { id = "controller_escort_enabled", type = "check", val = 1, def = true },
+                { id = "controller_escort_chance", type = "track", val = 2, min = 0, max = 100, step = 5, def = 30 },
+                { id = "sin_mutants_neutral", type = "check", val = 1, def = true },
+            } },
+            { id = "va_traders", sh = true, gr = {
+                { id = "title_tr_contracts", type = "title", text = "ui_mcm_vektor_alife_title_tr_contracts", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "trader_contracts_enabled", type = "check", val = 1, def = true },
+                { id = "trader_contract_max_squads", type = "track", val = 2, min = 1, max = 25, step = 1, def = 8 },
+                { id = "trader_contract_max_per_level", type = "track", val = 2, min = 1, max = 8, step = 1, def = 3 },
+                { id = "trader_contract_online_priority", type = "check", val = 1, def = true },
+                { id = "trader_contract_allow_offline", type = "check", val = 1, def = true },
+                { id = "trader_contract_art_chance", type = "track", val = 2, min = 5, max = 95, step = 5, def = 10 },
+                { id = "trader_contract_max_dur_hours", type = "track", val = 2, min = 2, max = 12, step = 1, def = 4 },
+                { id = "trader_contract_squad_cd_hours", type = "track", val = 2, min = 2, max = 24, step = 1, def = 8 },
+                { id = "trader_contract_pda_news", type = "check", val = 1, def = true },
+            } },
+            { id = "va_events", sh = true, gr = {
+                { id = "title_ev_goldrush", type = "title", text = "ui_mcm_vektor_alife_title_ev_goldrush", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "north_gold_rush_enabled", type = "check", val = 1, def = true },
+                { id = "north_gold_rush_delay_hours", type = "track", val = 2, min = 1, max = 72, step = 1, def = 24 },
+                { id = "north_gold_rush_sq_size", type = "track", val = 2, min = 3, max = 8, step = 1, def = 5 },
+                { id = "north_gold_rush_seva_cnt", type = "track", val = 2, min = 0, max = 8, step = 1, def = 3 },
+                { id = "line_va_events_1", type = "line" },
+                { id = "title_ev_pripyat_exp", type = "title", text = "ui_mcm_vektor_alife_title_ev_pripyat_exp", align = "l", clr = { 255, 225, 190, 95 } },
+                { id = "pripyat_expeditions_enabled", type = "check", val = 1, def = true },
+                { id = "pripyat_expeditions_max_sq", type = "track", val = 2, min = 1, max = 8, step = 1, def = 4 },
+                { id = "pripyat_expeditions_cd_hours", type = "track", val = 2, min = 2, max = 48, step = 2, def = 6 },
+            } },
+        }
+    }
+    return op
+end
+
+local CURRENT_MCM_SCHEMA_VER = 277
+local MCM_SCHEMA_PATH = "vektor_alife/meta/schema_ver"
+local MCM_RESET_PATH  = "vektor_alife/va_general/reset_all_to_defaults"
+
+-- Точечная автомиграция изменившихся дефолтов между версиями:
+-- обновляет ключ ТОЛЬКО если он был сохранён со старым дефолтом (ручные правки игрока не трогаются!).
+local MCM_DEFAULT_MIGRATIONS = {
+    { ver = 251, path = "vektor_alife/va_traders/trader_contract_max_squads",    old_def = 5,  new_def = 8,  kind = "num" },
+    { ver = 251, path = "vektor_alife/va_traders/trader_contract_max_per_level", old_def = 2,  new_def = 3,  kind = "num" },
+    { ver = 266, path = "vektor_alife/va_tactics/dynamics_retreat_base_max_npcs",old_def = 10, new_def = 15, kind = "num" },
+    { ver = 277, path = "vektor_alife/va_general/dynamic_multi_squad_chance",    old_def = 65, new_def = 70, kind = "num" },
+    { ver = 277, path = "vektor_alife/va_tactics/dynamics_retreat_chance",       old_def = 50, new_def = 30, kind = "num" },
+}
+
+-- Устаревшие/переименованные ключи для мягкой очистки axr_options.ltx при автообновлении
+local MCM_OBSOLETE_KEYS = {
+    "vektor_alife/va_raids/bandit_night_cd_days",
+    "vektor_alife/va_general/alife_activity_scale_pct",
+}
+
+-- Квоты СТАЛКЕРОВ под управлением V.E.K.T.O.R., масштабируемые ползунком stalker_activity_scale_pct (25%..250%)
+local SCALED_STALKER_QUOTA_RULES = {
+    { key = "art_hunt_max_squads",               min = 1, max = 32 },
+    { key = "art_hunt_max_per_level",            min = 1, max = 8 },
+    { key = "bandit_racket_max_squads",          min = 1, max = 18 },
+    { key = "bandit_racket_max_per_level",       min = 1, max = 6,  base = 2 },
+    { key = "mutant_hunt_max_squads",            min = 1, max = 28 },
+    { key = "mutant_hunt_max_per_level",         min = 1, max = 8 },
+    { key = "recon_max_squads",                  min = 1, max = 28 },
+    { key = "recon_max_per_level",               min = 1, max = 8 },
+    { key = "day_rest_max_squads",               min = 1, max = 36 },
+    { key = "day_rest_max_per_level",            min = 1, max = 10 },
+    { key = "night_rest_max_squads",             min = 2, max = 42 },
+    { key = "night_rest_max_per_level",          min = 1, max = 12, base = 4 },
+    { key = "night_hunt_max_squads",             min = 0, max = 24, allow_zero = true },
+    { key = "night_hunt_max_per_level",          min = 1, max = 4,  base = 1 },
+    { key = "trader_contract_max_squads",        min = 1, max = 40 },
+    { key = "trader_contract_max_per_level",     min = 1, max = 12 },
+    { key = "pripyat_expeditions_max_sq",        min = 1, max = 12 },
+    { key = "dynamics_investigators_max_squads", min = 1, max = 12 },
+    { key = "bandit_night_max_sq",               min = 1, max = 6 },
+    { key = "living_supply_max_active",          min = 1, max = 6,  base = 2 },
+    { key = "living_medic_max_active",           min = 1, max = 8,  base = 3 },
+    { key = "living_evade_max_active",           min = 1, max = 6,  base = 2 },
+    { key = "living_assist_max_active",          min = 1, max = 4,  base = 1 },
+}
+
+-- Квоты МУТАНТОВ под управлением V.E.K.T.O.R., масштабируемые ползунком mutant_activity_scale_pct (25%..250%)
+-- Полностью отключается, если выключен мастер-тумблер «Управлять мутантами V.E.K.T.O.R. A-LIFE» (mutants_management_enabled = false)!
+local SCALED_MUTANT_QUOTA_RULES = {
+    { key = "predator_hunt_max_squads",          min = 1, max = 45 },
+    { key = "predator_hunt_max_per_level",       min = 1, max = 10 },
+    { key = "controller_escort_max_active",      min = 1, max = 12, base = 4 },
+    { key = "sickness_max_active",               min = 1, max = 12 },
+    { key = "mutant_prey_flee_max_active",       min = 1, max = 8,  base = 3 },
+    { key = "pripyat_bs_lairs_central",          min = 0, max = 4,  allow_zero = true },
+    { key = "pripyat_bs_lairs_outskirts",        min = 0, max = 5,  allow_zero = true },
+}
+
+local is_applying_mcm = false
+local migration_checked_session = false
+
+local function write_mcm_key_batch(path, val)
+    if axr_main and axr_main.config and type(axr_main.config.w_value) == "function" then
+        local ok = pcall(axr_main.config.w_value, axr_main.config, "mcm", path, val)
+        if ok then return true end
+    end
+    if ui_mcm and type(ui_mcm.set) == "function" then
+        local ok = pcall(ui_mcm.set, path, val)
+        if ok then return true end
+    end
+    return false
+end
+
+local function flush_mcm_config()
+    if axr_main and axr_main.config and type(axr_main.config.save) == "function" then
+        pcall(axr_main.config.save, axr_main.config)
+    end
+end
+
+local function has_saved_mcm_line(path)
+    if axr_main and axr_main.config and type(axr_main.config.line_exist) == "function" then
+        local ok, ex = pcall(axr_main.config.line_exist, axr_main.config, "mcm", path)
+        if ok then return ex == true end
+    end
+    return false
+end
+
+local function get_saved_mcm_schema_ver()
+    if axr_main and axr_main.config and type(axr_main.config.r_value) == "function" then
+        local ok, v = pcall(axr_main.config.r_value, axr_main.config, "mcm", MCM_SCHEMA_PATH, 2, 0)
+        if ok and tonumber(v) then
+            return math.floor(tonumber(v))
+        end
+    end
+    return 0
+end
+
+local function run_mcm_auto_migration(core)
+    if migration_checked_session then return 0 end
+    migration_checked_session = true
+    if not (axr_main and axr_main.config and type(axr_main.config.w_value) == "function") then
+        return 0
+    end
+
+    local saved_ver = get_saved_mcm_schema_ver()
+    if saved_ver >= CURRENT_MCM_SCHEMA_VER then
+        return 0
+    end
+
+    local migrated = 0
+    local dirty = false
+
+    for i = 1, #MCM_DEFAULT_MIGRATIONS do
+        local mig = MCM_DEFAULT_MIGRATIONS[i]
+        if saved_ver < mig.ver and has_saved_mcm_line(mig.path) then
+            local cur_v = nil
+            if ui_mcm and type(ui_mcm.get) == "function" then
+                local ok_g, gv = pcall(ui_mcm.get, mig.path)
+                if ok_g then cur_v = gv end
+            end
+            local matches_old = false
+            if mig.kind == "num" then
+                local n_cur = tonumber(cur_v)
+                if n_cur ~= nil and math.abs(n_cur - mig.old_def) < 0.0001 then
+                    matches_old = true
+                end
+            else
+                matches_old = (cur_v == mig.old_def)
+            end
+            if matches_old and write_mcm_key_batch(mig.path, mig.new_def) then
+                if ui_mcm and type(ui_mcm.set) == "function" then
+                    pcall(ui_mcm.set, mig.path, mig.new_def)
+                end
+                migrated = migrated + 1
+                dirty = true
+            end
+        end
+    end
+
+    -- Мягкий перенос старого единого ползунка alife_activity_scale_pct (v253..v262) в два раздельных ползунка (сталкеры + мутанты)
+    local legacy_scale_path = "vektor_alife/va_general/alife_activity_scale_pct"
+    if saved_ver < 263 and has_saved_mcm_line(legacy_scale_path) then
+        local ok_ls, lval = pcall(axr_main.config.r_value, axr_main.config, "mcm", legacy_scale_path, 2, 100)
+        local n_ls = ok_ls and tonumber(lval) or nil
+        if n_ls then
+            n_ls = math.max(25, math.min(250, math.floor(n_ls + 0.5)))
+            local new_scale_paths = {
+                "vektor_alife/va_general/stalker_activity_scale_pct",
+                "vektor_alife/va_general/mutant_activity_scale_pct",
+            }
+            for ni = 1, #new_scale_paths do
+                local np = new_scale_paths[ni]
+                if not has_saved_mcm_line(np) and write_mcm_key_batch(np, n_ls) then
+                    if ui_mcm and type(ui_mcm.set) == "function" then
+                        pcall(ui_mcm.set, np, n_ls)
+                    end
+                    migrated = migrated + 1
+                    dirty = true
+                end
+            end
+        end
+    end
+
+    if type(axr_main.config.remove_line) == "function" then
+        for i = 1, #MCM_OBSOLETE_KEYS do
+            local opath = MCM_OBSOLETE_KEYS[i]
+            if has_saved_mcm_line(opath) then
+                pcall(axr_main.config.remove_line, axr_main.config, "mcm", opath)
+                dirty = true
+            end
+        end
+    end
+
+    write_mcm_key_batch(MCM_SCHEMA_PATH, CURRENT_MCM_SCHEMA_VER)
+    dirty = true
+    if dirty then
+        flush_mcm_config()
+    end
+
+    if migrated > 0 and core then
+        local ver_str = tostring(core.BUILD_VERSION or ("v" .. tostring(CURRENT_MCM_SCHEMA_VER)))
+        if type(core.clog) == "function" then
+            core.clog("MCM Auto-Migration -> %s: updated %s outdated default(s) (user custom settings preserved).", ver_str, tostring(migrated))
+        end
+        if db and db.actor and type(core.send_pda_tip) == "function" and type(core.tr) == "function" then
+            core.send_pda_tip(core.tr("st_vektor_ch_mcm"), core.tr("st_vektor_msg_mcm_migrated", ver_str, tostring(migrated)), "stalker", true, true)
+        end
+    end
+    return migrated
+end
+
+local function reset_all_mcm_options_internal(core, notify_actor)
+    local tree = on_mcm_load()
+    if type(tree) ~= "table" or type(tree.gr) ~= "table" then return 0 end
+
+    local reset_cnt = 0
+    local reset_map = {}
+    for ti = 1, #tree.gr do
+        local tab = tree.gr[ti]
+        if type(tab) == "table" and type(tab.id) == "string" and type(tab.gr) == "table" then
+            for oi = 1, #tab.gr do
+                local opt = tab.gr[oi]
+                if type(opt) == "table" and type(opt.id) == "string" and opt.def ~= nil then
+                    local path = "vektor_alife/" .. tab.id .. "/" .. opt.id
+                    reset_map[path] = opt.def
+                    if write_mcm_key_batch(path, opt.def) then
+                        if path ~= MCM_RESET_PATH then
+                            reset_cnt = reset_cnt + 1
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    if axr_main and axr_main.config and type(axr_main.config.remove_line) == "function" then
+        for i = 1, #MCM_OBSOLETE_KEYS do
+            local opath = MCM_OBSOLETE_KEYS[i]
+            if has_saved_mcm_line(opath) then
+                pcall(axr_main.config.remove_line, axr_main.config, "mcm", opath)
+            end
+        end
+    end
+
+    write_mcm_key_batch(MCM_RESET_PATH, false)
+    write_mcm_key_batch(MCM_SCHEMA_PATH, CURRENT_MCM_SCHEMA_VER)
+    flush_mcm_config()
+    if ui_mcm and type(ui_mcm.set) == "function" then
+        pcall(ui_mcm.set, MCM_RESET_PATH, false)
+    end
+    migration_checked_session = true
+
+    if core then
+        local ver_str = tostring(core.BUILD_VERSION or ("v" .. tostring(CURRENT_MCM_SCHEMA_VER)))
+        if type(core.clog) == "function" then
+            core.clog("MCM Reset: All %s V.E.K.T.O.R. A-LIFE options across 7 tabs reset to %s defaults!", tostring(reset_cnt), ver_str)
+        end
+        if notify_actor and db and db.actor and type(core.send_pda_tip) == "function" and type(core.tr) == "function" then
+            core.send_pda_tip(core.tr("st_vektor_ch_mcm"), core.tr("st_vektor_msg_mcm_reset_done", tostring(reset_cnt), ver_str), "stalker", true, true)
+        end
+    end
+    return reset_cnt, reset_map
+end
+
+local function apply_quota_scale_list(cfg, rules, pct)
+    local mult = pct / 100.0
+    for i = 1, #rules do
+        local r = rules[i]
+        local raw_v = (r.base ~= nil) and r.base or tonumber(cfg[r.key])
+        if raw_v ~= nil then
+            if r.allow_zero and raw_v <= 0 then
+                cfg[r.key] = 0
+            else
+                local scaled = (pct == 100) and math.floor(raw_v + 0.5) or math.floor(raw_v * mult + 0.5)
+                if scaled < r.min then scaled = r.min end
+                if scaled > r.max then scaled = r.max end
+                cfg[r.key] = scaled
+            end
+        end
+    end
+end
+
+local function apply_global_activity_scale(cfg)
+    local stalker_pct = math.max(25, math.min(250, math.floor((tonumber(cfg.stalker_activity_scale_pct) or 100) + 0.5)))
+    cfg.stalker_activity_scale_pct = stalker_pct
+    apply_quota_scale_list(cfg, SCALED_STALKER_QUOTA_RULES, stalker_pct)
+
+    local mutant_pct = math.max(25, math.min(250, math.floor((tonumber(cfg.mutant_activity_scale_pct) or 100) + 0.5)))
+    cfg.mutant_activity_scale_pct = mutant_pct
+    local mutants_active = (cfg.mutants_management_enabled ~= false)
+    if mutants_active then
+        apply_quota_scale_list(cfg, SCALED_MUTANT_QUOTA_RULES, mutant_pct)
+    else
+        -- Мастер-тумблер «Управлять мутантами V.E.K.T.O.R. A-LIFE» выключен -> масштабирование мутантов полностью неактивно
+        apply_quota_scale_list(cfg, SCALED_MUTANT_QUOTA_RULES, 100)
+    end
+    return stalker_pct, mutants_active and mutant_pct or nil
+end
+
+local function apply_mcm_settings_inner()
+    if not ui_mcm or type(ui_mcm.get) ~= "function" then
+        return false
+    end
+    local core = rawget(_G, "vektor_alife_core")
+    if not core or type(core.CONFIG) ~= "table" then
+        return false
+    end
+
+    -- 1. Автомиграция устаревших дефолтов при обновлении (1 раз за сессию, не трогает ручные правки игрока)
+    run_mcm_auto_migration(core)
+
+    -- 2. Одноразовая галка-кнопка «Сбросить все 7 вкладок V.E.K.T.O.R. к актуальным дефолтам»
+    local reset_map = nil
+    local ok_rst, do_reset = pcall(ui_mcm.get, MCM_RESET_PATH)
+    if ok_rst and do_reset == true then
+        local _, rmap = reset_all_mcm_options_internal(core, true)
+        reset_map = rmap
+    end
+
+    local cfg = core.CONFIG
+    local applied = 0
+
+    for i = 1, #SETTINGS_MAP do
+        local m = SETTINGS_MAP[i]
+        local ok, val
+        if type(reset_map) == "table" and reset_map[m.path] ~= nil then
+            ok, val = true, reset_map[m.path]
+        else
+            ok, val = pcall(ui_mcm.get, m.path)
+        end
+        if ok and val ~= nil then
+            if m.kind == "check" then
+                if type(val) == "boolean" then
+                    cfg[m.key] = val
+                    applied = applied + 1
+                end
+            elseif m.kind == "track" then
+                local num = tonumber(val)
+                if num then
+                    if m.min and num < m.min then num = m.min end
+                    if m.max and num > m.max then num = m.max end
+                    local scale = m.scale or 1
+                    cfg[m.key] = (scale == 1) and num or (num * scale)
+                    applied = applied + 1
+                end
+            elseif m.kind == "list" then
+                local num = tonumber(val)
+                if num then
+                    if m.min and num < m.min then num = m.min end
+                    if m.max and num > m.max then num = m.max end
+                    cfg[m.key] = math.floor(num)
+                    applied = applied + 1
+                end
+            elseif m.kind == "key_bind" then
+                local num = tonumber(val)
+                if num and num > 0 then
+                    cfg[m.key] = num
+                    applied = applied + 1
+                end
+            end
+        end
+    end
+
+    -- Защита связанных пар параметров (min <= max, SEVA <= размер отряда)
+    if tonumber(cfg.north_gold_rush_seva_cnt) and tonumber(cfg.north_gold_rush_sq_size) then
+        if cfg.north_gold_rush_seva_cnt > cfg.north_gold_rush_sq_size then
+            cfg.north_gold_rush_seva_cnt = cfg.north_gold_rush_sq_size
+        end
+    end
+    if tonumber(cfg.recon_points_min) and tonumber(cfg.recon_points_max) then
+        if cfg.recon_points_max < cfg.recon_points_min then
+            cfg.recon_points_max = cfg.recon_points_min
+        end
+    end
+    if tonumber(cfg.duty_raids_max_cycle_sec) and tonumber(cfg.duty_raids_cd_sec) then
+        if cfg.duty_raids_max_cycle_sec < cfg.duty_raids_cd_sec then
+            cfg.duty_raids_max_cycle_sec = cfg.duty_raids_cd_sec
+        end
+    end
+    -- Раздельный масштаб активности сталкеров и мутантов (25%..250%, строго идемпотентно; для мутантов отключается при mutants_management_enabled = false)
+    local stalker_scale_pct, mutant_scale_pct = apply_global_activity_scale(cfg)
+
+    local cap_pairs = {
+        { "predator_hunt_max_per_level", "predator_hunt_max_squads" },
+        { "art_hunt_max_per_level",      "art_hunt_max_squads" },
+        { "bandit_racket_max_per_level", "bandit_racket_max_squads" },
+        { "mutant_hunt_max_per_level",   "mutant_hunt_max_squads" },
+        { "recon_max_per_level",         "recon_max_squads" },
+        { "day_rest_max_per_level",      "day_rest_max_squads" },
+        { "night_rest_max_per_level",    "night_rest_max_squads" },
+        { "trader_contract_max_per_level","trader_contract_max_squads" },
+    }
+    for ci = 1, #cap_pairs do
+        local pk, tk = cap_pairs[ci][1], cap_pairs[ci][2]
+        if tonumber(cfg[pk]) and tonumber(cfg[tk]) and cfg[pk] > cfg[tk] then
+            cfg[pk] = cfg[tk]
+        end
+    end
+
+    local has_sim = (type(alife) == "function" and alife() ~= nil)
+    if has_sim then
+        if cfg.sickness_enabled == false then
+            local life_mod = rawget(_G, "vektor_alife_life")
+            if life_mod and type(life_mod.cure_all_sick_npcs_on_disable) == "function" then
+                pcall(life_mod.cure_all_sick_npcs_on_disable)
+            end
+        end
+
+        if cfg.mutants_management_enabled == false then
+            local life_mod = rawget(_G, "vektor_alife_life")
+            if life_mod and type(life_mod.release_all_managed_mutants_life) == "function" then
+                pcall(life_mod.release_all_managed_mutants_life)
+            end
+            local ev_mod = rawget(_G, "vektor_alife_events")
+            if ev_mod and type(ev_mod.release_all_pripyat_bloodsuckers_to_alife) == "function" then
+                pcall(ev_mod.release_all_pripyat_bloodsuckers_to_alife)
+            end
+        else
+            local life_mod = rawget(_G, "vektor_alife_life")
+            if cfg.predator_hunt_enabled == false and life_mod and type(life_mod.manage_predator_hunts_strategic) == "function" then
+                pcall(life_mod.manage_predator_hunts_strategic, false, false)
+            end
+            if cfg.controller_escort_enabled == false and life_mod and type(life_mod.release_controller_escorts_on_disable) == "function" then
+                pcall(life_mod.release_controller_escorts_on_disable, "controller_escort_disabled")
+            end
+            if (cfg.mutant_ecosystem_enabled == false or cfg.mutant_prey_flee_enabled == false or cfg.mutant_food_chain_hunt_enabled == false)
+                and life_mod and type(life_mod.release_mutant_ecosystem_on_disable) == "function"
+            then
+                pcall(life_mod.release_mutant_ecosystem_on_disable)
+            end
+            if cfg.pripyat_bs_enabled == false then
+                local ev_mod = rawget(_G, "vektor_alife_events")
+                if ev_mod and type(ev_mod.release_all_pripyat_bloodsuckers_to_alife) == "function" then
+                    pcall(ev_mod.release_all_pripyat_bloodsuckers_to_alife)
+                end
+            end
+        end
+
+        if cfg.night_rest_enabled == false or cfg.night_rest_sleep_enabled == false then
+            local rout_mod = rawget(_G, "vektor_alife_routines")
+            if rout_mod and type(rout_mod.wake_all_sleeping_npcs) == "function" then
+                pcall(rout_mod.wake_all_sleeping_npcs, "mcm_disabled")
+            end
+        end
+
+        if cfg.camp_corpse_drag_enabled == false and type(core.runtime) == "table"
+            and type(core.runtime.camp_corpse_drag) == "table" and next(core.runtime.camp_corpse_drag) ~= nil
+        then
+            local drag_ids = {}
+            for d_nid in pairs(core.runtime.camp_corpse_drag) do
+                drag_ids[#drag_ids + 1] = d_nid
+            end
+            for di = 1, #drag_ids do
+                if type(core.stop_npc_corpse_drag) == "function" then
+                    pcall(core.stop_npc_corpse_drag, drag_ids[di], "mcm_disabled")
+                else
+                    core.runtime.camp_corpse_drag[drag_ids[di]] = nil
+                end
+            end
+        end
+
+        if cfg.day_rest_enabled == false or cfg.night_rest_enabled == false
+            or cfg.art_hunt_enabled == false or cfg.mutant_hunt_enabled == false
+            or cfg.bandit_racket_enabled == false or cfg.recon_enabled == false
+            or cfg.night_hunt_enabled == false
+        then
+            local rout_mod = rawget(_G, "vektor_alife_routines")
+            if rout_mod and type(rout_mod.manage_routines_strategic) == "function" then
+                pcall(rout_mod.manage_routines_strategic, false, false)
+            end
+        end
+
+        if cfg.dynamics_enabled == false or cfg.dynamics_retreat_enabled == false or cfg.dynamics_investigators_enabled == false then
+            local dyn_mod = rawget(_G, "vektor_alife_dynamics")
+            if dyn_mod and type(dyn_mod.manage_zone_dynamics_strategic) == "function" then
+                pcall(dyn_mod.manage_zone_dynamics_strategic, false)
+            end
+        end
+
+        if cfg.exo_north_migration_enabled == false then
+            local tact_mod = rawget(_G, "vektor_alife_tactics")
+            if tact_mod and type(tact_mod.manage_exo_north_migration) == "function" then
+                pcall(tact_mod.manage_exo_north_migration, false)
+            end
+        end
+
+        if cfg.rad_sickness_enabled == false then
+            local tact_mod = rawget(_G, "vektor_alife_tactics")
+            if tact_mod and type(tact_mod.update_npc_radiation_sickness_online) == "function" then
+                pcall(tact_mod.update_npc_radiation_sickness_online, (time_global and time_global()) or 0, false)
+            end
+        end
+
+        if cfg.pripyat_expeditions_enabled == false then
+            local ev_mod = rawget(_G, "vektor_alife_events")
+            if ev_mod and type(ev_mod.manage_pripyat_stalker_expeditions) == "function" then
+                pcall(ev_mod.manage_pripyat_stalker_expeditions, false)
+            end
+        end
+
+        if cfg.bandit_ops_enabled == false then
+            local raids_mod = rawget(_G, "vektor_alife_raids")
+            if raids_mod and type(raids_mod.manage_bandit_operations) == "function" then
+                pcall(raids_mod.manage_bandit_operations, false)
+            end
+        end
+
+        if cfg.monolith_crusade_enabled == false then
+            local raids_mod = rawget(_G, "vektor_alife_raids")
+            if raids_mod and type(raids_mod.manage_monolith_crusade) == "function" then
+                pcall(raids_mod.manage_monolith_crusade, false)
+            end
+        end
+
+        if cfg.monolith_cnpp_hunter_enabled == false then
+            local raids_mod = rawget(_G, "vektor_alife_raids")
+            if raids_mod and type(raids_mod.manage_monolith_cnpp_hunter) == "function" then
+                pcall(raids_mod.manage_monolith_cnpp_hunter, false)
+            end
+        end
+
+        if cfg.trader_contracts_enabled == false then
+            local tr_mod = rawget(_G, "vektor_alife_traders")
+            if tr_mod and type(tr_mod.manage_trader_contracts_strategic) == "function" then
+                pcall(tr_mod.manage_trader_contracts_strategic, false)
+            end
+        end
+
+        if cfg.living_stalkers_enabled == false
+            or cfg.living_camp_acts_enabled == false
+            or cfg.living_supply_run_enabled == false
+            or cfg.living_medic_evac_enabled == false
+            or cfg.living_danger_evade_enabled == false
+            or cfg.living_combat_assist_enabled == false
+        then
+            local dyn_mod = rawget(_G, "vektor_alife_dynamics")
+            if dyn_mod and type(dyn_mod.cleanup_living_stalkers_on_disable) == "function" then
+                pcall(dyn_mod.cleanup_living_stalkers_on_disable)
+            end
+        end
+    end
+
+    local eng = rawget(_G, "vektor_alife_engine")
+    if eng and type(eng.refresh_debug_map_hud) == "function" then
+        pcall(eng.refresh_debug_map_hud, true)
+    end
+    if applied > 0 and type(core.clog) == "function" then
+        local m_str = mutant_scale_pct and (tostring(mutant_scale_pct) .. "%") or "OFF"
+        core.clog("MCM settings synced (%s options applied to vektor_alife_core.CONFIG | StalkerScale=%s%% | MutantScale=%s).",
+            tostring(applied), tostring(stalker_scale_pct or 100), m_str)
+    end
+    return true
+end
+
+function apply_mcm_settings()
+    if is_applying_mcm then return false end
+    is_applying_mcm = true
+    local ok, res = pcall(apply_mcm_settings_inner)
+    is_applying_mcm = false
+    if not ok then
+        local core = rawget(_G, "vektor_alife_core")
+        if core and type(core.clog) == "function" then
+            core.clog("MCM sync error: %s", tostring(res))
+        end
+        return false
+    end
+    return res
+end
+
+function reset_all_to_defaults(notify_actor)
+    if is_applying_mcm then return false end
+    local core = rawget(_G, "vektor_alife_core")
+    is_applying_mcm = true
+    local ok_r, cnt = pcall(reset_all_mcm_options_internal, core, notify_actor ~= false)
+    is_applying_mcm = false
+    if not ok_r then return false end
+    apply_mcm_settings()
+    return cnt
+end
+
+local function on_option_change(mcm)
+    if mcm == nil or mcm == true then
+        apply_mcm_settings()
+    end
+end
+
+function on_game_start()
+    RegisterScriptCallback("on_option_change", on_option_change)
+    apply_mcm_settings()
+end

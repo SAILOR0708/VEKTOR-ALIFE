@@ -1,0 +1,84 @@
+-- ==============================================================================
+-- V.E.K.T.O.R. A-LIFE v1.0 — Built-in DXML Faction MapSpots
+-- MODULE 1: modxml_vektor_alife_mapspots.script
+--   Неинвазивная инъекция 15 цветных маркеров группировок в ui\map_spots.xml и
+--   ui\map_spots_16.xml через DXML (on_xml_read) без перезаписи ванильных файлов.
+-- ==============================================================================
+
+local SPOT_KEYS = {
+    "stalker",
+    "dolg",
+    "freedom",
+    "csky",
+    "ecolog",
+    "killer",
+    "army",
+    "bandit",
+    "renegade",
+    "monolith",
+    "greh",
+    "isg",
+    "zombied",
+    "default",
+    "monster",
+}
+
+local injected_map_spots = false
+
+function is_injected()
+    return injected_map_spots == true
+end
+
+local function inject_vektor_spots_into_xml(xml_obj, is_16)
+    if not (xml_obj and type(xml_obj.insertFromXMLString) == "function") then
+        return false
+    end
+    local w_main = is_16 and 15 or 20
+    local h_main = 20
+    local w_mini = is_16 and 10 or 14
+    local h_mini = 14
+    local ok_all = true
+
+    for i = 1, #SPOT_KEYS do
+        local key = SPOT_KEYS[i]
+        local spot_id   = "vektor_spot_" .. key
+        local main_node = spot_id .. "_spot"
+        local mini_node = spot_id .. "_mini"
+        local tex_path  = "ui\\vektor_spots\\" .. spot_id
+
+        local xml_def = string.format(
+            '<%s><level_map spot="%s"/><mini_map spot="%s"/></%s>',
+            spot_id, main_node, mini_node, spot_id
+        )
+        local xml_main = string.format(
+            '<%s x="0" y="0" width="%d" height="%d" alignment="c" stretch="1" scale="1" scale_min="0.85" scale_max="1.45"><texture>%s</texture></%s>',
+            main_node, w_main, h_main, tex_path, main_node
+        )
+        local xml_mini = string.format(
+            '<%s x="0" y="0" width="%d" height="%d" alignment="c" stretch="1"><texture>%s</texture></%s>',
+            mini_node, w_mini, h_mini, tex_path, mini_node
+        )
+
+        local ok1 = pcall(xml_obj.insertFromXMLString, xml_obj, xml_def)
+        local ok2 = pcall(xml_obj.insertFromXMLString, xml_obj, xml_main)
+        local ok3 = pcall(xml_obj.insertFromXMLString, xml_obj, xml_mini)
+        if not (ok1 and ok2 and ok3) then
+            ok_all = false
+        end
+    end
+
+    if ok_all then
+        injected_map_spots = true
+    end
+    return ok_all
+end
+
+function on_xml_read()
+    RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+        if type(xml_file_name) ~= "string" then return end
+        local norm = xml_file_name:gsub("/", "\\"):lower()
+        if norm == "ui\\map_spots.xml" or norm == "ui\\map_spots_16.xml" then
+            inject_vektor_spots_into_xml(xml_obj, norm == "ui\\map_spots_16.xml")
+        end
+    end)
+end

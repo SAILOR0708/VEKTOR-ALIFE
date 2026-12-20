@@ -1,0 +1,19 @@
+# Archives & local release builds
+*.zip
+*.7z
+*.rar
+
+# Windows & editor junk
+Thumbs.db
+Desktop.ini
+*.bak
+*.tmp
+*.orig
+*.log
+.vscode/
+.idea/
+
+# Local scratch folders
+_dev/
+_backup/
+_temp/
